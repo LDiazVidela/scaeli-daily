@@ -33,8 +33,12 @@ const PUSH_VAPID="BC0GvJNzvoHf7kMgBGH5Bs__u_JxmPormWw3vlhjeiOcvhFpSywqiNsYJ3pYp6
 let PM=null;
 async function pushSDK(){ if(PM) return PM; if(!(await conectar())) return null; for(const base of [SDK_LOCAL,SDK_CDN]){ try{ const M=await import(base+"firebase-messaging.js"); if(!(await M.isSupported())) return null; PM=M; return M; }catch(e){} } return null; }
 export async function pushSoportado(){ try{ return !!(typeof Notification!=="undefined"&&navigator.serviceWorker&&await pushSDK()); }catch(e){ return false; } }
-export async function pushActivar(alLlegar){ const M=await pushSDK(); if(!M) return {err:"nosoporta"};
-  let perm="default"; try{ perm=await Notification.requestPermission(); }catch(e){} if(perm!=="granted") return {err:perm==="denied"?"bloqueado":"permiso"};
+/* 2.12: el permiso se pide ANTES de cargar nada. En iPhone, Safari solo muestra la pregunta si se pide en el mismo toque;
+   antes se cargaba primero el SDK de Messaging y, al pedirlo después, el iPhone lo negaba solo (lo que reportaron: «Bloqueados»). */
+export async function pushActivar(alLlegar){ if(typeof Notification==="undefined") return {err:"nosoporta"};
+  let perm=Notification.permission; if(perm!=="granted"){ try{ perm=await Notification.requestPermission(); }catch(e){} }
+  if(perm!=="granted") return {err:perm==="denied"?"bloqueado":"permiso"};
+  const M=await pushSDK(); if(!M) return {err:"nosoporta"};
   try{ const reg=await navigator.serviceWorker.ready, msg=M.getMessaging(app); const token=await M.getToken(msg,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:reg}); if(!token) return {err:"token"};
     if(alLlegar) M.onMessage(msg,p=>{ try{ alLlegar((p&&p.notification)||{}, p&&p.data); }catch(e){} }); return {ok:true,token}; }catch(e){ return {err:"token",det:String(e&&e.message||e)}; } }
 export async function pushDesactivar(){ const M=await pushSDK(); if(!M) return false; try{ return await M.deleteToken(M.getMessaging(app)); }catch(e){ return false; } }

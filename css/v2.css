@@ -383,3 +383,28 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .recl .recit{gap:10px}
 .recl .recit input[type=time]{flex:none;width:96px;height:40px;padding:0 8px;font-size:15px;text-align:center}
 .recc .recprueba{width:100%;justify-content:center;margin-top:12px}
+/* 2.12 · avisos: cómo activarlos cuando el teléfono los tiene negados; con el interruptor general apagado, los de abajo se ven atenuados */
+.recbloq{background:var(--surface-2,rgba(128,128,128,.08));border-radius:14px;padding:12px 14px;margin:4px 0 10px;font-size:14px;line-height:1.45}
+.recbloq b:first-child{display:block;margin-bottom:4px}
+.recbloq p{margin:4px 0}
+.recbloq .muted{font-size:13px;margin-top:8px}
+.recl.apag .recit,.recl.apag .recit+.row{opacity:.45}
+/* 2.12 · hoja de confesión: aviso de hoja empezada, PDF e historial */
+.hojaya{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(128,128,128,.08);font-size:14px}
+.hojaya span{display:flex;align-items:center;gap:6px}
+.hojaya svg{width:16px;height:16px}
+.hojapdf{width:100%;justify-content:center;margin-top:14px}
+.confhist{margin-top:14px}
+.confhist details{margin-top:8px}
+.confhist summary{cursor:pointer;font-size:14px}
+/* 2.12 · Evangelio: los días de la semana pasada, un poco más suaves */
+.evtira button.ant:not([aria-selected="true"]){border-style:dashed}
+/* 2.12 · la mascota de Scaeli+: al lado del personaje, en Hoy y en Yo; en pixel art, sin suavizar */
+.masc{image-rendering:pixelated;pointer-events:none;position:absolute;z-index:2}
+.pjbtn .masc{left:92px;bottom:8px;width:52px;height:52px}
+#pjsec{position:relative}
+#pjsec .masc{right:calc(50% - 168px);bottom:14px;width:96px;height:96px}
+.chips.mascs button{display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 6px;height:36px}
+.chips.mascs button img{width:28px;height:28px;image-rendering:pixelated}
+.chips.mascs button.lock{opacity:.7}
+.chips.mascs button svg{width:12px;height:12px}

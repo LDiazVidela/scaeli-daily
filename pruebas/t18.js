@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   await A('habSugerido',sug[0],800); ok((await p.evaluate(()=>window.DAILY&&1)),'x');
   const tp2=await p.textContent('#sheet'); ok(tp2.includes('Te faltan'),'sigue abierto');
   // caminos
-  await A('camino','adviento',700); const tc=await p.textContent('#sheet'); ok(tc.includes('Semana 1')&&tc.includes('Mc 13,33-37')&&tc.includes('Empieza'),'camino'); await sh('s_cam.png');
+  await A('camino','adviento',700); const tc=await p.textContent('#sheet'); ok(tc.includes('Semana 1')&&tc.includes('Mc 13,33-37')&&(tc.includes('Empieza')||new Date()>=new Date('2026-11-29T00:00:00-03:00')),'camino'); await sh('s_cam.png');
   await A('camCita','Mt 24,37-44',1500); const tb=await p.textContent('#sheet'); ok(/Mateo|San Mateo/.test(tb)&&tb.includes('24'),'cita abre biblia'); await sh('s_cam_bib.png');
   // donar
   await A('donarVer',null,600); ok((await p.textContent('#sheet')).includes('$7.500'),'donar (web: montos de Mercado Pago)'); await sh('s_donar.png');

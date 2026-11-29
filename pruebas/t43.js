@@ -23,7 +23,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   ok(await p.evaluate(() => [...document.querySelectorAll('.fondo.plus img')].every(i => i.complete && i.naturalWidth === 320 && i.naturalHeight === 184)), 'se ven y miden 320 × 184');
   await p.click('.fondo.plus[data-p="plus_catedral"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => { const s = window.DAILY.get().sheet; return s && s.view === 'plus'; }) && !(await p.evaluate(() => (JSON.parse(localStorage.getItem('scaeli-daily-local'))['daily_settings/profile'] || {}).fondo === 'plus_catedral')), 'sin Scaeli+ abre la invitación y no lo pone');
-  ok(/Fondos especiales para tu personaje/.test(await SH()), 'la invitación los nombra'); await A('cerrar');
+  ok(/Fondos y mascota para tu personaje/.test(await SH()), 'la invitación los nombra'); await A('cerrar');
   await p.evaluate(() => localStorage.setItem('daily_plus_prueba', '1')); await p.reload(); await p.waitForTimeout(900); if (await p.$('#invitado')) await p.click('#invitado'); await p.waitForTimeout(2200);
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelector('details.fondos-d').open = true; }); await p.waitForTimeout(300);
   ok((await p.$$('.fondo.plus.lock')).length === 0, 'con Scaeli+ están libres');
