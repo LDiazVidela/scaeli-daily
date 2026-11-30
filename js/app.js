@@ -24,7 +24,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.12";
+export const VERSION="2.13";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -160,7 +160,11 @@ const lhDia=d=>LH_SITIO+"/sync/"+d.getFullYear()+"/"+LH_MES[d.getMonth()]+"/"+pa
    página de «no encontrado» (lo que reportaron). Ahora se averigua una vez por día dónde están:
    lhDonde = {f, base, tipo: "directo" | "opcion" (hay para elegir; se abre la primera) | "dia" (solo la página del día) | "sitio"} */
 let lhDonde={f:null,base:null,tipo:"directo"};
-async function lhResolver(){ const f=hoy(); if(lhDonde.f===f) return; const d=new Date(), dia=lhDia(d); lhDonde={f,base:dia,tipo:"directo"};
+/* 2.13 (lo que pidió un usuario: «un viernes a las 00:01 quiero rezar Completas»): de madrugada, hasta las 4, la Liturgia de las
+   Horas sigue en el día anterior. Completas se rezan antes de dormir aunque ya sea pasada la medianoche. */
+const LH_MADRUGADA=4;
+const lhFecha=()=>new Date().getHours()<LH_MADRUGADA?fechaMas(-1):hoy();
+async function lhResolver(){ const f=lhFecha(); if(lhDonde.f===f) return; const d=new Date(f+"T12:00:00"), dia=lhDia(d); lhDonde={f,base:dia,tipo:"directo"};
   const hay=async u=>{ const r=await fetch(u,{cache:"no-store"}); return r.ok; };
   try{ if(await hay(dia+"laudes.htm")) lhDonde={f,base:dia,tipo:"directo"};
     else if(await hay(dia+"1/laudes.htm")) lhDonde={f,base:dia+"1/",tipo:"opcion",dia};
@@ -168,7 +172,7 @@ async function lhResolver(){ const f=hoy(); if(lhDonde.f===f) return; const d=ne
     else lhDonde={f,base:LH_SITIO+"/",tipo:"sitio"}; }
   catch(e){ lhDonde={f:null,base:dia,tipo:"directo"}; }   // sin conexión: queda la dirección directa y se vuelve a probar
   if(sheet&&(sheet.view==="hora_lh"||sheet.view==="horas")) renderSheetQuieto(); }
-const lhURL=(d,h)=>{ const D=lhDonde.f===hoy()?lhDonde:{base:lhDia(d),tipo:"directo"}; return D.tipo==="directo"||D.tipo==="opcion"?D.base+h+".htm":D.base; };
+const lhURL=(d,h)=>{ const D=lhDonde.f===lhFecha()?lhDonde:{base:lhDia(d),tipo:"directo"}; return D.tipo==="directo"||D.tipo==="opcion"?D.base+h+".htm":D.base; };
 function lhParse(html){ const doc=new DOMParser().parseFromString(String(html),"text/html"); const raiz=doc.querySelector("#cuerpo")||doc.body; if(!raiz) return "";
   raiz.querySelectorAll("script,style").forEach(e=>e.remove());
   /* los títulos del sitio van en rojo y negrita: los marco como encabezados */
@@ -206,7 +210,10 @@ function personajeHTML(cls,v,tam){ return '<canvas class="pj '+(cls||"")+'" data
 const MASCOTAS=[["perro","Perro"],["gato","Gato"],["cordero","Cordero"],["paloma","Paloma"]];
 const mascota=()=>{ const k=profile&&profile.masc; return k&&!sobrio()&&esPlus()&&MASCOTAS.some(m=>m[0]===k)?k:null; };
 function mascotaHTML(tam){ const k=mascota(); if(!k) return ""; const n=(MASCOTAS.find(m=>m[0]===k)||[])[1]; return '<img class="masc" src="assets/mascotas/'+k+'.png" width="'+tam+'" height="'+tam+'" alt="Tu mascota: '+esc(n)+'">'; }
-function pintarPersonajes(){ document.querySelectorAll("canvas[data-pj]").forEach(cv=>{ let p=profile; if(cv.dataset.pjp){ try{ p=JSON.parse(cv.dataset.pjp); }catch(e){} } PJ.pintar(cv,p,cv.dataset.pj,+cv.dataset.tam); }); }
+function pintarPersonajes(){ document.querySelectorAll("canvas[data-pj]").forEach(cv=>{ let p=pjVisible(profile); if(cv.dataset.pjp){ try{ p=JSON.parse(cv.dataset.pjp); }catch(e){} } PJ.pintar(cv,p,cv.dataset.pj,+cv.dataset.tam); }); }
+/* 2.13: sin Scaeli+ no se ven el color de pelo, el de pantalón ni la ropa especial (quedan guardados: si vuelve Scaeli+, vuelven) */
+function pjVisible(p){ if(!p||esPlus()) return p; const q={...p}; q.cpelo="base"; q.pant="base"; if(PJ.PLUS_ROPA.includes(String(q.prenda||"").split(":")[0])) q.prenda="base"; return q; }
+if(typeof window!=="undefined") window.addEventListener("pj-mascaras",()=>{ try{ pintarPersonajes(); }catch(e){} });
 const momKey={manana:"m",mediodia:"a",tarde:"ta",noche:"n"};
 
 /* ── render ── */
@@ -299,7 +306,7 @@ const FONDOS=[["manana","Mañana",null],["mediodia","La parroquia",null],["tarde
   ["horas","El claustro",["nivel",3,"Nivel 3"]],["luminosos","El Jordán",["logro","r7","7 días seguidos"]],["gloriosos","La Resurrección",["nivel",5,"Nivel 5"]],["gozosos","Belén",["logro","ros30","30 Rosarios"]],
   ["evangelio","La Palabra",["logro","ev10","10 Evangelios"]],["dolorosos","El Huerto",["logro","nov1","Una novena completa"]],["santo","Los santos",["nivel",10,"Nivel 10"]],["misa","El altar",["logro","conf1","Una confesión"]],["oraciones","Manos en oración",["nivel",20,"Nivel 20"]],
   /* 2.7: fondos especiales de Scaeli+ (Gemini Pro; originales en herramientas/gemini/fondos_plus/) */
-  ["plus_catedral","La catedral",["plus",0,"Scaeli+"]],["plus_escalera","La escalera al cielo",["plus",0,"Scaeli+"]],["plus_galilea","Noche en Galilea",["plus",0,"Scaeli+"]],["plus_monte","La cruz del monte",["plus",0,"Scaeli+"]]];
+  ["plus_adviento","La corona de Adviento",["plus",0,"Scaeli+"]],["plus_catedral","La catedral",["plus",0,"Scaeli+"]],["plus_escalera","La escalera al cielo",["plus",0,"Scaeli+"]],["plus_galilea","Noche en Galilea",["plus",0,"Scaeli+"]],["plus_monte","La cruz del monte",["plus",0,"Scaeli+"]]];
 function fondoLibre(F,N,L){ if(!F[2]) return true; const [t,v]=F[2]; return t==="plus"?esPlus():t==="nivel"?N.nivel>=v:!!(L.find(x=>x.k===v)||{}).ok; }
 function fondoActual(){ const k=(profile||{}).fondo; const N=nivelDe(), L=logros(); const F=FONDOS.find(x=>x[0]===k); return F&&fondoLibre(F,N,L)?F[0]:null; }
 function fondosHTML(){ const N=nivelDe(), L=logros(), act=fondoActual()||"";
@@ -498,12 +505,13 @@ function renderVos(raw,st){ const nom=raw.nombre||(user&&user.displayName)||"";
    Si un laico ya tenía puesta una prenda consagrada, se le deja (no se cambia sola), pero no se le ofrecen las demás. */
 const ESTADOS={m:[["laico","Laico"],["sacerdote","Sacerdote o seminarista"],["religioso","Religioso o consagrado"]],f:[["laico","Laica"],["religioso","Religiosa o consagrada"]]};
 const consagrado=(raw,sx)=>{ const e=(raw||{}).estado; return e==="religioso"||(e==="sacerdote"&&sx!=="f"); };
-function renderYo(){ const raw=profile||{}, P=PJ.normal(raw), nom=raw.nombre||(user&&user.displayName)||(P.sx==="f"?"Peregrina":"Peregrino"); const tot=Object.values(days);
+function renderYo(){ const raw=profile||{}, P=PJ.normal(pjVisible(raw)), nom=raw.nombre||(user&&user.displayName)||(P.sx==="f"?"Peregrina":"Peregrino"); const tot=Object.values(days);
   const st=[["Rosarios",tot.filter(x=>x.r).length],["Evangelios",tot.filter(x=>x.e).length],["Exámenes",tot.filter(x=>x.x).length],["Días con Dios",tot.filter(rezoAlgo).length]];
   if(sobrio()) return renderVos(raw,st);
-  const esCons=x=>x[0]!=="base"&&x[0]!=="deportiva"&&!PJ.CON_COLOR.includes(x[0]), cons=consagrado(raw,P.sx), est=ESTADOS[P.sx]||ESTADOS.m, estV=cons?raw.estado:"laico";
+  const esCons=x=>x[0]!=="base"&&x[0]!=="deportiva"&&!PJ.CON_COLOR.includes(x[0])&&!PJ.PLUS_ROPA.includes(x[0]), cons=consagrado(raw,P.sx), est=ESTADOS[P.sx]||ESTADOS.m, estV=cons?raw.estado:"laico";
   const chips=(campo,L,val)=>'<div class="chips">'+L.map(x=>'<button data-a="pjSet" data-p="'+campo+'|'+x[0]+'" aria-pressed="'+(val===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
   const OP=PJ.opciones(P);
+  const swPlus=(campo,L,val)=>'<div class="sw pjsw">'+L.map(c=>{ const lk=c[0]!=="base"&&!esPlus(); return '<button data-a="pjSet" data-p="'+campo+'|'+c[0]+'" aria-pressed="'+(val===c[0])+'" aria-label="'+esc(c[1])+(lk?' (Scaeli+)':'')+'" title="'+esc(c[1])+'" style="background:'+c[2]+'"'+(lk?' class="lock"':'')+'>'+(lk?ic("lock"):'')+'</button>'; }).join("")+'</div>';
   const ropa=f=>'<div class="chips">'+OP.prendas.filter(f).map(x=>'<button data-a="pjSet" data-p="prenda|'+(PJ.CON_COLOR.includes(x[0])?x[0]+":"+(P.tipo===x[0]?P.color:"gris"):x[0])+'" aria-pressed="'+(P.tipo===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
   const sw=(campo,L,val)=>'<div class="sw">'+L.map((c,i)=>'<button data-a="pjSet" data-p="'+campo+'|'+i+'" aria-pressed="'+(val===i)+'" aria-label="'+esc(c[0])+'" title="'+esc(c[0])+'"'+(c[1]?' style="background:'+c[1]+'"':' class="orig"')+'></button>').join("")+'</div>';
   return cab("Tu personaje",esc(nom),rachaChip()+'<button class="iconbtn irmas" data-a="irMas" aria-label="Ajustes y más">'+ic("gear")+'</button>')+
@@ -522,6 +530,9 @@ function renderYo(){ const raw=profile||{}, P=PJ.normal(raw), nom=raw.nombre||(u
      '<div class="eyebrow">Ropa</div>'+ropa(x=>!esCons(x)||(!cons&&P.tipo===x[0]))+
      (cons&&OP.prendas.some(esCons)?'<div class="eyebrow">'+(P.sx==="f"?"Consagradas":"Consagrados")+'</div>'+ropa(esCons):'')+
      (P.color&&OP.colores.length>1?'<div class="eyebrow">Color</div><div class="sw">'+OP.colores.map(c=>'<button data-a="pjSet" data-p="prenda|'+P.tipo+':'+c[0]+'" aria-pressed="'+(P.color===c[0])+'" aria-label="'+esc(c[1])+'" title="'+esc(c[1])+'" style="background:'+c[2]+'"></button>').join("")+'</div>':'')+
+     /* 2.13: colores de pelo y de pantalón (Scaeli+; el castaño y el jean, para todos) */
+     (OP.pelos.length?'<div class="eyebrow">Pelo'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("cpelo",OP.pelos,P.pelo):'')+
+     (OP.pants.length?'<div class="eyebrow">Pantalón'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("pant",OP.pants,P.pant):'')+
      '<div class="eyebrow">Piel</div><div class="sw piel">'+PJ.TONOS.map(t=>'<button data-a="pjSet" data-p="tono|'+t[0]+'" aria-pressed="'+(P.tono===t[0])+'" aria-label="'+esc(t[1])+'" title="'+esc(t[1])+'" style="background:'+t[2]+'"></button>').join("")+'</div>'+
      '<div class="eyebrow">Altura</div><div class="seg">'+PJ.ALTURAS.map(x=>'<button data-a="pjSet" data-p="alt|'+x[0]+'" aria-pressed="'+(P.alt===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
      /* 2.12: la mascota (Scaeli+) */
@@ -1225,14 +1236,38 @@ async function anioImagen(D){ const cv=document.createElement("canvas"); cv.widt
 
 /* los caminos guiados (Scaeli+) */
 function caminoDia(C){ const h=hoy(); return C.dias.findIndex(d=>d[0]===h); }
+/* 2.13 · Adviento (Scaeli+): la corona con las velas de cada semana y un propósito por semana, para ir preparándonos.
+   El propósito elegido va en daily_settings/adviento {adviento:{0:"texto",…}}; cada día cumplido, en el día (advp:1). */
+let advProp={};
+const ADV_PROP=[
+  ["Rezar cinco minutos apenas me despierto, antes de mirar el celular","Ir a Misa un día de semana","Dejar el celular afuera de la pieza a la noche"],
+  ["Confesarme antes de Navidad","Pedir perdón a quien lastimé","Dejar una costumbre que me aleja de Dios"],
+  ["Hacer algo lindo por alguien, sin que se entere","No quejarme: cambiar cada queja por un gracias","Visitar o llamar a alguien que está solo"],
+  ["Rezar el Ángelus al mediodía","Preparar el pesebre en casa","Ayudar en casa sin que me lo pidan"]];
+const VELAS_ADV=[["morada","Velar"],["morada","Preparar el camino"],["rosa","Alegrarse"],["morada","Decir que sí"]];
+function advSemana(f){ const C=CAMINOS.adviento; if(!C||f<C.ini) return -1; if(f>C.fin) return 4; return Math.min(3,Math.floor(Math.round((parse(f)-parse(C.ini))/864e5)/7)); }
+function coronaHTML(){ const s=advSemana(hoy()), n=s<0?0:Math.min(4,s+1);
+  return '<div class="corona" role="img" aria-label="Corona de Adviento: '+(n===0?"todavía sin velas encendidas":n===1?"una vela encendida":n+" velas encendidas")+'">'+
+    VELAS_ADV.map((v,i)=>'<div class="cvela '+v[0]+(i<n?' on':'')+'"><i class="llama"></i><b></b><small>'+(i+1)+'</small></div>').join("")+'<span class="ramas"></span></div>'+
+    '<p class="hint" style="text-align:center;margin:6px 0 0">'+(n===0?'El domingo encendemos la primera vela.':n>=4&&s>=4?'Las cuatro velas encendidas: ¡ya llega la Navidad!':'Semana '+(s+1)+' · '+esc(VELAS_ADV[s][1])+(s===2?' · la vela rosa, la de la alegría':''))+'</p>'; }
+function propositoHTML(){ const s=advSemana(hoy()); if(s<0||s>3) return ''; const P=(advProp.adviento||{}), t=P[s], hecho=!!dayOf(hoy()).advp;
+  if(!t) return '<div class="card pad prop"><div class="eyebrow">Tu propósito de la semana '+(s+1)+'</div><p class="hint" style="margin:6px 0 10px">Elegí uno para prepararte esta semana, o escribí el tuyo.</p>'+
+    '<div class="list">'+ADV_PROP[s].map((x,i)=>'<button class="food" data-a="propElegir" data-p="'+i+'"><div><b>'+esc(x)+'</b></div>'+ic("right")+'</button>').join("")+'</div>'+
+    '<label class="f" style="margin-top:10px">El mío<input type="text" id="propMio" maxlength="90" placeholder="Por ejemplo: rezar por mi abuela todos los días"></label><button class="ghost g" data-a="propElegir" data-p="mio" style="margin-top:8px;width:100%">Elegir el mío</button></div>';
+  const sem=[...Array(7)].map((_,k)=>{ const f=iso(masDias(parse(CAMINOS.adviento.ini),s*7+k)); return {f,ok:!!dayOf(f).advp,fut:f>hoy()}; });
+  return '<div class="card pad prop"><div class="eyebrow">Tu propósito de la semana '+(s+1)+'</div><p class="texto" style="margin:6px 0 10px"><b>'+esc(t)+'</b></p>'+
+    '<div class="propsem">'+sem.map(d=>'<span class="'+(d.ok?'on':'')+(d.fut?' fut':'')+(d.f===hoy()?' hoy':'')+'" title="'+esc(cap(fLarga(d.f)))+'">'+(d.ok?ic("check"):DOWS[parse(d.f).getDay()])+'</span>').join("")+'</div>'+
+    '<button class="'+(hecho?'ghost g':'primary')+'" data-a="propHoy" style="width:100%;margin-top:10px">'+(hecho?ic("check")+' Hoy lo cumplí':'Hoy lo cumplí')+'</button>'+
+    '<button class="lnk" data-a="propCambiar" style="display:block;margin:8px auto 0">Cambiar el propósito</button></div>'; }
 function shCamino(){ const C=CAMINOS[sheet.p||"adviento"]; if(!esPlus()) return shPlusPaywall("camino");
   const i=caminoDia(C), antes=hoy()<C.ini, hechos=C.dias.filter(d=>(dayOf(d[0]).cam||{})[sheet.p||"adviento"]).length;
   const dom0=masDias(parse(C.ini),-parse(C.ini).getDay()), semana=k=>Math.min(C.semanas.length-1,Math.floor(Math.round((parse(C.dias[k][0])-dom0)/864e5)/7));   // 2.1: semanas de domingo a sábado
   const fila=(d,k)=>{ const ok=!!(dayOf(d[0]).cam||{})[sheet.p||"adviento"], esHoy=k===i, fut=d[0]>hoy();
     return (k===0||semana(k)!==semana(k-1)?'<div class="sect camsem">Semana '+(semana(k)+1)+' · '+esc(C.semanas[semana(k)][0])+'<small class="muted" style="display:block;text-transform:none;letter-spacing:0">'+esc(C.semanas[semana(k)][1])+'</small></div>':'')+
      '<div class="camd'+(esHoy?" hoy":"")+(fut?" fut":"")+'"><button class="ck'+(ok?" on":"")+'" data-a="camOk" data-p="'+d[0]+'"'+(fut?" disabled":"")+' aria-label="Hecho">'+(ok?ic("check"):"")+'</button><div class="n"><small>'+esc(cap(fLarga(d[0])))+' · '+esc(d[1])+'</small><button class="lnk cita" data-a="camCita" data-p="'+esc(d[2])+'">'+ic("book")+' '+esc(d[2])+'</button><p>'+esc(d[3])+'</p></div></div>'; };
-  return shTop(esc(C.n),esc(C.sub))+'<div class="scroll"><div class="sbanner"><img src="'+ilu("camino")+'" alt=""><span class="g"></span></div>'+
-   '<p class="texto chico">'+esc(C.intro)+'</p>'+'<div class="camprog">'+(antes?'<p class="hint">Empieza el '+esc(fLarga(C.ini))+'. Ya podés ver todo el camino.</p>':'<div class="bar"><i style="width:'+Math.round(hechos/C.dias.length*100)+'%"></i></div><p class="hint">'+hechos+' de '+C.dias.length+' días</p>')+'</div>'+
+  const adv=(sheet.p||"adviento")==="adviento";   // 2.13: la corona y los propósitos de Adviento
+  return shTop(esc(C.n),esc(C.sub))+'<div class="scroll"><div class="sbanner"><img src="'+ilu(adv?"plus_adviento":"camino")+'" alt=""><span class="g"></span></div>'+
+   '<p class="texto chico">'+esc(C.intro)+'</p>'+(adv?coronaHTML()+propositoHTML():'')+'<div class="camprog">'+(antes?'<p class="hint">Empieza el '+esc(fLarga(C.ini))+'. Ya podés ver todo el camino.</p>':'<div class="bar"><i style="width:'+Math.round(hechos/C.dias.length*100)+'%"></i></div><p class="hint">'+hechos+' de '+C.dias.length+' días</p>')+'</div>'+
    C.dias.map(fila).join("")+'</div><button class="primary ink" data-a="cerrar">Volver</button>'; }
 
 /* ── 2.2 · caminos largos de oración (Scaeli+): no dependen del calendario. Se empiezan cualquier día; cada día se abre
@@ -1442,7 +1477,7 @@ function confirmar(tit,txt,ok,no){ return new Promise(res=>{ const el=document.c
 function shPlusPaywall(desde){ const nat=esNativo(), P=sheet.planes, eq=delEquipo()||plusPrueba(), activo=esPlus();
   if(nat&&comprasDisponibles()&&!P&&!sheet.cargandoP){ sheet.cargandoP=1; comprasPlanes().then(x=>{ if(sheet){ sheet.planes=x||{}; renderSheet(); } }); }
   const precio=(p,def)=>p&&p.product&&p.product.priceString?p.product.priceString:def;
-  const ben=[["Caminos largos de oración","La Consagración a María en 33 días, los Ejercicios de San Ignacio en 30, un retiro de 7 días y San Marcos entero en 16. Y los del tiempo litúrgico: Adviento, Navidad, Cuaresma y Pascua."],["Rezar con audio","El Rosario guiado con voz, que pasa solo las cuentas, y música para rezar: órgano suave, noche o silencio con campana."],["Grupos y diario sin límites","Hasta 10 grupos de perseverancia a la vez (gratis, 2) y todo tu diario, con buscador y para guardar en PDF."],["Cancionero con acordes","Los acordes sobre la letra, en Do Re Mi o cifrado americano, el cambio de tono y tus propios cantos."],["Fondos y mascota para tu personaje","La catedral, la escalera al cielo, la noche en Galilea y la cruz del monte. Y una mascota que te acompaña: perro, gato, cordero o paloma."],["Formación de cada día","Una pregunta del Catecismo por día, con su respuesta, para ir formándote de a poco."],["Tu progreso y tus virtudes","Tus hábitos y tu oración semana a semana, y el esquema de las virtudes que más trabajás y las que te faltan."],["Incluye Scaeli Fit","Una sola suscripción para las dos apps: ayuno con planes, rutinas por objetivo, escaneo de comidas por foto e informes."],["Tu año con Dios","Tu año en historias: días con Dios, rachas, Rosarios, Evangelios, novenas y tu nivel, con una imagen para compartir."],["Sostenés Scaeli","Un proyecto para acercar a los jóvenes a Dios, sin publicidad."]];
+  const ben=[["Caminos largos de oración","La Consagración a María en 33 días, los Ejercicios de San Ignacio en 30, un retiro de 7 días y San Marcos entero en 16. Y los del tiempo litúrgico: Adviento, Navidad, Cuaresma y Pascua."],["Rezar con audio","El Rosario guiado con voz, que pasa solo las cuentas, y música para rezar: órgano suave, noche o silencio con campana."],["Grupos y diario sin límites","Hasta 10 grupos de perseverancia a la vez (gratis, 2) y todo tu diario, con buscador y para guardar en PDF."],["Cancionero con acordes","Los acordes sobre la letra, en Do Re Mi o cifrado americano, el cambio de tono y tus propios cantos."],["Fondos y mascota para tu personaje","La corona de Adviento, la catedral, la escalera al cielo, la noche en Galilea y la cruz del monte. Una mascota que te acompaña: perro, gato, cordero o paloma. Y color de pelo, de pantalón y ropa nueva."],["Tu hoja de confesión en PDF","Para tenerla a mano en el teléfono o imprimirla, con el logo de Scaeli."],["Formación de cada día","Una pregunta del Catecismo por día, con su respuesta, para ir formándote de a poco."],["Tu progreso y tus virtudes","Tus hábitos y tu oración semana a semana, y el esquema de las virtudes que más trabajás y las que te faltan."],["Incluye Scaeli Fit","Una sola suscripción para las dos apps: ayuno con planes, rutinas por objetivo, escaneo de comidas por foto e informes."],["Tu año con Dios","Tu año en historias: días con Dios, rachas, Rosarios, Evangelios, novenas y tu nivel, con una imagen para compartir."],["Sostenés Scaeli","Un proyecto para acercar a los jóvenes a Dios, sin publicidad."]];
   const anual=P&&P.anual, mensual=P&&P.mensual, pa=anual&&anual.product&&anual.product.price, pm=mensual&&mensual.product&&mensual.product.price;
   const ahorro=pa&&pm?Math.round((1-pa/(pm*12))*100):44;
   return shTop("Scaeli+",activo?"Lo tenés activo":"Para crecer en lo que ya rezás")+'<div class="scroll"><div class="plus-hero"><span class="plus-tag">Scaeli<b>+</b></span><p>La oración es gratis siempre. Scaeli+ te ayuda a ver tu camino y a sostenerlo.</p></div>'+
@@ -1684,19 +1719,20 @@ const lhQue=abierto=>'<details class="card pad lhque"'+(abierto?' open':'')+'><s
   '<p>La <b>Liturgia de las Horas</b> es la oración oficial de la Iglesia. La rezan el Papa, los sacerdotes, las consagradas y muchos laicos, en todo el mundo, a las mismas horas del día. Está hecha sobre todo de <b>salmos</b>, la oración que rezaba Jesús, con un himno, una lectura breve de la Biblia y peticiones.</p>'+
   '<p><b>¿Para qué sirve?</b> Para que todo el día sea de Dios, no solo un rato suelto: la mañana, el mediodía, la tarde y la noche. Cuando la rezás te unís a la oración de Cristo y de toda la Iglesia: nunca rezás solo.</p>'+
   '<p><b>¿Por dónde empiezo?</b> Las principales son <b>Laudes</b> (a la mañana) y <b>Vísperas</b> (a la tarde). Tercia, Sexta y Nona son pausas cortas durante el día, y <b>Completas</b>, antes de dormir. Podés empezar por una sola.</p></details>';
-function shHoras(){ const d=dayOf(hoy()), h=d.h||{}; const ahora=new Date().getHours(); const sug=ahora<9?"laudes":ahora<12?"tercia":ahora<15?"sexta":ahora<18?"nona":ahora<21?"visperas":"completas";
-  return shTop("Liturgia de las Horas",cap(fLarga(hoy())))+'<div class="scroll"><div class="sbanner"><img src="'+ilu("horas")+'" alt=""><span class="g"></span></div>'+lhQue(!Object.keys(h).length)+'<div class="list">'+LH_HORAS.map(x=>'<button class="food" data-a="horaLH" data-p="'+x[0]+'"><div><b>'+esc(x[1])+(h[x[0]]?' <span class="ck on mini-ck">'+ic("check")+'</span>':'')+'</b><br><small>'+esc(x[2])+(x[0]===sug?' · ahora':'')+'</small></div>'+ic("right")+'</button>'+(h[x[0]]?'<div class="deslinea">'+desLink("h:"+x[0],"Marcar "+esc(x[1])+" como no rezada")+'</div>':'')).join("")+'</div><p class="hint" style="margin-top:12px">Cada Hora se abre en liturgiadelashoras.github.io, en tu navegador. Después la marcás acá como rezada.</p></div><button class="primary ink" data-a="cerrar">Volver</button>'; }
+function shHoras(){ const f=lhFecha(), mad=f!==hoy(), d=dayOf(f), h=d.h||{}; const ahora=new Date().getHours(); const sug=mad?"completas":ahora<9?"laudes":ahora<12?"tercia":ahora<15?"sexta":ahora<18?"nona":ahora<21?"visperas":"completas";
+  return shTop("Liturgia de las Horas",cap(fLarga(f)))+'<div class="scroll"><div class="sbanner"><img src="'+ilu("horas")+'" alt=""><span class="g"></span></div>'+
+   (mad?'<div class="card pad lhmad"><b>Es de madrugada</b><p class="hint" style="margin:4px 0 0">Hasta las '+LH_MADRUGADA+' de la mañana seguís en las Horas del '+esc(fLarga(f))+': Completas se rezan antes de dormir, aunque ya sea pasada la medianoche.</p></div>':'')+lhQue(!Object.keys(h).length)+'<div class="list">'+LH_HORAS.map(x=>'<button class="food" data-a="horaLH" data-p="'+x[0]+'"><div><b>'+esc(x[1])+(h[x[0]]?' <span class="ck on mini-ck">'+ic("check")+'</span>':'')+'</b><br><small>'+esc(x[2])+(x[0]===sug?' · ahora':'')+'</small></div>'+ic("right")+'</button>'+(h[x[0]]&&!mad?'<div class="deslinea">'+desLink("h:"+x[0],"Marcar "+esc(x[1])+" como no rezada")+'</div>':'')).join("")+'</div><p class="hint" style="margin-top:12px">Cada Hora se abre en liturgiadelashoras.github.io, en tu navegador. Después la marcás acá como rezada.</p></div><button class="primary ink" data-a="cerrar">Volver</button>'; }
 const lhConLeyenda=h=>(h.includes('est c2')?'<div class="lhcoros"><span><i></i>Coro 1</span><span><i class="c2"></i>Coro 2, con sangría</span></div>':'')+h;
 /* 2.1: los textos de la Liturgia de las Horas tienen derechos, así que Daily ya no los copia ni los muestra adentro:
    cada Hora se abre en el sitio liturgiadelashoras.github.io (en el navegador) y acá se marca como rezada. */
-function shHoraLH(){ const h=sheet.p, x=LH_HORAS.find(y=>y[0]===h)||[h,h,""], nom=x[1];
+function shHoraLH(){ const h=sheet.p, x=LH_HORAS.find(y=>y[0]===h)||[h,h,""], nom=x[1], f=lhFecha(), mad=f!==hoy();
   return shTop(esc(nom),"Liturgia de las Horas")+'<div class="scroll"><div class="sbanner"><img src="'+ilu("horas")+'" alt=""><span class="g"></span></div>'+
-   lhQue(false)+'<div class="card pad lhlink"><div class="eyebrow">'+esc(x[2]||"Liturgia de las Horas")+'</div><h3 style="margin:6px 0 4px">'+esc(nom)+' de hoy</h3>'+(LH_PARA[h]?'<p style="margin:0 0 10px">'+esc(LH_PARA[h])+'</p>':'')+'<p class="hint" style="margin:0 0 14px">La Liturgia de las Horas se reza con los textos oficiales de la Iglesia. Se abren en el sitio <b>liturgiadelashoras.github.io</b>, en tu navegador. Cuando termines, volvé y marcala como rezada.</p>'+
-   '<a class="primary lhabrir" href="'+esc(lhURL(new Date(),h))+'" target="_blank" rel="noopener">'+ic("right")+' Abrir '+esc(nom)+'</a>'+
-   (lhDonde.f===hoy()&&lhDonde.tipo==="opcion"?'<p class="hint" style="margin:12px 0 0">Hoy hay más de una celebración: se abre la de la Argentina. <a href="'+esc(lhDonde.dia)+'" target="_blank" rel="noopener">Ver las otras</a></p>'
-    :lhDonde.f===hoy()&&lhDonde.tipo==="dia"?'<p class="hint" style="margin:12px 0 0">Hoy el sitio te deja elegir la celebración: tocá la que corresponda y después «'+esc(nom)+'».</p>'
-    :lhDonde.f===hoy()&&lhDonde.tipo==="sitio"?'<p class="hint" style="margin:12px 0 0">El sitio todavía no publicó las Horas de hoy: se abre su portada, con el calendario.</p>':'')+'</div>'+intHTML()+'</div>'+
-   '<div class="grid2"><button class="ghost g" data-a="horas">'+ic("left")+' Horas</button>'+(((dayOf(hoy()).h||{})[h])?'<button class="ghost g" data-a="desmarcar" data-p="h:'+h+'">'+ic("x")+' Ya rezada · sacar</button>':'<button class="primary" data-a="lhOk" data-p="'+h+'" style="height:40px;font-size:14px">Amén</button>')+'</div>'; }
+   lhQue(false)+'<div class="card pad lhlink"><div class="eyebrow">'+esc(x[2]||"Liturgia de las Horas")+'</div><h3 style="margin:6px 0 4px">'+esc(nom)+(mad?' del '+esc(fLarga(f)):' de hoy')+'</h3>'+(LH_PARA[h]?'<p style="margin:0 0 10px">'+esc(LH_PARA[h])+'</p>':'')+'<p class="hint" style="margin:0 0 14px">La Liturgia de las Horas se reza con los textos oficiales de la Iglesia. Se abren en el sitio <b>liturgiadelashoras.github.io</b>, en tu navegador. Cuando termines, volvé y marcala como rezada.</p>'+
+   '<a class="primary lhabrir" href="'+esc(lhURL(new Date(f+"T12:00:00"),h))+'" target="_blank" rel="noopener">'+ic("right")+' Abrir '+esc(nom)+'</a>'+
+   (lhDonde.f===f&&lhDonde.tipo==="opcion"?'<p class="hint" style="margin:12px 0 0">Hoy hay más de una celebración: se abre la de la Argentina. <a href="'+esc(lhDonde.dia)+'" target="_blank" rel="noopener">Ver las otras</a></p>'
+    :lhDonde.f===f&&lhDonde.tipo==="dia"?'<p class="hint" style="margin:12px 0 0">Hoy el sitio te deja elegir la celebración: tocá la que corresponda y después «'+esc(nom)+'».</p>'
+    :lhDonde.f===f&&lhDonde.tipo==="sitio"?'<p class="hint" style="margin:12px 0 0">El sitio todavía no publicó las Horas de hoy: se abre su portada, con el calendario.</p>':'')+'</div>'+intHTML()+'</div>'+
+   '<div class="grid2"><button class="ghost g" data-a="horas">'+ic("left")+' Horas</button>'+(((dayOf(f).h||{})[h])?(mad?'<button class="ghost g" disabled>'+ic("check")+' Ya rezada</button>':'<button class="ghost g" data-a="desmarcar" data-p="h:'+h+'">'+ic("x")+' Ya rezada · sacar</button>'):'<button class="primary" data-a="lhOk" data-p="'+h+'" style="height:40px;font-size:14px">Amén</button>')+'</div>'; }
 
 /* las oraciones de siempre */
 function shOraciones(){ const L=TODAS_ORA(), lat=!!sheet.lat; return shTop("Oraciones","Las de siempre")+'<div class="scroll"><div class="sbanner"><img src="'+ilu("oraciones")+'" alt=""><span class="g"></span></div>'+
@@ -1798,6 +1834,10 @@ function hojaBloques(h){ const B=[], items=hojaItems(h,!!(sheet&&sheet.ninos));
   B.push({h:"Cómo es la confesión"},{t:"Saludá al sacerdote y hacé la señal de la cruz. Decí cuánto hace de tu última confesión y tus pecados, con claridad. Escuchá el consejo y la penitencia. Rezá el acto de contrición y recibí la absolución."});
   B.push({h:"Acto de contrición"},{t:oraTxt("Acto de contrición")},{h:"Para terminar"},{t:CONF_CIERRE.oracion},{t:CONF_CIERRE.recorda,chico:1});
   return B; }
+/* 2.13: el logo de Scaeli para el PDF (el ícono de la app, en 96 × 96, como puntos RGB) */
+async function logoRGB(){ try{ const im=await new Promise((ok,mal)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=mal; i.src="icons/icon-192.png"; });
+  const c=document.createElement("canvas"); c.width=96; c.height=96; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,96,96); x.drawImage(im,0,0,96,96);
+  const d=x.getImageData(0,0,96,96).data, rgb=new Uint8Array(96*96*3); for(let i=0,j=0;i<d.length;i+=4){ rgb[j++]=d[i]; rgb[j++]=d[i+1]; rgb[j++]=d[i+2]; } return {w:96,h:96,rgb}; }catch(e){ return null; } }
 /* 2.12: el historial de confesiones sale de los días marcados con «Hoy me confesé» (se guardan en tu cuenta, como el resto del día) */
 const confFechas=()=>Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&days[k]&&days[k].cj).sort();
 function confHace(){ const F=confFechas(), f=F[F.length-1]; if(!f) return ""; const n=Math.round((new Date(hoy()+"T12:00:00")-new Date(f+"T12:00:00"))/864e5);
@@ -1823,7 +1863,7 @@ function shExConf(){ const L=exLista(), h=sheet.h, p=sheet.p, N=L.length+2, modo
    '<div class="hoja-g"><b>Cómo es la confesión</b><p>Saludá al sacerdote y hacé la señal de la cruz. Decí cuánto hace de tu última confesión y tus pecados, con claridad. Escuchá el consejo y la penitencia. Rezá el acto de contrición y recibí la absolución.</p></div>'+
    '<div class="hoja-g"><b>Acto de contrición</b><p>'+esc(oraTxt("Acto de contrición"))+'</p></div>'+
    '<div class="hoja-g"><b>Para terminar</b><p>'+esc(CONF_CIERRE.oracion)+'</p><p class="hint">'+esc(CONF_CIERRE.recorda)+'</p></div></div>'+
-   '<button class="ghost g hojapdf" data-a="hojaPDF">'+ic("down")+' Descargar en PDF</button><p class="hint" style="text-align:center;margin:6px 0 0">El PDF queda en tu teléfono: guardalo donde nadie más lo vea.</p>'+
+   '<button class="ghost g hojapdf" data-a="hojaPDF">'+ic(esPlus()?"down":"lock")+' Descargar en PDF'+(esPlus()?'':' · Scaeli+')+'</button><p class="hint" style="text-align:center;margin:6px 0 0">El PDF queda en tu teléfono: guardalo donde nadie más lo vea.</p>'+
    '<button class="lnk peligro-t" data-a="hojaBorrar">Borrar la hoja</button></div>'+fullPie('data-a="hojaPaso" data-p="-1"',"cerrar","Listo"); }
 function hojaNotas(){ if(!sheet||!sheet.h) return; const t=$("#hojaN"), u=$("#hojaU"), c=exLista()[sheet.p-1]; if(t&&c) sheet.h.n[c.n]=t.value; if(u) sheet.h.u=u.value.trim(); hojaGuardar(sheet.h); }
 function shConfesion(){ const ninos=!!sheet.ninos, L=ninos?CONFESION_N:CONFESION;
@@ -1936,6 +1976,7 @@ function startSession(u,local){ user=u; unsubs.forEach(f=>{try{f()}catch(e){}});
   w(()=>backend.watchDoc("daily_settings/premios",v=>{ premios={items:(v&&v.items)||[],vis:(v&&v.vis)||[]}; acentoAplicar(); if(view==="yo") render(); premiosRevisar(); }));
   w(()=>backend.watchDoc("daily_settings/album",v=>{ album=albNorm(v); if(album.mig) albGuardar(); if(view==="hoy"||view==="yo") render(); if(sheet&&sheet.view==="album") renderSheetQuieto(); }));
   w(()=>backend.watchDoc("daily_settings/grupo",v=>{ const gid=v&&v.gid||null; gOtros=((v&&v.otros)||[]).filter(x=>x&&x.gid&&x.gid!==gid).slice(0,GRUPOS_PLUS-1); if(gid!==grupo.gid) grupoAbrir(gid); else { render(); if(sheet&&sheet.view==="grupo") renderSheetQuieto(); } }));
+  w(()=>backend.watchDoc("daily_settings/adviento",v=>{ advProp=v||{}; if(sheet&&sheet.view==="camino") renderSheetQuieto(); }));   // 2.13
   w(()=>backend.watchDoc("daily_settings/retiros",v=>{ retiros=v||{}; if(view==="hoy"||view==="rezar") render(); if(sheet&&(sheet.view==="retiro"||sheet.view==="retiros")) renderSheetQuieto(); }));
   w(()=>backend.watchDoc("daily_settings/rutina",v=>{ rutina={diarias:(v&&v.diarias)||[],habitos:(v&&v.habitos)||[]}; if(view==="dia"||view==="hoy") render(); if(sheet&&sheet.view==="progreso") renderSheetQuieto(); grupoSync(); }));
   ready=true; render(); volverAlLugar(); cargarEvangelio(); plusRefrescar().catch(()=>{}); if(pushOn()&&!navigator.webdriver) setTimeout(()=>pushEncender(true).catch(()=>{}),4000);
@@ -1998,7 +2039,7 @@ const ACC={ ...CANC.ACC,
   async rosCero(){ sheet.rset=rosario&&rosario.set; await rosGuardar(rosNuevo(rosario&&rosario.set)); },
   async rosLat(){ await backend.setDoc("daily_settings/profile",{...(profile||{}),rosLat:!rosLat()}); renderSheet(); },
   async rosSolo(){ await backend.setDoc("daily_settings/profile",{...(profile||{}),rosSolo:!(profile&&profile.rosSolo)}); renderSheet(); },
-  horas(){ openSheet({view:"horas"}); lhResolver(); }, horaLH(p){ openSheet({view:"hora_lh",p}); lhResolver(); }, async lhOk(p){ const d=dayOf(hoy()); await setDay(hoy(),{h:{...(d.h||{}),[p]:1},t:Date.now()}); closeSheet(); amenToast("h:"+p); },
+  horas(){ openSheet({view:"horas"}); lhResolver(); }, horaLH(p){ openSheet({view:"hora_lh",p}); lhResolver(); }, async lhOk(p){ const f=lhFecha(), d=dayOf(f); await setDay(f,{h:{...(d.h||{}),[p]:1},t:Date.now()}); closeSheet(); amenToast("h:"+p); },
   oraciones(){ openSheet({view:"oraciones",lat:latDef()}); }, oracion(p){ openSheet({view:"oracion",p,lat:latDef()}); }, oraLat(p){ sheet.lat=+p; renderSheet(); },
   novenas(){ openSheet({view:"novenas"}); }, novena(p){ openSheet({view:"novena",p}); novChip(); }, novVer(p){ sheet.vd=+p; sheet.cerrarTodos=1; renderSheet(); novChip(); },
   async novOk(p){ const [id,dia]=p.split("|"); const mia=novenas.find(x=>x.id===id)||{}; const dias=Array.from(new Set([...(mia.dias||[]),+dia])).sort((a,b)=>a-b);
@@ -2034,6 +2075,10 @@ const ACC={ ...CANC.ACC,
   musPlay(){ if(!esPlus()){ openSheet({view:"plus",desde:"musica"}); return; } if(!musicaPlay(musSel,musMin)) toast("Este dispositivo no puede reproducir audio"); },
   musStop(){ musicaStop(); },
   rosVoz(){ if(!esPlus()){ openSheet({view:"plus",desde:"voz"}); return; } rosVoz=!rosVoz; rosVozK=""; if(!rosVoz) callar(); toast(rosVoz?"Rosario guiado con voz":"Sin voz"); renderSheetQuieto(); },
+  async propElegir(p){ const s=advSemana(hoy()); if(s<0||s>3) return; let t=p==="mio"?String((document.getElementById("propMio")||{}).value||"").trim():ADV_PROP[s][+p];
+    if(!t){ toast("Escribí tu propósito"); return; } const P={...advProp}; P.adviento={...(P.adviento||{}),[s]:t.slice(0,90)}; advProp=P; await backend.setDoc("daily_settings/adviento",P); renderSheetQuieto(); toast("Propósito elegido. ¡Adelante!"); },
+  async propCambiar(){ const s=advSemana(hoy()); const P={...advProp}; P.adviento={...(P.adviento||{})}; delete P.adviento[s]; advProp=P; await backend.setDoc("daily_settings/adviento",P); renderSheetQuieto(); },
+  async propHoy(){ const v=dayOf(hoy()).advp?0:1; await setDay(hoy(),{advp:v,t:Date.now()}); renderSheetQuieto(); if(v) toast("¡Bien! Un paso más hacia la Navidad"); },
   async camOk(p){ const d=dayOf(p), c={...(d.cam||{})}, k=sheet.p||"adviento"; c[k]=c[k]?0:1; await setDay(p,{cam:c,t:Date.now()}); renderSheetQuieto(); },
   async camCita(p){ const m=String(p).match(/^((?:[123] )?\S+) (\d+),(\d+)/); if(!m) return; try{ await bibIndice(); }catch(e){ toast("No se pudo abrir la Biblia."); return; } const r=bibReferencia(m[1]+" "+m[2]+","+m[3]); if(!r) return; openSheet({view:"biblia",m:"libros"}); bibAbrir(r.b,r.c,r.v); },
   grupo(){ openSheet({view:"grupo"}); },
@@ -2108,7 +2153,8 @@ const ACC={ ...CANC.ACC,
   exConf(){ const h=hojaLeer(); if(!h.u){ const u=confHace(); if(u) h.u=u; } openSheet({view:"exConf",p:0,h,full:1,modo:h.modo||"vida",ninos:!!h.ninos}); },
   confNinosF(p){ hojaNotas(); sheet.ninos=p==="1"; sheet.h.ninos=sheet.ninos; hojaGuardar(sheet.h); renderSheet(); },
   hojaVer(){ hojaNotas(); sheet.p=exLista().length+1; renderSheet(); },
-  async hojaPDF(){ hojaNotas(); try{ const {pdfTexto}=await import("./pdf.js"); const f="Para confesarme.pdf", blob=pdfTexto(hojaBloques(sheet.h),"Para confesarme");
+  async hojaPDF(){ hojaNotas(); if(!esPlus()){ openSheet({view:"plus",desde:"pdf"}); return; }   // 2.13: el PDF es de Scaeli+
+    try{ const {pdfTexto}=await import("./pdf.js"); const f="Para confesarme.pdf", blob=pdfTexto(hojaBloques(sheet.h),"Para confesarme",await logoRGB());
       const file=typeof File!=="undefined"?new File([blob],f,{type:"application/pdf"}):null;
       if(file&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"Para confesarme"}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
       const u=URL.createObjectURL(blob), a=document.createElement("a"); a.href=u; a.download=f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); toast("Listo: la hoja quedó en Descargas"); }
@@ -2125,6 +2171,7 @@ const ACC={ ...CANC.ACC,
   async fondoSet(p){ const F=FONDOS.find(x=>x[0]===p); if(!F) return; if(!fondoLibre(F,nivelDe(),logros())){ if(F[2][0]==="plus") ACC.plus(); else toast("Todavía no: "+F[2][2]); return; } await backend.setDoc("daily_settings/profile",{...(profile||{}),fondo:p}); toast("Fondo: "+F[1]); },
   async mascSet(p){ if(p!=="no"&&!esPlus()){ openSheet({view:"plus",desde:"mascota"}); return; } const pr={...(profile||{})}; if(p==="no") delete pr.masc; else pr.masc=p; await backend.setDoc("daily_settings/profile",pr); if(p!=="no") toast("Te acompaña tu "+(MASCOTAS.find(m=>m[0]===p)||["",""])[1].toLowerCase()); },
   async pjSet(p){ const [c,v]=String(p).split("|"); const pr={...(profile||{})};
+    if(((c==="cpelo"||c==="pant")&&v!=="base"||c==="prenda"&&PJ.PLUS_ROPA.includes(String(v).split(":")[0]))&&!esPlus()){ openSheet({view:"plus",desde:"personaje"}); return; }   // 2.13
     if(c==="sx"){ if((pr.sx||"m")===v) return; pr.sx=v; pr.prenda="base"; pr.peinado="base"; }
     else if(c==="acc") pr[v]=pr[v]?0:1;
     else pr[c]=/^(piel|pelo)$/.test(c)?+v:v;
@@ -2250,6 +2297,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.13",["Con Scaeli+: color de pelo, de pantalón y ropa nueva (campera y de misión) para tu personaje.","Con Scaeli+: el camino de Adviento con la corona y un propósito por semana, y el fondo de la corona.","Completas de madrugada: hasta las 4 seguís en las Horas del día anterior."]],
   ["2.12",["Con Scaeli+, una mascota que acompaña a tu personaje: perro, gato, cordero o paloma. Se elige en Yo.","El Evangelio de los días anteriores: tocá «Ayer» o cualquier día de la semana pasada.","Tu hoja de confesión recuerda todo lo que marcaste y la podés descargar en PDF.","En Confesión, tu historial: cuándo fue la última."]],
   ["2.11",["Los recordatorios llegan aunque la app esté cerrada: Evangelio del día, Laudes, Ángelus, Vísperas y Completas, cada uno a la hora que elijas.","Avisos cuando alguien escribe en tu grupo.","En iPhone, con Scaeli agregada a la pantalla de inicio. Se prenden en Yo → Ajustes y más."]],
   ["2.10",["Modo sobrio: Scaeli sin personaje ni juego, solo la oración. Está en Yo → Ajustes y más.","El ranking de grupos ahora es «Constancia de los grupos», y lo podés ocultar.","Las vestimentas de consagrados aparecen al marcar tu estado de vida en Yo.","El rango más alto ahora se llama Glorioso."]],

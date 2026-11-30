@@ -408,3 +408,22 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .chips.mascs button img{width:28px;height:28px;image-rendering:pixelated}
 .chips.mascs button.lock{opacity:.7}
 .chips.mascs button svg{width:12px;height:12px}
+/* 2.13 · Adviento (Scaeli+): la corona con las velas de cada semana y el propósito semanal */
+.corona{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:18px;height:128px;margin:14px auto 0;max-width:300px}
+.corona .ramas{position:absolute;left:8%;right:8%;bottom:16px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#4f7a45 0%,#2f5233 55%,#1f3a25 100%);box-shadow:0 4px 10px rgba(0,0,0,.25);z-index:0}
+.cvela{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin-bottom:24px}
+.cvela b{display:block;width:20px;height:64px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#5a3488,#7b52b0 55%,#5a3488)}
+.cvela.rosa b{background:linear-gradient(90deg,#c76f98,#ec9cc0 55%,#c76f98)}
+.cvela small{position:absolute;bottom:-22px;font-size:11px;opacity:.6}
+.cvela .llama{width:10px;height:16px;margin-bottom:3px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:transparent}
+.cvela.on .llama{background:radial-gradient(ellipse at 50% 70%,#fff6cf 0%,#ffd36b 45%,#f08a24 100%);box-shadow:0 0 14px 6px rgba(255,190,90,.45);animation:llama 2.4s ease-in-out infinite}
+.cvela:not(.on) b{filter:saturate(.7) brightness(.85)}
+@keyframes llama{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08,1.12) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.cvela.on .llama{animation:none}}
+.card.prop{margin-top:14px}
+.propsem{display:flex;justify-content:space-between;gap:6px}
+.propsem span{flex:1;aspect-ratio:1;max-width:38px;display:grid;place-items:center;border-radius:50%;font-size:12px;border:1.5px solid rgba(128,128,128,.35);opacity:.9}
+.propsem span.on{background:#7b52b0;border-color:#7b52b0;color:#fff}
+.propsem span.hoy{border-color:currentColor}
+.propsem span.fut{opacity:.4}
+.propsem span svg{width:14px;height:14px}

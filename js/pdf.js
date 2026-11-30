@@ -26,11 +26,13 @@ function cortar(t, pt, max, negrita) { const L = [];
     L.push(ln); }
   return L; }
 
-export function pdfTexto(bloques, titulo) {
+/* logo (opcional): {w, h, rgb: Uint8Array} — se pone arriba a la izquierda, al lado del título (2.13: el ícono de Scaeli) */
+export function pdfTexto(bloques, titulo, logo) {
   const PW = 595.28, PH = 841.89, M = 56, MAXW = PW - 2 * M, paginas = []; let ops = [], y = PH - M;
   const nueva = () => { if (ops.length) paginas.push(ops); ops = []; y = PH - M; };
   const linea = (s, f, pt, x) => { if (y - pt < M) nueva(); y -= pt * 1.35; ops.push({ f, pt, x, y, s }); };
-  if (titulo) { cortar(titulo, 20, MAXW, 1).forEach(s => linea(s, "F2", 20, M)); y -= 8; }
+  const LG = logo ? 46 : 0, xT = M + (LG ? LG + 14 : 0);
+  if (titulo) { y -= 4; cortar(titulo, 20, MAXW - (xT - M), 1).forEach(s => linea(s, "F2", 20, xT)); if (LG) { y -= 2; linea("Scaeli Daily", "F1", 10, xT); y = Math.min(y, PH - M - LG); } y -= 12; }
   for (const b of bloques) {
     if (b.h) { y -= 10; if (y - 40 < M) nueva(); cortar(b.h, 13, MAXW, 1).forEach(s => linea(s, "F2", 13, M)); y -= 2; continue; }
     const pt = b.chico ? 10 : 11.5, f = b.it ? "F3" : "F1", x = /^· /.test(b.t || "") ? M + 6 : M;
@@ -42,14 +44,16 @@ export function pdfTexto(bloques, titulo) {
   const fuente = n => "<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>";
   objs[1] = enc("<< /Type /Catalog /Pages 2 0 R >>");
   objs[3] = enc(fuente("Helvetica")); objs[4] = enc(fuente("Helvetica-Bold")); objs[5] = enc(fuente("Helvetica-Oblique"));
-  const kids = [];
-  paginas.forEach((P, i) => { const np = 6 + i * 2, nc = np + 1; kids.push(np + " 0 R");
+  const kids = []; let base = 6, img = 0;
+  if (logo) { img = 6; base = 7; objs[6] = [...enc("<< /Type /XObject /Subtype /Image /Width " + logo.w + " /Height " + logo.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length " + logo.rgb.length + " >>\nstream\n"), ...logo.rgb, ...enc("\nendstream")]; }
+  paginas.forEach((P, i) => { const np = base + i * 2, nc = np + 1; kids.push(np + " 0 R");
     let cuerpo = [];
+    if (img && i === 0) cuerpo.push(...enc("q " + LG + " 0 0 " + LG + " " + M + " " + (PH - M - LG).toFixed(2) + " cm /Im1 Do Q\n"));
     P.forEach(o => { cuerpo.push(...enc("BT /" + o.f + " " + o.pt + " Tf " + o.x.toFixed(2) + " " + o.y.toFixed(2) + " Td ("), ...winAnsi(o.s), ...enc(") Tj ET\n")); });
     const pie = "Scaeli Daily  ·  " + (i + 1) + " de " + paginas.length;
     cuerpo.push(...enc("BT /F1 8 Tf " + M + " 30 Td ("), ...winAnsi(pie), ...enc(") Tj ET\n"));
     objs[nc] = [...enc("<< /Length " + cuerpo.length + " >>\nstream\n"), ...cuerpo, ...enc("\nendstream")];
-    objs[np] = enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents " + nc + " 0 R >>"); });
+    objs[np] = enc("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >>" + (img ? " /XObject << /Im1 " + img + " 0 R >>" : "") + " >> /Contents " + nc + " 0 R >>"); });
   objs[2] = enc("<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + kids.length + " >>");
 
   const bytes = enc("%PDF-1.4\n%âãÏÓ\n".replace(/[^\x00-\x7f]/g, "*")), pos = [];

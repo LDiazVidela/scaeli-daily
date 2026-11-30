@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   r = await sembrar(10); ok(/Plata II\b/.test(r.t) && /\b180 puntos/.test(r.t) && r.on === 2, 'los rangos de antes no cambian (10 días = Plata II, 180): ' + r.t.slice(0, 100));
   // Portadas propias (los caminos guiados son de Scaeli+: se activa el gancho de prueba solo para mirar la portada)
   await p.evaluate(() => localStorage.setItem('daily_plus_prueba', '1'));
-  for (const [view, extra, nom] of [['libros', {}, 'biblioteca'], ['donar', {}, 'donar'], ['grupo', {}, 'grupo'], ['camino', {}, 'camino']]) {
+  for (const [view, extra, nom] of [['libros', {}, 'biblioteca'], ['donar', {}, 'donar'], ['grupo', {}, 'grupo'], ['camino', {}, 'plus_adviento'], ['camino', { p: 'navidad' }, 'camino']]) {
     await p.evaluate(([view, extra]) => window.DAILY.openSheet({ view, ...extra }), [view, extra]); await p.waitForTimeout(700);
     const im = await p.evaluate(() => { const i = document.querySelector('#sheet .sbanner img'); return i ? { src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight } : null; });
     ok(im && im.src === 'assets/ilus/daily_' + nom + '.png' && im.w === 320 && im.h === 184, 'portada propia de ' + view + ': ' + JSON.stringify(im)); await p.evaluate(() => window.DAILY.closeSheet()); await p.waitForTimeout(200); }

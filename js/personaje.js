@@ -4,11 +4,22 @@
 const VISTAS=["south"];   // desde la 1.6.1 la hoja trae solo el frente
 
 export const COLORES=[["gris","Gris","#A9ABB2"],["blanco","Blanco","#EEEDE8"],["negro","Negro","#2C2D33"],["azul","Azul","#2E3E66"],["bordo","Bordó","#6E1E2E"]];
-export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["sotana","Sotana"],["clergyman","Clergyman"]],
-  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
+export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["mision","De misión (Scaeli+)"],["sotana","Sotana"],["clergyman","Clergyman"]],
+  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["mision","De misión (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
 export const CON_COLOR=["remera","buzo","camisa","pollera"];
+/* 2.13: ropa especial de Scaeli+ (PixelLab; herramientas/pixellab_ropa/): moderna y de misión, del joven */
+export const PLUS_ROPA=["moderna","mision"];
 export const VELO=["consagrada","caridad","dominica","carmelita"];
 export const FIJO={};   // 2.1.3: el clergyman y la deportiva ya tienen varios peinados (los que no existen no se ofrecen)
+/* 2.13 · colores de pelo y de pantalón (Scaeli+): se tiñen los puntos de la máscara con una rampa de 5 colores (luz → sombra),
+   según la luz de cada punto, como la piel. "base" = el dibujo tal cual (castaño; jean). La mayor y el mayor son canosos: sin color. */
+const RAMPAS_PELO={claro:["D6AA78","B88A5C","966B43","74502F","4E331D"],rubio:["F8E3A0","E6C677","C9A053","A07836","6E4E22"],
+  colorado:["F2A267","DA7E3F","B85E2A","8E431E","5E2A13"],negro:["5B5662","403B47","2C2932","1D1B21","100F13"]};
+export const PELOS=[["base","Castaño","#5A3A24"],["claro","Castaño claro","#966B43"],["rubio","Rubio","#E6C677"],["colorado","Colorado","#B85E2A"],["negro","Negro","#2C2932"]];
+const RAMPAS_PANT={negro:["5E6068","45474F","33353C","24252B","15161A"],gris:["B9BCC3","9A9EA6","7C8088","5E626A","40434A"],
+  beige:["E6D6B4","CFBC95","B39F77","8E7C59","62553C"],verde:["8E9A6A","737F52","5B663F","444D2F","2C331E"],celeste:["B9D0EA","98B6D8","7898BE","58789E","3A5675"]};
+export const PANTS=[["base","Jean","#3C5A8C"],["celeste","Jean claro","#98B6D8"],["negro","Negro","#33353C"],["gris","Gris","#7C8088"],["beige","Beige","#B39F77"],["verde","Verde","#5B663F"]];
+const PELO_M={}, PANT_M={};
 export const ALTURAS=[["baja","Baja"],["media","Media"],["alta","Alta"]];
 /* Tonos de piel. 2.3.1: cada tono es una rampa de 5 colores (luz → sombra) y cada píxel de piel ({hoja}_piel.png,
    herramientas/piel_mascara.py) toma el color de la rampa según su luz, entre la más clara y la más oscura de la piel de esa hoja
@@ -41,7 +52,9 @@ function cargarImg(src){ return new Promise((ok,mal)=>{ const im=new Image(); im
 export function cargar(base){ if(listo) return listo; base=base||"assets/personaje/";
   listo=(async()=>{ META=await (await fetch(base+"pj.json")).json();
     await Promise.all(HOJAS.filter(h=>META[h]).map(async h=>{ try{ HOJA[h]=await cargarImg(base+h+".png"); }catch(e){ if(h.length===1) throw e; delete META[h]; } }));
-    await Promise.all(HOJAS.filter(h=>META[h]).map(async h=>{ try{ PIEL[h]=await cargarImg(base+h+"_piel.png"); }catch(e){} }));   // sin la máscara, tono original
+    await Promise.all(HOJAS.filter(h=>META[h]).map(async h=>{ try{ PIEL[h]=await cargarImg(base+h+"_piel.png"); }catch(e){} }));
+    /* 2.13: las máscaras del pelo y del pantalón (herramientas/pelo_pantalon.py) se cargan aparte: sin ellas, el dibujo tal cual */
+    HOJAS.filter(h=>META[h]).forEach(h=>[["pelo",PELO_M],["pant",PANT_M]].forEach(([n,D])=>{ if(META[h][n]&&META[h][n].length) cargarImg(base+h+"_"+n+".png").then(im=>{ D[h]=im; HECHOS.clear(); if(typeof window!=="undefined") window.dispatchEvent(new Event("pj-mascaras")); }).catch(()=>{}); }));   // sin la máscara, tono original
     if(META.extras){ try{ const im=await cargarImg(base+"extras.png"), c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); EXTRA={w:im.width,d:x.getImageData(0,0,im.width,im.height).data}; }catch(e){ EXTRA=null; } }   // sin la hoja, no se ofrecen
     return true; })();
   return listo; }
@@ -50,13 +63,14 @@ export const cargado=()=>!!(META&&HOJA.m&&HOJA.f);
 /* qué hay dibujado: solo se ofrecen las combinaciones que existen (pj.json) */
 const hay=(h,prenda,peinado)=>!!(META&&META[h]&&META[h].combos[prenda+"|"+peinado]);
 const hayAlgo=(h,pred)=>!!META&&!!META[h]&&Object.keys(META[h].combos).some(k=>pred(...k.split("|")));
-export function opciones(P){ if(!META) return {peinados:[],prendas:[],colores:[],edades:[],barbas:[],caras:[]}; const sx=P.hoja, sxx=P.sx;
+export function opciones(P){ if(!META) return {peinados:[],prendas:[],colores:[],edades:[],barbas:[],caras:[],pelos:[],pants:[]}; const sx=P.hoja, sxx=P.sx;
   const barbas=BARBAS.filter(b=>b[0]==="no"||capa(sx,"barba",b[0])!=null), caras=CARAS[sxx].filter(c=>c[0]==="base"||capa(sx,"cara",c[0])!=null);
   const edades=EDADES.filter(e=>EDADES_LISTAS.includes(e[0])&&META[hojaDe(sxx,e[0])]).map(e=>[e[0],sxx==="f"?EDADES_F[e[0]]:e[1]]);
   const peinados=P.velo?[]:PEINADOS[sxx].filter(h=>hayAlgo(sx,(pr,pe)=>pe===h[0]&&pr.split(":")[0]===P.tipo));
   const prendas=PRENDAS[sxx].filter(x=>hayAlgo(sx,pr=>pr.split(":")[0]===x[0]));
   const colores=P.color?COLORES.filter(c=>hay(sx,P.tipo+":"+c[0],P.peinado)):[];
-  return {peinados,prendas,colores,edades,barbas:barbas.length>1?barbas:[],caras:caras.length>1?caras:[]}; }
+  const pelos=tiene(P,"pelo")?PELOS:[], pants=tiene(P,"pant")?PANTS:[];   // 2.13
+  return {peinados,prendas,colores,edades,barbas:barbas.length>1?barbas:[],caras:caras.length>1?caras:[],pelos,pants}; }
 
 /* perfil por defecto: siempre cae en un dibujo que existe */
 export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
@@ -69,7 +83,18 @@ export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
       const m=alt.find(([a,b])=>a===pr)||alt.find(([a,b])=>a.split(":")[0]===t&&b===pe)||alt.find(([a,b])=>a.split(":")[0]===t)||alt.find(([a,b])=>a==="base"&&b===pe)||["base","base"];
       [pr,pe]=m; [t,c]=pr.split(":"); c=c||null; } }
   return { sx, tipo:t, color:c, prenda:c?t+":"+c:t, peinado:pe, velo:VELO.includes(t), fijo:!!FIJO[t], alt:ok(ALTURAS,p.alt,"media"), tono:ok(TONOS,p.tono,"base"), edad, hoja:h,
-    barba:capa(h,"barba",p.barba)!=null?p.barba:"no", cara:capa(h,"cara",p.cara)!=null?p.cara:"base" }; }
+    barba:capa(h,"barba",p.barba)!=null?p.barba:"no", cara:capa(h,"cara",p.cara)!=null?p.cara:"base",
+    pelo:ok(PELOS,p.cpelo,"base"), pant:ok(PANTS,p.pant,"base") }; }   // 2.13: el color de pelo se guarda en «cpelo» («pelo» era un campo viejo, numérico)
+/* 2.13: qué dibujo tiene pelo o pantalón para teñir */
+const tiene=(P,n)=>{ const C=META&&META[P.hoja]; if(!C||!C[n]) return false; const k=combo(P); return C[n].includes(k.fila); };
+/* tiñe con una rampa los puntos de una máscara (pelo o pantalón) */
+function tenirMasc(x, P, fila, M, R, luz){ if(!M||!R) return; const RP=R.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))), [L0,L1]=luz||[10,110], n=RP.length-1;
+  const mc=document.createElement("canvas"); mc.width=128; mc.height=128; const mx=mc.getContext("2d"); mx.drawImage(M,0,fila*128,128,128,0,0,128,128);
+  const m=mx.getImageData(0,0,128,128).data, im=x.getImageData(0,0,128,128), d=im.data;
+  for(let i=0;i<d.length;i+=4){ if(m[i]<128||!d[i+3]) continue; const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    const t=Math.min(1,Math.max(0,(L1-L)/Math.max(1,L1-L0)))*n, a=Math.floor(t), b=Math.min(a+1,n), f=t-a;
+    for(let c=0;c<3;c++) d[i+c]=Math.round(RP[a][c]*(1-f)+RP[b][c]*f); }
+  x.putImageData(im,0,0); }
 /* 2.6: pone la cara y la barba elegidas sobre el cuadro (antes de teñir). Devuelve, para cada punto que tocó, si es piel (1) o no (2).
    La cara solo se pone donde la cara está a la vista (piel, o igual a la cara base): un flequillo no se pisa. La barba va siempre. */
 function capas(x, P, k){ const ic=capa(P.hoja,"cara",P.cara), ib=capa(P.hoja,"barba",P.barba); if(ic==null&&ib==null) return null;
@@ -100,11 +125,13 @@ export function pintar(cv, perfil, vista, cssObjetivo){
   if(!cargado()) return false; const P=normal(perfil), v=0, k=combo(P);
   /* 2.4: el mismo personaje no se vuelve a armar en cada pantalla (teñir la piel y cambiar la altura recorre los 16.000 puntos):
      el dibujo ya armado se guarda y después solo se copia. */
-  const clave=P.hoja+"|"+k.fila+"|"+P.tono+"|"+P.alt+"|"+P.barba+"|"+P.cara, listo=HECHOS.get(clave);
+  const clave=P.hoja+"|"+k.fila+"|"+P.tono+"|"+P.alt+"|"+P.barba+"|"+P.cara+"|"+(PELO_M[P.hoja]?P.pelo:"")+"|"+(PANT_M[P.hoja]?P.pant:""), listo=HECHOS.get(clave);
   cv.width=128; cv.height=128; const x=cv.getContext("2d"); x.imageSmoothingEnabled=false; x.clearRect(0,0,128,128);
   if(listo){ x.drawImage(listo,0,0); tamano(cv,cssObjetivo); return true; }
   x.drawImage(HOJA[P.hoja],v*128,k.fila*128,128,128,0,0,128,128);
   tenir(x,P,k.fila,capas(x,P,k));
+  if(P.pelo!=="base"&&tiene(P,"pelo")) tenirMasc(x,P,k.fila,PELO_M[P.hoja],RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo);
+  if(P.pant!=="base"&&tiene(P,"pant")) tenirMasc(x,P,k.fila,PANT_M[P.hoja],RAMPAS_PANT[P.pant],META[P.hoja].luzPant);
   /* altura: se repiten (alta) o se sacan (baja) tres filas enteras, una del torso y dos de las piernas; la cara y los pies no se tocan */
   if(P.alt!=="media"){ const im=x.getImageData(0,0,128,128), d=im.data; let top=128, bot=-1;
     for(let y=0;y<128;y++) for(let xx=0;xx<128;xx++) if(d[(y*128+xx)*4+3]){ if(y<top) top=y; if(y>bot) bot=y; }

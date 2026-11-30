@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await A('cerrar');
   // 2 · fondos de Scaeli+
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => { const d = document.querySelector('details.fondos-d'); d.open = true; }); await p.waitForTimeout(300);
-  ok((await p.$$('.fondo.plus')).length === 4 && (await p.$$('.fondo.plus.lock')).length === 4 && /Especiales de Scaeli\+/i.test(await p.evaluate(() => document.querySelector('#app').innerText)), 'cuatro fondos de Scaeli+, con candado si no sos Scaeli+');
+  ok((await p.$$('.fondo.plus')).length === 5 && (await p.$$('.fondo.plus.lock')).length === 5 && /Especiales de Scaeli\+/i.test(await p.evaluate(() => document.querySelector('#app').innerText)), 'cinco fondos de Scaeli+ (2.13: la corona de Adviento), con candado si no sos Scaeli+');
   for (const k of ['catedral', 'escalera', 'galilea', 'monte']) { const f = __dirname + '/../assets/ilus/daily_plus_' + k + '.png'; ok(fs.existsSync(f) && fs.statSync(f).size > 5000, 'está la portada ' + k); }
   ok(await p.evaluate(() => [...document.querySelectorAll('.fondo.plus img')].every(i => i.complete && i.naturalWidth === 320 && i.naturalHeight === 184)), 'se ven y miden 320 × 184');
   await p.click('.fondo.plus[data-p="plus_catedral"]'); await p.waitForTimeout(600);

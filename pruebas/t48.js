@@ -45,11 +45,15 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A(p, 'confModo', 'vida'); await A(p, 'hojaVer'); t = await SH(p);
   ok(/Primer mandamiento/.test(t) && /Tercer mandamiento/.test(t) && /Me cuesta perdonar a mi hermano/.test(t) && /hace 4 semanas/.test(t), 'aunque cambie a «Mi vida», la hoja junta lo marcado por Mandamientos');
 
-  // 4) el PDF de la hoja (sin compartir del sistema: se descarga)
+  // 4) el PDF de la hoja (2.13: es de Scaeli+; sin Scaeli+ abre la invitación). Sin compartir del sistema: se descarga
+  await p.click('#sheet [data-a="hojaPDF"]'); await p.waitForTimeout(500);
+  ok((await p.evaluate(() => window.DAILY.get().sheet.view)) === 'plus', 'sin Scaeli+, el PDF abre la invitación');
+  await p.evaluate(() => localStorage.setItem('daily_plus_prueba', '1')); await A(p, 'exConf'); await A(p, 'hojaVer');
   const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }), p.click('#sheet [data-a="hojaPDF"]')]);
   const pdf = fs.readFileSync(await dl.path()); const pdfTxt = pdf.toString('latin1');
   ok(dl.suggestedFilename() === 'Para confesarme.pdf' && pdf.slice(0, 5).toString() === '%PDF-' && /%%EOF\s*$/.test(pdfTxt), 'se descarga un PDF válido: ' + dl.suggestedFilename());
   ok(/Primer mandamiento/.test(pdfTxt) && pdfTxt.includes('Me cuesta perdonar a mi hermano') && pdfTxt.includes('Acto de contrici\xf3n'), 'el PDF trae lo marcado, lo escrito y el acto de contrición (con acentos)');
+  ok(/\/Subtype \/Image \/Width 96/.test(pdfTxt) && pdfTxt.includes('Scaeli Daily'), 'el PDF lleva el logo de Scaeli');
   await A(p, 'cerrar');
 
   // 5) el historial de confesiones, en Confesión
