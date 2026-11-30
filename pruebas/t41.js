@@ -14,10 +14,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const A = async (a, q, ms = 450) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
   const SH = () => p.evaluate(() => (document.querySelector('#sheetIn') || {}).innerText || '');
   const G = () => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('scaeli-daily-grupos')))[0]);
-  await A('grupo'); await A('gEjemplo', null, 1300);
+  await A('grupo'); await A('gEjemplo', null, 1300); await A('gTab', 'hoy', 400);   // 2.14: el grupo abre en el chat
 
   // 1 · pestañas
-  ok(await p.evaluate(() => [...document.querySelectorAll('.gtabs button')].map(x => x.textContent.trim()).join('|')) === 'Hoy|Chat|Intenciones|Grupo', 'pestañas: Hoy, Chat, Intenciones y Grupo');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.gtabs button')].map(x => x.textContent.trim()).join('|')) === 'Chat|Desafío|Intenciones|Grupo', 'pestañas: Chat, Desafío, Intenciones y Grupo');
   let t = await SH(); ok(/Próximo encuentro/i.test(t) && /Misa y merienda/.test(t), '«Hoy» muestra el próximo encuentro');
 
   // 2 · chat

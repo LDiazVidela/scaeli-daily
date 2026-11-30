@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   const cam = await p.evaluate(async () => { const m = await import('/data/plus.js'); return Object.fromEntries(Object.entries(m.CAMINOS).map(([k, C]) => [k, [C.dias.length, C.semanas.length]])); });
   ok(cam.navidad && cam.navidad[0] === 17 && cam.cuaresma[0] === 46 && cam.pascua[0] === 50, 'caminos de Navidad, Cuaresma y Pascua: ' + JSON.stringify(cam));
   // grupo de ejemplo: bloquear y desbloquear
-  await A('grupo', null, 600); await A('gEjemplo', null, 1400); t = await SH(); const otro = await p.evaluate(() => { const b = document.querySelector('[data-a="gBloquear"]'); return b && b.dataset.p; }); ok(!!otro, 'botón Bloquear junto a cada miembro');
+  await A('grupo', null, 600); await A('gEjemplo', null, 1400); await A('gTab','hoy',300);   /* 2.14: el grupo abre en el chat */ t = await SH(); const otro = await p.evaluate(() => { const b = document.querySelector('[data-a="gBloquear"]'); return b && b.dataset.p; }); ok(!!otro, 'botón Bloquear junto a cada miembro');
   const nom = await p.evaluate(u => { const r = [...document.querySelectorAll('.grow')].find(x => x.querySelector('[data-a="gBloquear"][data-p="' + u + '"]')); return r ? r.querySelector('.n b').innerText : ''; }, otro);
   p.evaluate(u => window.DAILY.ACC.gBloquear(u), otro); await p.waitForTimeout(400); await p.click('.dlg button.primary'); await p.waitForTimeout(900);
   t = await SH(); ok(/Bloqueado: no ves nada suyo/.test(t), 'queda bloqueado'); const st = await p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-local'))['daily_settings/profile'].bloq); ok(st && st[otro], 'bloqueo guardado en el perfil');

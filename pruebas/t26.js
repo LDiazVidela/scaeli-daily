@@ -35,10 +35,10 @@ const { chromium } = require('playwright');
   await A('bibliFiltro','g|'); await A('bibliFiltro','a|hijos'); t=await SH(); ok(/Bendecir a mis hijos/.test(t),'área hijos');
   await p.click('.bibli .brow button'); await p.waitForTimeout(400); t=await SH(); ok(/Ya está en tu día/.test(await p.evaluate(()=>document.querySelector('#sheet').innerHTML)),'agregar desde adultos'); await A('cerrar');
   // 4 · grupo de ejemplo: muro
-  await p.evaluate(()=>window.DAILY.ir('hoy')); await p.waitForTimeout(300); await A('grupo'); await A('gEjemplo',null,900); t=await SH();
+  await p.evaluate(()=>window.DAILY.ir('hoy')); await p.waitForTimeout(300); await A('grupo'); await A('gEjemplo',null,900); await A('gTab','hoy',300);   /* 2.14: el grupo abre en el chat */ t=await SH();
   ok(await p.$('.muro.chat form[data-f=muro]')!==null&&/No se olviden de rezar el Evangelio hoy/.test(t)&&/Recé la decena por todos/.test(t),'muro con los mensajes de ejemplo');
   ok(/Amén 2/.test(t),'contador de amén');
-  await A('gTab','muro',300); await p.fill('form[data-f=muro] input','Hola grupo, rezo por ustedes'); await p.press('form[data-f=muro] input','Enter'); await p.waitForTimeout(500); t=await SH(); ok(/Hola grupo, rezo por ustedes/.test(t)&&/Peregrino/.test(t),'mensaje propio publicado con mi nombre');
+  await A('gTab','muro',300); await p.fill('form[data-f=muro] input','Hola grupo, rezo por ustedes'); await p.press('form[data-f=muro] input','Enter'); await p.waitForTimeout(500); t=await SH(); ok(/Hola grupo, rezo por ustedes/.test(t)&&await p.$('#sheet .msg.mio')&&(await p.evaluate(()=>{ const st=JSON.parse(localStorage.getItem('scaeli-daily-grupos')); const g=Object.values(st)[0]; return (g.muro.find(m=>/Hola grupo/.test(m.tx))||{}).n; }))==='Peregrino','mensaje propio publicado con mi nombre (en mi pantalla, como mío)');
   await p.fill('form[data-f=muro] input','otro ya'); await p.press('form[data-f=muro] input','Enter'); await p.waitForTimeout(400); t=await SH(); ok(!/otro ya/.test(t),'anti-spam: un momento entre mensajes');
   await p.fill('form[data-f=muro] input','sos un pelotudo'); await p.press('form[data-f=muro] input','Enter'); await p.waitForTimeout(400); t=await SH(); ok(!/pelotudo/.test(t),'filtro de palabras');
   await A('mRec'); t=await SH(); ok(/Mañana es domingo/.test(t)&&/Acuérdense del examen/.test(t),'recordatorios listos'); await A('mRecOk',3,500); t=await SH(); ok(/Mañana es domingo: ¿vamos a Misa\?/.test(t)&&(await p.$$('.msg.rec')).length>=2,'recordatorio publicado como mensaje destacado');
@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
   await p.evaluate(()=>{ const K='scaeli-daily-grupos'; const st=JSON.parse(localStorage.getItem(K)); const g=Object.values(st)[0]; for(let i=0;i<120;i++) g.muro.push({id:'z'+i,u:'ej2',n:'Mateo',tx:'msg '+i,t:Date.now()-1e6-i}); localStorage.setItem(K,JSON.stringify(st)); });
   await p.reload(); await p.waitForTimeout(1500); await A('grupo',null,800); t=await SH(); ok(/Ver mensajes anteriores/.test(t)&&(await p.$$('.msg')).length===40,'botón de mensajes anteriores'); await A('mMas'); ok((await p.$$('.msg')).length>=80,'ver más muestra más');
   // 5 · portada
-  ok(await p.$('.gport')!==null,'botón de portada para el creador');
+  await A('gTab','ranking',600); ok(await p.$('.gport')!==null,'botón de portada para el creador (2.14: en la info del grupo, tocando el nombre)');
   await p.setInputFiles('#gPortada',{name:'f.png',mimeType:'image/png',buffer:require('fs').readFileSync(require('path').join(__dirname,'..')+'/assets/ilus/daily_rosario.png')}); await p.waitForTimeout(900);
   st=await p.evaluate(()=>JSON.parse(localStorage.getItem('scaeli-daily-grupos'))); g=Object.values(st)[0]; ok(g.meta.portada&&g.meta.portada.startsWith('data:image/jpeg')&&g.meta.portada.length<260000,'portada JPEG guardada en el grupo');
   const dim=await p.evaluate(()=>{ const i=document.querySelector('.gban img'); return i.naturalWidth+'x'+i.naturalHeight+' '+i.className; }); ok(/^800x450 .*foto/.test(dim),'portada 800×450 sin pixelado: '+dim);

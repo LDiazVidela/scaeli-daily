@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   await A('biblia', null, 1200); t = await SH(); ok(/Palabra del día/i.test(t) && /Ya la rezaste hoy/i.test(t), 'tarjeta en la Biblia'); await A('cerrar');
   await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(300); t = await p.evaluate(() => document.body.innerText); ok(/Palabra del día/.test(t), 'tile en Rezar');
   // Misiones del grupo
-  await A('grupo'); await A('gEjemplo', null, 1000); t = await SH(); ok(/Misiones de hoy/i.test(t) && (await p.$$('.gmis .mrow')).length === 3, 'tres misiones en el grupo'); ok(/perdés 15/.test(t), 'explica la penalización');
+  await A('grupo'); await A('gEjemplo', null, 1000); await A('gTab','hoy',300);   /* 2.14: el grupo abre en el chat */ t = await SH(); ok(/Misiones de hoy/i.test(t) && (await p.$$('.gmis .mrow')).length === 3, 'tres misiones en el grupo'); ok(/perdés 15/.test(t), 'explica la penalización');
   const mis = await p.evaluate(() => [...document.querySelectorAll('.gmis .mrow')].map(e => e.dataset.a + '|' + (e.dataset.p || ''))); ok(new Set(mis).size === 3, 'misiones distintas: ' + mis);
   ok(/\d\/3 hoy/.test(t), 'cada miembro muestra sus misiones de hoy');
   // Premios: semana pasada con 7 días con Dios

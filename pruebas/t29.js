@@ -37,7 +37,7 @@ const { chromium } = require('playwright');
   await A('oraciones', null, 700); const o = await p.evaluate(() => { const s = document.querySelector('.lat-seg').getBoundingClientRect(), l = document.querySelector('#sheet .list').getBoundingClientRect(); const H = [...document.querySelectorAll('#sheet .list .food')].map(e => Math.round(e.getBoundingClientRect().height)); return { w: Math.abs(s.width - l.width), H: [Math.min(...H), Math.max(...H)], sin: [...document.querySelectorAll('#sheet .list .food')].filter(e => !e.querySelector('small')).length }; });
   ok(o.w < 2, 'selector Español/Latín a lo ancho'); ok(o.sin === 0 && o.H[1] - o.H[0] <= 2, 'filas parejas: ' + JSON.stringify(o)); t = await SH(); ok(/Cántico de María/.test(t), 'subtítulo del Magníficat'); await A('cerrar');
   // Actividad del grupo
-  await A('grupo'); await A('gEjemplo', null, 1300); t = await SH(); ok(/Hoy en el grupo/i.test(t) && /rezó el Rosario/.test(t), 'actividad del grupo'); ok(!/Que no estoy solo/.test(t), 'no muestra lo escrito');
+  await A('grupo'); await A('gEjemplo', null, 1300); await A('gTab','hoy',300);   /* 2.14: el grupo abre en el chat */ t = await SH(); ok(/Hoy en el grupo/i.test(t) && /rezó el Rosario/.test(t), 'actividad del grupo'); ok(!/Que no estoy solo/.test(t), 'no muestra lo escrito');
   const amId = await p.evaluate(() => document.querySelector('.gact .amen2[data-a=actAmen]').dataset.p); await A('actAmen', amId, 800);
   ok(await p.evaluate(id => document.querySelector('.gact .amen2[data-p="' + id + '"]').getAttribute('aria-pressed') === 'true', amId), 'Amén marcado');
   let st = await LS(); ok(st['daily_settings/actividad'] && st['daily_settings/actividad'].am[amId], 'Amén guardado'); await A('cerrar');
@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
   // registro propio: Evangelio y Rosario
   await A('diaria', 'e', 700); st = await LS(); let L = (st['daily_settings/actividad'] || {}).L || []; ok(L.some(a => a.k === 'e'), 'mi Evangelio queda en la actividad');
   await p.waitForTimeout(1500); const fic = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('scaeli-daily-grupos')); const g = Object.values(st)[0]; return Object.values(g.m).filter(x => (x.act || []).some(a => a[1] === 'e' && a[0].startsWith('e') && a[0].length > 3)).length; }); ok(fic >= 1, 'viaja en la ficha del grupo');
-  await A('grupo', null, 800); t = await SH(); ok(/Vos leyó el Evangelio|Vos\s+leyó el Evangelio/.test(t), 'me veo en la actividad'); await A('cerrar');
+  await A('grupo', null, 800); await A('gTab', 'hoy', 400); t = await SH(); ok(/Vos leyó el Evangelio|Vos\s+leyó el Evangelio/.test(t), 'me veo en la actividad'); await A('cerrar');
   // apagar
   await p.evaluate(() => window.DAILY.ir('mas')); await p.waitForTimeout(400); await A('actOff', null, 1500); const fic2 = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('scaeli-daily-grupos')); const g = Object.values(st)[0]; return Object.values(g.m).filter(x => (x.act || []).some(a => a[1] === 'e' && a[0].length > 3)).length; }); ok(fic2 === 0, 'sin compartir, no viaja');
   await A('actOff', null, 500);

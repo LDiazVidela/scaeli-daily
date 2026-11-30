@@ -47,7 +47,9 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 
   // 4 · el grupo con pestañas
   await A('grupo'); await A('gEjemplo', null, 1200);
-  ok((await p.$$('.gtabs button')).length === 4 && await visible('.gpan[data-gp="hoy"]') && !(await visible('.gpan[data-gp="miembros"]')), 'el grupo abre en «Hoy» con cuatro pestañas');
+  ok(await p.$('#sheet .chathd') && (await p.$$('#sheet .gsec button')).length >= 4, '2.14: el grupo abre en el chat, con los apartados arriba');
+  await A('gTab', 'hoy', 500);
+  ok((await p.$$('.gtabs button')).length === 4 && await visible('.gpan[data-gp="hoy"]') && !(await visible('.gpan[data-gp="miembros"]')), '«Desafío» con cuatro pestañas');
   ok(/Desafío de la semana/i.test(await SH()) && !/Intenciones del grupo/i.test(await SH()), 'en «Hoy» no se mezclan las intenciones');
   await A('gTab', 'miembros'); ok(await visible('.gpan[data-gp="miembros"]') && (await p.$$('.gmiem .grow')).length === 5 && /Recé por vos/.test(await SH()), '«Miembros»: una tarjeta por persona con botones con texto');
   const otro = await p.evaluate(() => document.querySelector('[data-a="gMas"]').dataset.p);

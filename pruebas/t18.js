@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const sh = async (n)=>{ await p.screenshot({path:n}); };
   await A('irDia'); for (const t of ['Rezar antes de comer','No quejarme','Levantarme temprano']) { await p.fill('form[data-f="habito"] input', t); await p.press('form[data-f="habito"] input','Enter'); await p.waitForTimeout(300); }
   const ids=await p.$$eval('[data-a="habMas"]',e=>e.map(x=>x.dataset.p)); ok(ids.length===3,'3 habitos');
-  await A('habMas',ids[0]); await A('habMas',ids[0]); await A('habMas',ids[2]);
+  await A('habMas',ids[0]); await A('habAj',ids[0]+'|p|1'); await A('habMas',ids[2]);   // 2.14: tocar de nuevo desmarca; el 2 se carga con el ajuste
   await A('habEd',ids[1]); const vt=await p.textContent('.hvirt'); ok(vt.includes('Templanza')&&vt.includes('Fe'),'chips virtud'); 
   const on=await p.$$eval('.hvirt button.on',e=>e.map(x=>x.textContent)); ok(on.length===1,'una virtud marcada '+on);
   await p.evaluate(()=>document.querySelector('.hvirt').scrollIntoView({block:'center'})); await sh('s_virt.png');
@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   await p.evaluate(()=>localStorage.setItem('daily_plus_prueba','1')); await p.reload(); await p.waitForTimeout(1800);
   const th=await p.textContent('#app'); ok(th.includes('Camino de Adviento · día 10 de 26'),'card hoy adviento'); 
   await p.evaluate(()=>document.querySelector('.camhoy').scrollIntoView({block:'center'})); await sh('s_cam_hoy.png');
-  await A('camino','adviento',700); const y0=await p.evaluate(()=>document.querySelector('#sheet .scroll').scrollTop); ok(y0>500,'scroll a hoy '+y0); await A('camOk','2026-12-08',600); ok(await p.evaluate(()=>document.querySelector('#sheet .scroll').scrollTop)>500,'mantiene scroll');
+  await A('camino','adviento',700); const y0=await p.evaluate(()=>document.querySelector('#sheet .scroll').scrollTop); ok(y0<50&&await p.$('#sheet .camhoyc'),'2.14: el día de hoy arriba, sin bajar '+y0); await p.evaluate(()=>{document.querySelector('#sheet .scroll').scrollTop=300;}); await A('camOk','2026-12-08',600); ok(Math.abs(await p.evaluate(()=>document.querySelector('#sheet .scroll').scrollTop)-300)<5,'mantiene scroll');
   ok(await p.$('.camd.hoy .ck.on'),'marcado'); ok((await p.textContent('#sheet')).includes('1 de 26'),'progreso camino'); await sh('s_cam_dia.png');
   await A('cerrar'); await p.click('#nav button[data-view="rezar"]'); await p.waitForTimeout(500); ok((await p.textContent('#app')).includes('Camino de Adviento'),'cover rezar');
   await p.evaluate(()=>window.scrollTo(0,99999)); await p.waitForTimeout(300); await sh('s_rezar.png');

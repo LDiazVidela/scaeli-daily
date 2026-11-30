@@ -1,4 +1,4 @@
-// t50 · Daily 2.13: personaje de Scaeli+ (color de pelo, de pantalón, ropa moderna y de misión), Adviento de Scaeli+ (corona,
+// t50 · Daily 2.13: personaje de Scaeli+ (color de pelo, de pantalón, ropa moderna; la de misión se sacó en 2.14), Adviento de Scaeli+ (corona,
 // propósito por semana, fondo de la corona) y la Liturgia de las Horas de madrugada (Completas del día anterior).
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 (async () => { const b = await chromium.launch(); const errs = [], fails = []; const ok = (c, m) => { if (process.env.V) console.log((c ? '  ok ' : '  XX ') + m); if (!c) fails.push('FALLA ' + m); };
@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   let t = await p.evaluate(() => document.querySelector('#app').innerText);
   ok(/Pelo · Scaeli\+/i.test(t) && /Pantalón · Scaeli\+/i.test(t), 'Yo: Pelo y Pantalón, marcados como Scaeli+');
   ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 8, 'los colores nuevos con candado');
-  ok(/Campera \(Scaeli\+\)/.test(t) && /De misión \(Scaeli\+\)/.test(t), 'la ropa nueva aparece en Ropa');
+  ok(/Campera \(Scaeli\+\)/.test(t) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');
   const base = await dibujo(p);
   await A(p, 'pjSet', 'cpelo|rubio'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus' && !(await LS(p))['daily_settings/profile'], 'sin Scaeli+, el pelo rubio abre la invitación y no se guarda');
   await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|moderna'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, la campera abre la invitación');
@@ -32,13 +32,13 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok(await p.evaluate(() => { const c = document.querySelector('#pjsec canvas'), d = c.getContext('2d').getImageData(0, 0, 128, 40).data; let am = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] > 170 && d[i + 1] > 140 && d[i + 2] < 140) am++, n++; return am > 40; }), 'el pelo se ve rubio (amarillo claro arriba de la cabeza)');
   await A(p, 'pjSet', 'pant|beige', 900); const b2 = await dibujo(p);
   ok((await LS(p))['daily_settings/profile'].pant === 'beige' && b2 !== b1, 'pantalón beige: se guarda y el dibujo cambia');
-  await A(p, 'pjSet', 'prenda|mision', 900); const b3 = await dibujo(p);
-  ok((await LS(p))['daily_settings/profile'].prenda === 'mision' && b3 !== b2 && await p.$('#app .pjsw [data-p="pant|beige"][aria-pressed="true"]'), 'la ropa de misión, con pantalón de color');
+  await A(p, 'pjSet', 'prenda|remera', 900); const b3 = await dibujo(p);
+  ok((await LS(p))['daily_settings/profile'].prenda === 'remera' && b3 !== b2 && await p.$('#app .pjsw [data-p="pant|beige"][aria-pressed="true"]'), 'otra ropa, con el pantalón de color');
   await A(p, 'pjSet', 'prenda|moderna', 900);
   ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length === 0 && (await p.$$('#app .pjsw [data-p^="cpelo|"]')).length > 0, 'la campera (jean negro) no ofrece color de pantalón; el pelo sí');
   await A(p, 'pjSet', 'prenda|deportiva', 900);
   ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length === 0, 'la deportiva tampoco');
-  await A(p, 'pjSet', 'prenda|mision', 900);
+  await A(p, 'pjSet', 'prenda|moderna', 900);
   await p.evaluate(() => localStorage.removeItem('daily_plus_prueba')); await p.reload(); await p.waitForTimeout(2000); await ir(p, 'yo'); await p.waitForTimeout(800);
   const bz = await dibujo(p); ok(bz === base && (await LS(p))['daily_settings/profile'].cpelo === 'rubio', 'sin Scaeli+ vuelve el dibujo de siempre; lo elegido queda guardado ' + (bz === base) + ' ' + JSON.stringify((await LS(p))['daily_settings/profile']));
   await p.close();
@@ -47,7 +47,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   p = await nueva('2026-12-08T10:00:00-03:00'); await entrar(p, true);
   await A(p, 'camino', 'adviento', 900); t = await p.evaluate(() => document.querySelector('#sheet').textContent);
   ok(await p.$('#sheet .sbanner img[src$="daily_plus_adviento.png"]'), 'el camino de Adviento tiene la corona de fondo');
-  ok((await p.$$('#sheet .corona .cvela')).length === 4 && (await p.$$('#sheet .corona .cvela.on')).length === 2 && (await p.$$('#sheet .corona .cvela.rosa')).length === 1, 'segunda semana: dos velas encendidas de cuatro (una rosa)');
+  ok((await p.$$('#sheet .corona2 span')).length === 4 && (await p.$$('#sheet .corona2 span.on')).length === 2 && (await p.$$('#sheet .corona2 img[src*="vela_rosa"]')).length === 1 && (await p.$$('#sheet .corona2 img[src$="_off.png"]')).length === 2, 'segunda semana: dos velas en pixel encendidas de cuatro (una rosa, apagada)');
   ok(/Tu propósito de la semana 2/.test(t) && /Confesarme antes de Navidad/.test(t), 'propósitos de la semana 2');
   await A(p, 'propElegir', '0', 900); t = await p.evaluate(() => document.querySelector('#sheet').textContent);
   ok(((await LS(p))['daily_settings/adviento'] || {}).adviento[1] === 'Confesarme antes de Navidad' && /Hoy lo cumplí/.test(t), 'se elige y se guarda el propósito');
@@ -57,14 +57,14 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await p.fill('#propMio', 'Rezar por mi abuela todos los días'); await A(p, 'propElegir', 'mio', 900);
   ok(((await LS(p))['daily_settings/adviento'] || {}).adviento[1] === 'Rezar por mi abuela todos los días', 'o escribir el propio');
   await A(p, 'cerrar'); await ir(p, 'yo'); await p.click('#app .fondos-d summary'); await p.waitForTimeout(300);
-  ok(await p.$('#app .fondo.plus[data-p="plus_adviento"]'), 'el fondo de la corona de Adviento entre los de Scaeli+');
-  await A(p, 'fondoSet', 'plus_adviento', 900); ok(await p.$('#app #pjsec img.bg[src$="daily_plus_adviento.png"]'), 'y se pone de fondo del personaje');
+  ok(await p.$('#app .fondo.plus[data-p="plus_pesebre"]') && !(await p.$('#app .fondo[data-p="plus_adviento"]')), 'el fondo del pesebre entre los de Scaeli+ (la corona ya no es fondo)');
+  await A(p, 'fondoSet', 'plus_pesebre', 900); ok(await p.$('#app #pjsec img.bg[src$="daily_plus_pesebre.png"]'), 'y se pone de fondo del personaje');
   await p.close();
   p = await nueva('2026-12-14T10:00:00-03:00'); await entrar(p, true); await A(p, 'camino', 'adviento', 900);
-  ok((await p.$$('#sheet .corona .cvela.on')).length === 3 && await p.$('#sheet .corona .cvela.rosa.on') && /la vela rosa/.test(await p.evaluate(() => document.querySelector('#sheet').textContent)), 'tercera semana (Gaudete): la vela rosa encendida');
+  ok((await p.$$('#sheet .corona2 span.on')).length === 3 && await p.$('#sheet .corona2 span.on img[src$="vela_rosa.png"]') && /la vela rosa/.test(await p.evaluate(() => document.querySelector('#sheet').textContent)), 'tercera semana (Gaudete): la vela rosa encendida');
   await p.close();
   p = await nueva('2026-12-08T10:00:00-03:00'); await entrar(p, false); await A(p, 'camino', 'adviento', 900);
-  ok(!(await p.$('#sheet .corona')) && (await p.evaluate(() => window.DAILY.get().sheet.view)) === 'camino' && /Scaeli\+/.test(await p.evaluate(() => document.querySelector('#sheet').textContent)), 'sin Scaeli+, el camino de Adviento muestra la invitación');
+  ok(!(await p.$('#sheet .corona2')) && (await p.evaluate(() => window.DAILY.get().sheet.view)) === 'camino' && /Scaeli\+/.test(await p.evaluate(() => document.querySelector('#sheet').textContent)), 'sin Scaeli+, el camino de Adviento muestra la invitación');
   await p.close();
 
   // 4) la Liturgia de las Horas de madrugada: un sábado a las 00:30 todavía es el viernes, y se sugiere Completas

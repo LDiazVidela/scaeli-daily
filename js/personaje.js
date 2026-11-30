@@ -4,11 +4,11 @@
 const VISTAS=["south"];   // desde la 1.6.1 la hoja trae solo el frente
 
 export const COLORES=[["gris","Gris","#A9ABB2"],["blanco","Blanco","#EEEDE8"],["negro","Negro","#2C2D33"],["azul","Azul","#2E3E66"],["bordo","Bordó","#6E1E2E"]];
-export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["mision","De misión (Scaeli+)"],["sotana","Sotana"],["clergyman","Clergyman"]],
-  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["mision","De misión (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
+export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["sotana","Sotana"],["clergyman","Clergyman"]],
+  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
 export const CON_COLOR=["remera","buzo","camisa","pollera"];
 /* 2.13: ropa especial de Scaeli+ (PixelLab; herramientas/pixellab_ropa/): moderna y de misión, del joven */
-export const PLUS_ROPA=["moderna","mision"];
+export const PLUS_ROPA=["moderna"];   // 2.14: «De misión» se sacó
 export const VELO=["consagrada","caridad","dominica","carmelita"];
 export const FIJO={};   // 2.1.3: el clergyman y la deportiva ya tienen varios peinados (los que no existen no se ofrecen)
 /* 2.13 · colores de pelo y de pantalón (Scaeli+): se tiñen los puntos de la máscara con una rampa de 5 colores (luz → sombra),
@@ -91,8 +91,11 @@ const tiene=(P,n)=>{ const C=META&&META[P.hoja]; if(!C||!C[n]) return false; con
 function tenirMasc(x, P, fila, M, R, luz){ if(!M||!R) return; const RP=R.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))), [L0,L1]=luz||[10,110], n=RP.length-1;
   const mc=document.createElement("canvas"); mc.width=128; mc.height=128; const mx=mc.getContext("2d"); mx.drawImage(M,0,fila*128,128,128,0,0,128,128);
   const m=mx.getImageData(0,0,128,128).data, im=x.getImageData(0,0,128,128), d=im.data;
+  /* 2.14: el contorno (los puntos casi negros) queda oscuro, como en el dibujo: si no, el pelo claro del varón quedaba sin borde */
+  const B=Math.max(L0,24), OS=RP[n].map(v=>Math.round(v*.42));
   for(let i=0;i<d.length;i+=4){ if(m[i]<128||!d[i+3]) continue; const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-    const t=Math.min(1,Math.max(0,(L1-L)/Math.max(1,L1-L0)))*n, a=Math.floor(t), b=Math.min(a+1,n), f=t-a;
+    if(L<B&&luz!==undefined&&B>L0){ for(let c=0;c<3;c++) d[i+c]=OS[c]; continue; }
+    const t=Math.min(1,Math.max(0,(L1-L)/Math.max(1,L1-B)))*n, a=Math.floor(t), b=Math.min(a+1,n), f=t-a;
     for(let c=0;c<3;c++) d[i+c]=Math.round(RP[a][c]*(1-f)+RP[b][c]*f); }
   x.putImageData(im,0,0); }
 /* 2.6: pone la cara y la barba elegidas sobre el cuadro (antes de teñir). Devuelve, para cada punto que tocó, si es piel (1) o no (2).

@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
   ok(/Plata II\b/.test(t) && /180 puntos/.test(t) && /faltan 10 puntos para\s+Plata I\b/.test(t), '10 días + racha 10 + 10 rosarios = 180, Plata II: ' + t.replace(/\n/g, ' | ').slice(0, 160));
   ok(await p.$('.rangoc img.escudo') !== null, 'insignia del rango');
   // Ranking de grupos
-  await A('grupo'); await A('gEjemplo', null, 1500); t = await SH(); ok(/Constancia de los grupos/i.test(t) && /de 7 grupos/.test(t) && /Los de la parroquia \(tu grupo\)/.test(t), 'ranking de grupos (2.10: «Constancia de los grupos») con el mío: ' + t.slice(t.indexOf('Constancia de los grupos'), t.indexOf('Constancia de los grupos') + 400).replace(/\n/g, ' | '));
+  await A('grupo'); await A('gEjemplo', null, 1500); await A('gTab','hoy',300);   /* 2.14: el grupo abre en el chat */ t = await SH(); ok(/Constancia de los grupos/i.test(t) && /de 7 grupos/.test(t) && /Los de la parroquia \(tu grupo\)/.test(t), 'ranking de grupos (2.10: «Constancia de los grupos») con el mío: ' + t.slice(t.indexOf('Constancia de los grupos'), t.indexOf('Constancia de los grupos') + 400).replace(/\n/g, ' | '));
   ok(!/Ranking de la semana/.test(t) && (await p.$$('.podio')).length === 0, 'sin ranking interno'); ok((await p.$$('.grow .rgk img.escudo')).length === 5, 'insignia de rango en cada miembro');
   const rk = await p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-ranking') || '{}')); const mio = Object.entries(rk).find(([k]) => !k.startsWith('EJR'));
   ok(mio && mio[1].n === 'Los de la parroquia' && mio[1].m === 5 && typeof mio[1].pts === 'number' && mio[1].sem.length === 10 && Object.keys(mio[1]).sort().join() === 'm,n,pts,sem,t', 'mi grupo publica {n,sem,pts,m,t}: ' + JSON.stringify(mio && mio[1]));
