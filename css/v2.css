@@ -431,9 +431,9 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .albhoy .n b{font-size:15px;line-height:1.3}
 .albhoy .pips5{display:flex;gap:4px}.albhoy .pips5 i{width:14px;height:6px;border-radius:3px;background:var(--track,rgba(128,128,128,.25))}.albhoy .pips5 i.on{background:var(--gold,#c9a24b)}
 .albhoy.listo{box-shadow:0 0 0 2px var(--gold,#c9a24b) inset}
-.list.hoyw .row{display:flex;align-items:center;gap:6px;width:100%;text-align:left}
-.list.hoyw .row .n{flex:1;display:flex;flex-direction:column}
-.list.hoyw .iconbtn{width:36px;height:36px}
+.list.hoyw .row{display:flex;align-items:center;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);color:inherit;padding:11px 2px;min-height:56px}.list.hoyw .row:last-child{border-bottom:0}.list.hoyw .row>svg.i{margin-left:auto;color:var(--accent)}
+.list.hoyw .row .n{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}.list.hoyw .row .n small{white-space:normal;line-height:1.3}
+.list.hoyw .iconbtn{flex:none!important;width:36px!important;min-width:36px;height:36px!important;padding:0}.list.hoyw .row>svg.i{flex:none}
 .card.cfun{margin-bottom:12px}.cfun .cfh{display:flex;align-items:center;gap:12px}
 .cfun .rgdes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* 2.14 · el grupo como WhatsApp: cabecera del chat y apartados arriba */

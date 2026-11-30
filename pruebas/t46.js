@@ -30,7 +30,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await ir('hoy'); t = await APP();
   ok(!(await p.$('#app .pjbtn')) && !(await p.$('#app .pjedit')) && await p.$('#app .hero2.sob') && !(await p.$('#app .nivel')) && !(await p.$('#app .progc')) && !(await p.$('#app .vela')) && !(await p.$('#app .vch')), 'Hoy: sin personaje, nivel ni velas');
   ok(await p.$('#app .lhnow') && /Tus hábitos esta semana/.test(t) && !(await p.$('#app .albhoy')), '2.14: Hoy en sobrio: Horas y hábitos (widgets), sin el álbum');
-  ok(/Anotalo cada vez que lo hacés/.test(t) && !/experiencia/.test(t), 'hábitos sin experiencia ni ánimo');
+  ok(/Algo que querés hacer crecer/.test(t) && !/experiencia/.test(t), 'hábitos sin experiencia ni ánimo');
   await ir('rezar'); ok(!(await p.$('#app .vch')) && (await p.$$('#app .cov')).length > 10, 'Rezar: igual, sin racha');
   await ir('dia'); ok(!(await p.$('#app .vela')) && !(await p.$('#app .hmejor')), 'Día: sin velas');
   await ir('yo'); t = await APP();

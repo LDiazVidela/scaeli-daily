@@ -10,7 +10,7 @@ import os, json, numpy as np
 from PIL import Image
 from scipy import ndimage
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'personaje') + '/'
-SIN_PANT = ('moderna', 'pollera', 'vestido', 'jardinero', 'sotana', 'clergyman', 'consagrada', 'caridad', 'dominica', 'carmelita', 'guardapolvo', 'deportiva')
+SIN_PANT = ('moderna', 'elegante', 'navidena', 'pollera', 'vestido', 'jardinero', 'sotana', 'clergyman', 'consagrada', 'caridad', 'dominica', 'carmelita', 'guardapolvo', 'deportiva')
 VELO = ('consagrada', 'caridad', 'dominica', 'carmelita')
 def hsv(F):
     c = F[..., :3].astype(float) / 255; mx = c.max(-1); mn = c.min(-1); d = mx - mn + 1e-9

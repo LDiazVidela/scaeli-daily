@@ -8,7 +8,7 @@ Después: python3 herramientas/piel_mascara.py && python3 herramientas/pelo_pant
 import os, json, numpy as np
 from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(D, '..', 'assets', 'personaje') + '/'
-ROPAS = ('moderna',)   # 2.14: «De misión» se sacó (a Lorenzo no le gustó)
+ROPAS = ('moderna', 'elegante', 'navidena')   # 2.14: «De misión» se sacó (a Lorenzo no le gustó)
 PEINADOS = {'m': ['base', 'corto', 'ondulado', 'rulos', 'lacio', 'rapado'], 'f': ['base', 'suelto', 'ondas']}   # trenza: la punta quedaba sobre el cinturón
 def caja(F):
     ys = np.nonzero(F[..., 3] > 0)[0]; return ys.min(), ys.max()

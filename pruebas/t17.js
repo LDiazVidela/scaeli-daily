@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const ok=(c,m)=>{ if(!c) errs.push('FALLA '+m); };
   await p.goto('http://localhost:8765/index.html'); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(1500); await p.click('#invitado'); await p.waitForTimeout(1500);
   const A = async (a, q, ms = 400) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
-  ok((await p.textContent('#app')).includes('Escribir uno'),'cta habitos');
+  ok((await p.textContent('#app')).includes('Nuevo'),'cta habitos');
   await A('irDia'); for (const t of ['Rezar antes de comer','No quejarme']) { await p.fill('form[data-f="habito"] input', t); await p.press('form[data-f="habito"] input','Enter'); await p.waitForTimeout(300); }
   await p.click('#nav button[data-view="hoy"]'); await p.waitForTimeout(500);
   const hs=await p.$$eval('.habhoy [data-a="habMas"]',e=>e.map(x=>x.dataset.p)); ok(hs.length===2,'2 habitos en hoy');
