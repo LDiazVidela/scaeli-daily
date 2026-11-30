@@ -24,7 +24,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.15";
+export const VERSION="2.16";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -318,6 +318,7 @@ const FONDOS=[["manana","Mañana",null],["mediodia","La parroquia",null],["tarde
   ["plus_pesebre","El pesebre",["plus",0,"Scaeli+"]],["plus_catedral","La catedral",["plus",0,"Scaeli+"]],["plus_escalera","La escalera al cielo",["plus",0,"Scaeli+"]],["plus_galilea","Noche en Galilea",["plus",0,"Scaeli+"]],["plus_monte","La cruz del monte",["plus",0,"Scaeli+"]]];
 function fondoLibre(F,N,L){ if(!F[2]) return true; const [t,v]=F[2]; return t==="plus"?esPlus():t==="nivel"?N.nivel>=v:!!(L.find(x=>x.k===v)||{}).ok; }
 function fondoActual(){ let k=(profile||{}).fondo; if(k==="plus_adviento") k="plus_pesebre";   /* 2.14: la corona como fondo se cambió por el pesebre */ const N=nivelDe(), L=logros(); const F=FONDOS.find(x=>x[0]===k); return F&&fondoLibre(F,N,L)?F[0]:null; }
+function shFondo(){ return shTop("Fondo","Se desbloquean con tu nivel y tus logros. El elegido va también al inicio de Hoy.")+'<div class="scroll">'+fondosHTML()+'</div>'; }
 function fondosHTML(){ const N=nivelDe(), L=logros(), act=fondoActual()||"";
   const uno=F=>{ const ok=fondoLibre(F,N,L), pl=F[2]&&F[2][0]==="plus"; return '<button class="fondo'+(F[0]===act?" on":"")+(ok?"":" lock")+(pl?" plus":"")+'" data-a="fondoSet" data-p="'+F[0]+'"'+(ok||pl?'':' aria-disabled="true"')+'><img src="'+ilu(F[0])+'" alt="" loading="lazy">'+(ok?'':'<span class="lk">'+ic("lock")+'</span>')+'<b>'+esc(F[1])+'</b><small>'+(pl?"Scaeli+":ok?(F[2]?"Desbloqueado":"De siempre"):esc(F[2][2]))+'</small></button>'; };
   const esP=F=>F[2]&&F[2][0]==="plus";
@@ -381,9 +382,9 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
   return cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo()+(nom?',<br>'+esc(nom):''),rachaChip())+
    /* 2.10: en modo sobrio, el inicio sin personaje (la ilustración del momento del día y la oración que toca) y sin nivel */
    '<div class="hero2'+(sob?' sob':'')+'"><img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",150)+mascotaHTML(52)+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
-     heroTexto(mo,d,ev)+'</div>'+(sob?'':progresoHTML())+
+     heroTexto(mo,d,ev)+'</div>'+(sob||hoyNo("rango")?'':progresoHTML())+
    /* lo que está en curso aparece solo: el camino del tiempo litúrgico, el camino de oración, la novena; y lo nuevo del grupo */
-   caminoHoyHTML()+retiroHoyHTML()+(nv&&!hoyW().includes("novenas")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+actBanner()+
+   (hoyNo("camino")?'':caminoHoyHTML())+(hoyNo("retiro")?'':retiroHoyHTML())+(nv&&!hoyW().includes("novenas")&&!hoyNo("novena")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+actBanner()+
    /* 2.14 (Lorenzo: «que Hoy sea de widgets que la gente pone o saca»): lo fijado, en el orden elegido */
    hoyW().map(k=>widgetHTML(k,{d,ev,im,lh,LHn,lhOk,santo,mm,mes,sob})).join("")+
    '<button class="ghost g hoyedit" data-a="hoyEditar">'+ic("edit")+' Personalizar Hoy</button>'; }
@@ -391,6 +392,7 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
    Se guardan en profile.hoyW (la lista, en orden). Sin elegir nada, HOY_DEF. */
 const HOY_EXTRA=[["lhAhora","La hora de ahora","La hora que toca según el momento del día"],["santo","Santo del día","Su historia, para conocerlo"],["album","Álbum de santos","Tu sobre de la semana y el álbum del grupo"],["habitos","Tus hábitos de la semana","Anotarlos sin ir a Día"],["grupo","Tu grupo","El desafío, las intenciones y el chat"],["semana","Tu semana con Dios","Los días de esta semana"]];
 const HOY_DEF=["lhAhora","santo","album","habitos","grupo"];
+const hoyNo=k=>((profile||{}).hoyNo||[]).includes(k);   /* 2.16: lo que aparece solo (rango, camino, retiro, novena) también se puede sacar */
 const hoyW=()=>{ const L=(profile||{}).hoyW; return Array.isArray(L)?L.filter(k=>hoyCatalogo().some(c=>c[0]===k)):HOY_DEF.filter(k=>hoyCatalogo().some(c=>c[0]===k)); };
 function hoyCatalogo(){ const sob=sobrio(); return HOY_EXTRA.filter(x=>!(sob&&x[0]==="album")).concat(rezarItems().filter(x=>x[0]!=="camino").map(x=>[x[0],x[2].replace(/&[^;]+;/g,""),"De Rezar"])); }
 function widgetHTML(k,o){ const {d,ev,im,lh,LHn,lhOk,santo,mm,mes,sob}=o;
@@ -410,13 +412,15 @@ function albumHoyHTML(){ const e=sobreEstado(), n=Object.keys(albGrupo()).length
   const sub=e.k==="listo"?"¡Tu sobre semanal está listo!":e.k==="hecho"?"Ya abriste el de esta semana · el próximo, el lunes":e.k==="grupo"?"Sumate a un grupo y abrí tu sobre semanal":"Te "+(falta===1?"falta 1 día":"faltan "+falta+" días")+" con Dios para abrir el sobre de la semana";
   return '<button class="card albhoy'+(e.k==="listo"?" listo":"")+'" data-a="'+(e.k==="listo"?"sobreAbrir":"album")+'"><span class="sbmini">'+sobreHTML()+'</span><span class="n"><span class="eyebrow">Álbum de santos · '+n+' de '+CARTAS.length+'</span><b>'+esc(sub)+'</b>'+(e.k==="dias"?'<span class="pips5">'+Array.from({length:SOBRE_DIAS},(_,i)=>'<i'+(i<e.d?' class="on"':'')+'></i>').join("")+'</span>':'')+'</span>'+ic("right")+'</button>'; }
 /* «Personalizar Hoy»: prender o apagar cada widget y cambiarles el orden */
-function shHoyEdit(){ const W=hoyW(), C=hoyCatalogo(), nom=k=>(C.find(c=>c[0]===k)||[k,k])[1];
+function shHoyEdit(){ const W=hoyW(), C=hoyCatalogo(), cam=caminoActivo(), ret=retiroActual(), nv0=novenaEnCurso(),
+    arr=[sobrio()?null:["rango","Tu rango y nivel"],cam?["camino","Camino de "+cam[1].n]:null,ret&&esPlus()?["retiro",RETIROS[ret].n]:null,nv0?["novena","Novena: "+nv0.n.n]:null].filter(Boolean), nom=k=>(C.find(c=>c[0]===k)||[k,k])[1];
   return shTop("Personalizar Hoy","Elegí qué ver en el inicio y en qué orden")+'<div class="scroll">'+
    (W.length?'<div class="eyebrow" style="margin:4px 0 8px">En Hoy</div><div class="list hoyw">'+W.map((k,i)=>'<div class="row"><div class="n"><b>'+esc(nom(k))+'</b></div>'+
      '<button class="iconbtn ghost g" data-a="hoyMover" data-p="'+k+'|-1" aria-label="Subir"'+(i?'':' disabled')+'>'+ic("up")+'</button><button class="iconbtn ghost g" data-a="hoyMover" data-p="'+k+'|1" aria-label="Bajar"'+(i<W.length-1?'':' disabled')+'>'+ic("down")+'</button>'+
      '<button class="iconbtn ghost g" data-a="hoyQuitar" data-p="'+k+'" aria-label="Sacar de Hoy">'+ic("x")+'</button></div>').join("")+'</div>':'<p class="hint">Hoy está vacío: sumá lo que quieras ver.</p>')+
+   (arr.length?'<div class="eyebrow" style="margin:16px 0 8px">Arriba, en curso</div><div class="list hoyw">'+arr.map(a=>'<div class="row"><div class="n"><b>'+esc(a[1])+'</b></div><button class="iconbtn ghost g" data-a="hoyAuto" data-p="'+a[0]+'" aria-label="'+(hoyNo(a[0])?'Poner en Hoy':'Sacar de Hoy')+'">'+ic(hoyNo(a[0])?"plus":"x")+'</button></div>').join("")+'</div>':'')+
    '<div class="eyebrow" style="margin:16px 0 8px">Para sumar</div><div class="list hoyw">'+C.filter(c=>!W.includes(c[0])).map(c=>'<button class="row" data-a="hoyFijar" data-p="'+c[0]+'"><span class="n"><b>'+esc(c[1])+'</b>'+(c[2]==="De Rezar"?'':'<small>'+esc(c[2])+'</small>')+'</span>'+ic("plus")+'</button>').join("")+'</div>'+
-   '<p class="hint" style="margin-top:12px">Lo que tenés en curso (un camino, una novena) aparece solo mientras dura.</p></div>'+fullPie(null,"cerrar","Listo",1); }
+   '</div>'+fullPie(null,"cerrar","Listo",1); }
 
 /* 2.14: el catálogo de Rezar (lo comparten la pantalla Rezar y los widgets que se fijan en Hoy). Cada uno: [acción, ilustración, título, subtítulo, ancho, parámetro, hecho hoy] */
 function rezarItems(){ const d=dayOf(hoy()); const nv=novenaEnCurso(); const lh=horaLHahora(), LHn=LH_HORAS.find(x=>x[0]===lh)||["",""];
@@ -551,8 +555,8 @@ function renderYo(){ const raw=profile||{}, P=PJ.normal(pjVisible(raw)), nom=raw
   const sw=(campo,L,val)=>'<div class="sw">'+L.map((c,i)=>'<button data-a="pjSet" data-p="'+campo+'|'+i+'" aria-pressed="'+(val===i)+'" aria-label="'+esc(c[0])+'" title="'+esc(c[0])+'"'+(c[1]?' style="background:'+c[1]+'"':' class="orig"')+'></button>').join("")+'</div>';
   return cab("Tu personaje",esc(nom),rachaChip()+'<button class="iconbtn irmas" data-a="irMas" aria-label="Ajustes y más">'+ic("gear")+'</button>')+
    '<button class="row yomas" data-a="irMas"><span class="gi">'+ic("gear")+'</span><span class="n"><b>Ajustes y más</b><small>Avisos, aspecto, Scaeli+ y cuenta</small></span>'+ic("right")+'</button>'+
-   '<div class="card big'+(fondoActual()?' confondo':'')+'" id="pjsec">'+(fondoActual()?'<img class="bg" src="'+ilu(fondoActual())+'" alt=""><span class="sh"></span>':'')+personajeHTML("vivo","south",256)+mascotaHTML(96)+'</div>'+
-   '<details class="card opt fondos-d"'+(sheet&&sheet.view==="x"?"":"")+'><summary><span class="eyebrow">Fondo</span><b>'+esc((FONDOS.find(x=>x[0]===fondoActual())||["","Mañana"])[1])+'</b><span class="muted">'+ic("down")+'</span></summary><p class="hint" style="margin:8px 0 10px">Se desbloquean con tu nivel y tus logros. El elegido va también al inicio de Hoy.</p>'+fondosHTML()+'</details>'+
+   '<div class="card big'+(fondoActual()?' confondo':'')+'" id="pjsec">'+(fondoActual()?'<img class="bg" src="'+ilu(fondoActual())+'" alt=""><span class="sh"></span>':'')+personajeHTML("vivo","south",256)+mascotaHTML(96)+'<button class="fondolap" data-a="fondoElegir" aria-label="Cambiar el fondo">'+ic("edit")+'</button></div>'+
+   
    '<div class="card opt">'+
      '<div class="eyebrow">Soy</div><div class="seg">'+[["m","Varón"],["f","Mujer"]].map(x=>'<button data-a="pjSet" data-p="sx|'+x[0]+'" aria-pressed="'+(P.sx===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
      '<div class="eyebrow">Estado de vida</div>'+chips("estado",est,estV).replace('<div class="chips">','<div class="chips estado">')+
@@ -840,9 +844,9 @@ function renderGrupo(){ const G=grupo.meta, u=yo(), local=backend&&backend.mode=
    '<button class="sbanner gban gpage" data-a="grupoEn" data-p="hoy"><img class="'+(G.portada?"foto":"")+'" src="'+gPortada()+'" alt=""><span class="g"></span><span class="gt"><b>'+esc(G.n)+'</b><small>'+R.length+(R.length===1?" miembro":" miembros")+(rk&&rk.pos?' · '+rk.pos+'.º de '+rk.L.length+' grupos':'')+'</small></span></button>'+
    (ENC.length?'<div class="card genc"><div class="hd"><div class="eyebrow">Próximo encuentro</div>'+(ENC.length>1?'<button class="lnk" data-a="grupoEn" data-p="ranking">Ver los '+ENC.length+'</button>':'')+'</div>'+encHTML(ENC[0],u,creador)+'</div>':'')+
    '<div class="list gmenu">'+
+    (sob?'':fila("grupoEn","hoy","flame","Desafío y misiones",'Desafío de la semana: '+(E.ok?'¡cumplido!':E.tot+' de '+E.meta)))+
     fila("grupoEn","muro","chat","Chat",ult?'<b>'+esc(ult.u===u?"Vos":ult.n||"")+':</b> '+esc((ult.tl||ult.tx||"").slice(0,60)):'Todavía no escribió nadie: saludá al grupo',nuevos?'<em class="gnv">'+(nuevos>9?"9+":nuevos)+'</em>':'')+
     fila("grupoEn","miembros","heart","Intenciones",ints?ints+(ints===1?' intención para rezar':' intenciones para rezar')+' esta semana':'Dejá tu intención y rezá por las de los demás')+
-    (sob?'':fila("grupoEn","hoy","flame","Desafío y misiones",'Desafío de la semana: '+(E.ok?'¡cumplido!':E.tot+' de '+E.meta)))+
     fila("encNuevoOVer",null,"hour","Encuentros",ENC.length?ENC.length+(ENC.length===1?' encuentro propuesto':' encuentros propuestos'):'Proponé el próximo: Misa, reunión, salida')+
     fila("gCantos",null,"music","Cantos del grupo",nC?nC+(nC===1?' canto compartido':' cantos compartidos'):'El cancionero que arman entre todos')+
     (rk?fila("grupoEn","ranking","star","Constancia de los grupos",rk.pos?'Tu grupo va '+rk.pos+'.º de '+rk.L.length:'Cómo viene tu grupo esta semana'):'')+
@@ -860,7 +864,7 @@ function grupoCardHTML(){ const sob=sobrio(), qu=sob?'Intenciones, chat y encuen
   if(sob){ const ints=R.filter(x=>x.int&&x.uid!==yo()&&!bloqueado(x.uid)).length;
     return '<button class="card grupoc port" data-a="grupo"><img class="bg'+(grupo.meta.portada?" foto":"")+'" src="'+gPortada()+'" alt=""><span class="sh"></span><span class="n"><span class="eyebrow">'+esc(grupo.meta.n)+' · '+R.length+(R.length===1?" miembro":" miembros")+'</span><b>'+(ints?ints+(ints===1?' intención para rezar':' intenciones para rezar'):'Rezá por las intenciones del grupo')+'</b>'+encH+nuevoH+'</span>'+ic("right")+'</button>'; }
   return '<button class="card grupoc port" data-a="grupo"><img class="bg'+(grupo.meta.portada?" foto":"")+'" src="'+gPortada()+'" alt=""><span class="sh"></span><span class="n"><span class="eyebrow">'+esc(grupo.meta.n)+' · '+R.length+(R.length===1?" miembro":" miembros")+'</span><b>'+esc(E.D[1])+': '+E.tot+' de '+E.meta+(E.ok?' · ¡meta cumplida!':'')+'</b>'+
-   '<span class="bar"><i style="width:'+Math.min(100,Math.round(E.tot/E.meta*100))+'%"></i></span><small>'+'Misiones de hoy: '+misDia(hoy()).n+' de 3'+(rp?' · tu grupo va '+rp+'.º de '+rankMio().L.length:'')+'</small>'+encH+nuevoH+'</span>'+ic("right")+'</button>'; }
+   '<span class="bar"><i style="width:'+Math.min(100,Math.round(E.tot/E.meta*100))+'%"></i></span><small>'+(E.ok?'':'Faltan '+(E.meta-E.tot)+' para la meta · ')+'Misiones de hoy: '+misDia(hoy()).n+' de 3'+(rp?' · tu grupo va '+rp+'.º de '+rankMio().L.length:'')+'</small>'+encH+nuevoH+'</span>'+ic("right")+'</button>'; }
 /* 2.1: bloquear a alguien del grupo: no ves sus mensajes, su intención, su actividad ni sus alientos (profile.bloq, solo en tu cuenta) */
 const bloq=()=>(profile&&profile.bloq)||{}, bloqueado=uid=>!!uid&&!!bloq()[uid];
 const muroOculto=m=>{ const r=m.rep||{}; return !!r[yo()]||Object.keys(r).length>=2||bloqueado(m.u); };
@@ -906,7 +910,7 @@ function shGrupo(){ const local=backend&&backend.mode==="local";
   const cambia=gOtros.length?'<div class="seg gsw">'+[{gid:grupo.gid,n:G.n},...gOtros].map(x=>'<button data-a="gCambiar" data-p="'+esc(x.gid)+'" aria-pressed="'+(x.gid===grupo.gid)+'">'+esc(x.n||x.gid)+'</button>').join("")+'</div>':'';
   if(gt==="muro"){ const ints=R.filter(x=>x.int&&x.uid!==u&&!bloqueado(x.uid)).length, nom=R.filter(x=>x.uid!==u).map(x=>String(x.n||"").split(" ")[0]).filter(Boolean);
     const chip=(a,p,i,t)=>'<button data-a="'+a+'"'+(p?' data-p="'+p+'"':'')+'>'+ic(i)+' '+t+'</button>';
-    return '<div class="chathd"><button class="iconbtn ghost" data-a="cerrar" aria-label="Volver">'+ic("left")+'</button><button class="chq" data-a="gTab" data-p="ranking" aria-label="Ver el grupo"><img class="cav'+(G.portada?" foto":"")+'" src="'+gPortada()+'" alt=""><span class="n"><b>'+esc(G.n)+'</b><small>'+(nom.length?esc(nom.slice(0,4).join(", ")+(nom.length>4?" y "+(nom.length-4)+" más":""))+", vos":"Solo vos, por ahora")+'</small></span></button><button class="iconbtn ghost" data-a="gInvitar" aria-label="Invitar amigos">'+ic("plus")+'</button></div>'+
+    return '<div class="chathd"><button class="chback" data-a="cerrar" aria-label="Salir del chat">'+ic("left")+'<span>Salir</span></button><button class="chq" data-a="gTab" data-p="ranking" aria-label="Ver el grupo"><img class="cav'+(G.portada?" foto":"")+'" src="'+gPortada()+'" alt=""><span class="n"><b>'+esc(G.n)+'</b><small>'+(nom.length?esc(nom.slice(0,4).join(", ")+(nom.length>4?" y "+(nom.length-4)+" más":""))+", vos":"Solo vos, por ahora")+'</small></span></button><button class="iconbtn ghost" data-a="gInvitar" aria-label="Invitar amigos">'+ic("plus")+'</button></div>'+
      '<div class="chips gsec">'+(sob?'':chip("gTab","hoy","flame","Desafío "+E.tot+"/"+E.meta))+chip("gTab","miembros","heart","Intenciones"+(ints?" · "+ints:""))+chip("gTab","ranking","hour","Encuentros"+(ENC.length?" · "+ENC.length:""))+chip("gCantos",null,"music","Cantos"+(nCantos?" · "+nCantos:""))+(sob||!verRank()?'':chip("gTab","ranking","star","Constancia"))+'</div>'+
      '<div class="scroll gchat">'+cambia+(alientos.length?'<div class="card gali">'+alientos.map(a=>'<p>'+ic("heart")+' <b>'+esc(a.n)+'</b> te manda: «'+esc(a.t)+'»</p>').join("")+'</div>':'')+muroHTML(u,creador)+'</div>'; }
   return shTop("Tu grupo",gOtros.length?"Estás en "+(gOtros.length+1)+" grupos":"Grupo de perseverancia")+'<div class="scroll">'+cambia+'<div class="sbanner gban"><img class="'+(G.portada?"foto":"")+'" src="'+gPortada()+'" alt=""><span class="g"></span>'+
@@ -1313,9 +1317,9 @@ function shCamino(){ const C=CAMINOS[sheet.p||"adviento"]; if(!esPlus()) return 
     return '<details class="camw"'+(abre?' open':'')+'><summary><span class="n"><b>Semana '+(w+1)+' · '+esc(C.semanas[w][0])+'</b><small>'+esc(C.semanas[w][1])+'</small></span><em>'+hz+'/'+L.length+'</em></summary>'+L.map(([d,k])=>fila(d,k)).join("")+'</details>'; }).join("");
   return shTop(esc(C.n),esc(C.sub))+'<div class="scroll"><div class="sbanner"><img src="'+ilu(adv?"plus_adviento":"camino")+'" alt=""><span class="g"></span></div>'+
    '<div class="camprog">'+(antes?'<p class="hint">Empieza el '+esc(fLarga(C.ini))+'. Ya podés ver todo el camino.</p>':'<div class="bar"><i style="width:'+Math.round(hechos/C.dias.length*100)+'%"></i></div><p class="hint">'+hechos+' de '+C.dias.length+' días</p>')+'</div>'+
-   (adv?coronaHTML():'')+hoyC+(adv?propositoHTML():'')+
-   '<div class="sect camsem">El camino, semana por semana</div>'+semanas+
-   '<p class="texto chico" style="margin-top:18px">'+esc(C.intro)+'</p></div><button class="primary ink" data-a="cerrar">Volver</button>'; }
+   (adv?coronaHTML():'')+hoyC+
+   /* 2.16 (Lorenzo: «hay mucho texto, que solo aparezca el desafío del día»): lo demás queda plegado */
+   '<details class="camw camtodo"'+(sheet&&sheet.todo?' open':'')+'><summary><span class="n"><b>Ver todo el camino</b></span></summary>'+(adv?propositoHTML():'')+semanas+'<p class="texto chico" style="margin-top:14px">'+esc(C.intro)+'</p></details></div><button class="primary ink" data-a="cerrar">Volver</button>'; }
 
 /* ── 2.2 · caminos largos de oración (Scaeli+): no dependen del calendario. Se empiezan cualquier día; cada día se abre
    al día siguiente de marcar el anterior. Progreso en daily_settings/retiros {k:{ini, ok:{i:fecha}}} ── */
@@ -1577,7 +1581,7 @@ function openSheet(s){ if(!sheet){ lugarPrevio=Math.round(window.scrollY); navHo
 function closeSheet(deAtras){ if(sheet&&sheet.timer) clearTimeout(sheet.timer); if(deAtras!==true) navHojaCierra(); document.body.classList.remove("conhoja");
   if(sheet){ const yPrev=lugarPrevio, vPrev=view; requestAnimationFrame(()=>{ if(!sheet&&view===vPrev&&Math.abs(window.scrollY-yPrev)>2) window.scrollTo(0,yPrev); }); }
   sheet=null; htmlHoja=null; rosVozSeguir(); if(musicaEstado()) musChip(); $("#scrim").hidden=true; $("#sheet").hidden=true; $("#sheet").classList.remove("full"); document.body.classList.remove("enfoque"); render(); }
-function renderSheet(){ if(!sheet) return; const S={comofunciona:shComoFunciona,hoyEdit:shHoyEdit,palabra:shPalabra,album:shAlbum,sobre:shSobre,figu:shFigu,diploma:shDiploma,hora:shHora,evangelio:shEvangelio,rosario:shRosario,horas:shHoras,hora_lh:shHoraLH,oraciones:shOraciones,oracion:shOracion,novenas:shNovenas,novena:shNovena,examen:shExamen,confesion:shConfesion,misa:shMisa,santo:shSanto,santoral:shSantoral,lectio:shLectio,lectioGuia:shLectioGuia,creditos:shCreditos,novedades:shNovedades,modo:shModo,exConf:shExConf,biblia:shBiblia,progreso:shProgreso,camino:shCamino,anio:shAnio,retiros:shRetiros,retiro:shRetiro,diario:shDiario,musica:shMusica,grupo:shGrupo,biblioteca:shBiblioteca,libros:shLibros,libro:shLibro,catecismo:shCatecismo,encuentro:shEncuentro,cancionero:CANC.shCancionero,canto:CANC.shCanto,cantoEd:CANC.shCantoEd,orar:shOrar,misOraciones:shMisOraciones,plus:shPlus,donar:shDonar,borrar:shBorrar}[sheet.view];
+function renderSheet(){ if(!sheet) return; const S={fondo:shFondo,comofunciona:shComoFunciona,hoyEdit:shHoyEdit,palabra:shPalabra,album:shAlbum,sobre:shSobre,figu:shFigu,diploma:shDiploma,hora:shHora,evangelio:shEvangelio,rosario:shRosario,horas:shHoras,hora_lh:shHoraLH,oraciones:shOraciones,oracion:shOracion,novenas:shNovenas,novena:shNovena,examen:shExamen,confesion:shConfesion,misa:shMisa,santo:shSanto,santoral:shSantoral,lectio:shLectio,lectioGuia:shLectioGuia,creditos:shCreditos,novedades:shNovedades,modo:shModo,exConf:shExConf,biblia:shBiblia,progreso:shProgreso,camino:shCamino,anio:shAnio,retiros:shRetiros,retiro:shRetiro,diario:shDiario,musica:shMusica,grupo:shGrupo,biblioteca:shBiblioteca,libros:shLibros,libro:shLibro,catecismo:shCatecismo,encuentro:shEncuentro,cancionero:CANC.shCancionero,canto:CANC.shCanto,cantoEd:CANC.shCantoEd,orar:shOrar,misOraciones:shMisOraciones,plus:shPlus,donar:shDonar,borrar:shBorrar}[sheet.view];
   const hh=S?S():""; if(quietoAhora&&hh===htmlHoja) return;   // 2.4: si la hoja no cambió, no se toca (sin parpadeo ni saltos)
   htmlHoja=hh; $("#sheetIn").innerHTML=hh; pintarPersonajes(); cartasAjustar(); $("#sheet").classList.toggle("short",!!sheet.short); $("#sheet").classList.toggle("full",!!sheet.full); document.body.classList.toggle("enfoque",!!sheet.full); const sc=$("#sheet .scroll"); if(sc&&sheet.top!==false) sc.scrollTop=0; rosVozSeguir(); if(musicaEstado()) musChip(); }
 let quietoAhora=false, htmlHoja=null;
@@ -2217,10 +2221,12 @@ const ACC={ ...CANC.ACC,
     const donde=r&&r.fase==="decena"&&M?"en el "+["primer","segundo","tercer","cuarto","quinto"][r.mis]+" misterio":"donde lo dejaste";
     if(await confirmar(q,"Tu Rosario queda guardado "+donde+" y podés seguir hoy desde ahí.","Salir","Seguir rezando")) closeSheet(); },
   async fondoSet(p){ const F=FONDOS.find(x=>x[0]===p); if(!F) return; if(!fondoLibre(F,nivelDe(),logros())){ if(F[2][0]==="plus") ACC.plus(); else toast("Todavía no: "+F[2][2]); return; } await backend.setDoc("daily_settings/profile",{...(profile||{}),fondo:p}); toast("Fondo: "+F[1]); },
+  fondoElegir(){ openSheet({view:"fondo"}); },
   comoFunciona(){ openSheet({view:"comofunciona"}); },
   hoyEditar(){ openSheet({view:"hoyEdit"}); },
   async hoyFijar(p){ const L=hoyW().filter(k=>k!==p).concat([p]); await hoyGuardar(L); toast("Listo: está en Hoy"); },
   async hoyQuitar(p){ await hoyGuardar(hoyW().filter(k=>k!==p)); },
+  async hoyAuto(p){ const N=((profile||{}).hoyNo||[]), L=N.includes(p)?N.filter(k=>k!==p):N.concat(p); const pr={...(profile||{}),hoyNo:L}; profile=pr; await backend.setDoc("daily_settings/profile",pr); if(sheet&&sheet.view==="hoyEdit") renderSheetQuieto(); render(); },
   async hoyMover(p){ const [k,dir]=String(p).split("|"), L=hoyW(), i=L.indexOf(k), j=i+(+dir); if(i<0||j<0||j>=L.length) return; [L[i],L[j]]=[L[j],L[i]]; await hoyGuardar(L); },
   async pjSet(p){ const [c,v]=String(p).split("|"); const pr={...(profile||{})};
     if(((c==="cpelo"||c==="pant")&&v!=="base"||c==="prenda"&&PJ.PLUS_ROPA.includes(String(v).split(":")[0]))&&!esPlus()){ openSheet({view:"plus",desde:"personaje"}); return; }   // 2.13
@@ -2346,6 +2352,7 @@ document.addEventListener("input",e=>{ const t=e.target; if(t.dataset.ex) sheet.
   if(t.id==="lecTxt"&&sheet) sheet.ltxt=t.value; });
 document.addEventListener("focusout",()=>{ if(dirty){ dirty=false; setTimeout(()=>{ if(!typing()) renderNow(); },50); } });
 $("#scrim").addEventListener("click",()=>ACC.cerrar());
+document.addEventListener("toggle",e=>{ const d=e.target; if(sheet&&d&&d.classList&&d.classList.contains("camtodo")) sheet.todo=d.open; },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sheet&&!document.querySelector(".dlg")) ACC.cerrar(); });
 try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.setAttribute("data-theme","light"); }catch(e){}
 /* 2.3: avisos de actualización (Lorenzo: «cada vez que actualicemos la app tiene que aparecer un aviso, ya que la están usando personas»).
@@ -2353,7 +2360,8 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
-  ["2.15",["Con Scaeli+: dos ropas nuevas para tu personaje, Elegante y Navideña.","Personalizar Hoy se lee mejor, y sacamos textos que sobraban en Hoy, Día, Grupo y Ajustes."]],
+  ["2.16",["Podés sacar de Hoy tu rango, los caminos, el retiro y la novena (en Personalizar Hoy).","Adviento más corto: solo el desafío del día; el resto está en «Ver todo el camino».","Grupo: el desafío de la semana va primero, y el chat tiene un botón «Salir» bien visible.","Más cantos en el cancionero, «Mis oraciones» más lindo, y un lápiz sobre tu fondo para cambiarlo."]],
+   ["2.15",["Con Scaeli+: dos ropas nuevas para tu personaje, Elegante y Navideña.","Personalizar Hoy se lee mejor, y sacamos textos que sobraban en Hoy, Día, Grupo y Ajustes."]],
   ["2.14",["Hoy es tuyo: fijá lo que quieras (el Evangelio, el Rosario, tus hábitos, el grupo, el álbum…) con «Personalizar Hoy». Y arriba, tu rango.","Niveles más simples: cada 5 días con Dios subís uno, y nunca baja. Tocá tu nivel para ver cómo funciona.","El grupo se abre directo en el chat, como WhatsApp.","Si marcaste un hábito sin querer, tocalo de nuevo y se desmarca.","El camino de Adviento, ordenado por semanas, con la corona en pixel art. Y ya podés dejar un camino que empezaste.","Con Scaeli+: el pesebre como fondo para tu personaje."]],
   ["2.13",["Con Scaeli+: color de pelo, de pantalón y ropa nueva para tu personaje.","Con Scaeli+: el camino de Adviento con la corona y un propósito por semana, y el fondo de la corona.","Completas de madrugada: hasta las 4 seguís en las Horas del día anterior."]],
   ["2.12",["El Evangelio de los días anteriores: tocá «Ayer» o cualquier día de la semana pasada.","Tu hoja de confesión recuerda todo lo que marcaste y la podés descargar en PDF.","En Confesión, tu historial: cuándo fue la última."]],

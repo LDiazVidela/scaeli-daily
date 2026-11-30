@@ -54,11 +54,12 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A(p, 'propHoy', null, 900);
   ok((await LS(p))['daily_days/2026-12-08'].advp === 1 && (await p.$$('#sheet .propsem span.on')).length === 1, 'hoy, cumplido');
   await A(p, 'propCambiar', null, 900); ok(/Elegí uno para prepararte/.test(await p.evaluate(() => document.querySelector('#sheet').textContent)), 'se puede cambiar');
+  await p.evaluate(() => { const d = document.querySelector('#sheet details.camtodo'); if (d) d.open = true; }); await p.waitForTimeout(200);
   await p.fill('#propMio', 'Rezar por mi abuela todos los días'); await A(p, 'propElegir', 'mio', 900);
   ok(((await LS(p))['daily_settings/adviento'] || {}).adviento[1] === 'Rezar por mi abuela todos los días', 'o escribir el propio');
-  await A(p, 'cerrar'); await ir(p, 'yo'); await p.click('#app .fondos-d summary'); await p.waitForTimeout(300);
-  ok(await p.$('#app .fondo.plus[data-p="plus_pesebre"]') && !(await p.$('#app .fondo[data-p="plus_adviento"]')), 'el fondo del pesebre entre los de Scaeli+ (la corona ya no es fondo)');
-  await A(p, 'fondoSet', 'plus_pesebre', 900); ok(await p.$('#app #pjsec img.bg[src$="daily_plus_pesebre.png"]'), 'y se pone de fondo del personaje');
+  await A(p, 'cerrar'); await ir(p, 'yo'); await A(p, 'fondoElegir', null, 700);
+  ok(await p.$('#sheet .fondo.plus[data-p="plus_pesebre"]') && !(await p.$('#sheet .fondo[data-p="plus_adviento"]')), 'el fondo del pesebre entre los de Scaeli+ (la corona ya no es fondo)');
+  await A(p, 'fondoSet', 'plus_pesebre', 900); await A(p, 'cerrar'); ok(await p.$('#app #pjsec img.bg[src$="daily_plus_pesebre.png"]'), 'y se pone de fondo del personaje');
   await p.close();
   p = await nueva('2026-12-14T10:00:00-03:00'); await entrar(p, true); await A(p, 'camino', 'adviento', 900);
   ok((await p.$$('#sheet .corona2 span.on')).length === 3 && await p.$('#sheet .corona2 span.on img[src$="vela_rosa.png"]') && /la vela rosa/.test(await p.evaluate(() => document.querySelector('#sheet').textContent)), 'tercera semana (Gaudete): la vela rosa encendida');

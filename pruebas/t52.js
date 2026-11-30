@@ -17,14 +17,14 @@ const { chromium } = require('playwright');
   // 1) ropas nuevas de Scaeli+: Elegante y Navideña, para él y para ella
   let p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false); await ir(p, 'yo');
   await A(p, 'pjSet', 'prenda|elegante'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, Elegante abre la invitación');
-  await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|navidena'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, Navideña abre la invitación'); await p.close();
+  await p.close();
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true); await ir(p, 'yo');
   const dib = () => p.evaluate(() => document.querySelector('#pjsec canvas').toDataURL());
   for (const sx of ['m', 'f']) { await A(p, 'pjSet', 'sx|' + sx, 500); let ant = await dib();
-    for (const pr of ['elegante', 'navidena']) { await A(p, 'pjSet', 'prenda|' + pr, 900); const d = await dib(), pf = (await LS(p))['daily_settings/profile'] || {};
+    for (const pr of ['elegante']) { await A(p, 'pjSet', 'prenda|' + pr, 900); const d = await dib(), pf = (await LS(p))['daily_settings/profile'] || {};
       ok(pf.prenda === pr && d !== ant, sx + ' · ' + pr + ': se guarda y el dibujo cambia'); ant = d;
       ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length === 0, sx + ' · ' + pr + ': sin color de pantalón (ya trae el suyo)'); } }
-  const t = await APP(p); ok(/Elegante \(Scaeli\+\)/.test(t) && /Navideña \(Scaeli\+\)/.test(t), 'las dos ropas aparecen en Ropa'); await p.close();
+  const t = await APP(p); ok(/Elegante \(Scaeli\+\)/.test(t) && !/Navideña/.test(t), 'Elegante aparece en Ropa y la Navideña ya no'); await p.close();
   // 2) Personalizar Hoy: filas legibles (el texto no se parte letra por letra) y sin «De Rezar» repetido
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false); await A(p, 'hoyEditar', null, 800);
   const anch = await p.evaluate(() => Math.min(...[...document.querySelectorAll('#sheet .hoyw .row .n')].map(n => n.getBoundingClientRect().width)));

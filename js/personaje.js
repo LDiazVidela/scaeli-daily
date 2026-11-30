@@ -4,11 +4,11 @@
 const VISTAS=["south"];   // desde la 1.6.1 la hoja trae solo el frente
 
 export const COLORES=[["gris","Gris","#A9ABB2"],["blanco","Blanco","#EEEDE8"],["negro","Negro","#2C2D33"],["azul","Azul","#2E3E66"],["bordo","Bordó","#6E1E2E"]];
-export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["navidena","Navideña (Scaeli+)"],["sotana","Sotana"],["clergyman","Clergyman"]],
-  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["navidena","Navideña (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
+export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["sotana","Sotana"],["clergyman","Clergyman"]],
+  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
 export const CON_COLOR=["remera","buzo","camisa","pollera"];
 /* 2.13: ropa especial de Scaeli+ (PixelLab; herramientas/pixellab_ropa/): moderna y de misión, del joven */
-export const PLUS_ROPA=["moderna","elegante","navidena"];   // 2.14: «De misión» se sacó · 2.15: Elegante y Navideña
+export const PLUS_ROPA=["moderna","elegante"];   // 2.14: «De misión» se sacó · 2.15: Elegante · 2.16: la Navideña se sacó («muy yankee»; los dibujos quedan en las hojas, sin ofrecerse)
 export const VELO=["consagrada","caridad","dominica","carmelita"];
 export const FIJO={};   // 2.1.3: el clergyman y la deportiva ya tienen varios peinados (los que no existen no se ofrecen)
 /* 2.13 · colores de pelo y de pantalón (Scaeli+): se tiñen los puntos de la máscara con una rampa de 5 colores (luz → sombra),

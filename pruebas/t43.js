@@ -17,15 +17,15 @@ const { chromium } = require('playwright'); const fs = require('fs');
   ok(/Guardala de nuevo para renovarla/.test(t), 'se explica cómo renovarla');
   await A('cerrar');
   // 2 · fondos de Scaeli+
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => { const d = document.querySelector('details.fondos-d'); d.open = true; }); await p.waitForTimeout(300);
-  ok((await p.$$('.fondo.plus')).length === 5 && (await p.$$('.fondo.plus.lock')).length === 5 && /Especiales de Scaeli\+/i.test(await p.evaluate(() => document.querySelector('#app').innerText)), 'cinco fondos de Scaeli+ (2.13: la corona de Adviento), con candado si no sos Scaeli+');
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => window.DAILY.ACC.fondoElegir()); await p.waitForTimeout(300);
+  ok((await p.$$('.fondo.plus')).length === 5 && (await p.$$('.fondo.plus.lock')).length === 5 && /Especiales de Scaeli\+/i.test(await p.evaluate(() => document.querySelector('#sheet').innerText)), 'cinco fondos de Scaeli+ (2.13: la corona de Adviento), con candado si no sos Scaeli+');
   for (const k of ['catedral', 'escalera', 'galilea', 'monte']) { const f = __dirname + '/../assets/ilus/daily_plus_' + k + '.png'; ok(fs.existsSync(f) && fs.statSync(f).size > 5000, 'está la portada ' + k); }
   ok(await p.evaluate(() => [...document.querySelectorAll('.fondo.plus img')].every(i => i.complete && i.naturalWidth === 320 && i.naturalHeight === 184)), 'se ven y miden 320 × 184');
   await p.click('.fondo.plus[data-p="plus_catedral"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => { const s = window.DAILY.get().sheet; return s && s.view === 'plus'; }) && !(await p.evaluate(() => (JSON.parse(localStorage.getItem('scaeli-daily-local'))['daily_settings/profile'] || {}).fondo === 'plus_catedral')), 'sin Scaeli+ abre la invitación y no lo pone');
   ok(/Fondos y ropa para tu personaje/.test(await SH()), 'la invitación los nombra'); await A('cerrar');
   await p.evaluate(() => localStorage.setItem('daily_plus_prueba', '1')); await p.reload(); await p.waitForTimeout(900); if (await p.$('#invitado')) await p.click('#invitado'); await p.waitForTimeout(2200);
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelector('details.fondos-d').open = true; }); await p.waitForTimeout(300);
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => window.DAILY.ACC.fondoElegir()); await p.waitForTimeout(300);
   ok((await p.$$('.fondo.plus.lock')).length === 0, 'con Scaeli+ están libres');
   await p.click('.fondo.plus[data-p="plus_escalera"]'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('scaeli-daily-local'))['daily_settings/profile'] || {}).fondo === 'plus_escalera') && await p.evaluate(() => /daily_plus_escalera/.test((document.querySelector('#pjsec img.bg') || {}).src || '')), 'se elige y queda detrás del personaje');

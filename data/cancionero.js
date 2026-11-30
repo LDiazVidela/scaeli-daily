@@ -711,6 +711,119 @@ A [D]dejarte, oh Ma[A7]ría,
 no acierta el cora[D]zón;
 te lo entrego, Se[G]ñora,
 dame [D]tu ben[A7]di[D]ción.` },
+  { id: "ave-maris-stella", t: "Ave maris stella", a: "Himno mariano (s. IX)", cat: ["maria"], mo: ["entrada", "salida"], lat: 1, l:
+`Ave maris stella,
+Dei Mater alma,
+atque semper Virgo,
+felix caeli porta.
+
+Sumens illud Ave
+Gabrielis ore,
+funda nos in pace,
+mutans Evae nomen.
+
+Solve vincla reis,
+profer lumen caecis,
+mala nostra pelle,
+bona cuncta posce.
+
+Monstra te esse matrem,
+sumat per te preces
+qui pro nobis natus
+tulit esse tuus.
+
+Virgo singularis,
+inter omnes mitis,
+nos culpis solutos
+mites fac et castos.
+
+Vitam praesta puram,
+iter para tutum,
+ut videntes Iesum
+semper collaetemur.
+
+Sit laus Deo Patri,
+summo Christo decus,
+Spiritui Sancto,
+honor, tribus unus. Amen.` },
+  { id: "panis-angelicus", t: "Panis angelicus", a: "Santo Tomás de Aquino (s. XIII)", cat: ["eucaristia"], mo: ["comunion", "adoracion"], lat: 1, l:
+`Panis angelicus
+fit panis hominum;
+dat panis caelicus
+figuris terminum:
+o res mirabilis!
+manducat Dominum
+pauper, servus et humilis.
+
+Te, trina Deitas
+unaque, poscimus:
+sic nos tu visita,
+sicut te colimus;
+per tuas semitas
+duc nos quo tendimus,
+ad lucem quam inhabitas. Amen.` },
+  { id: "gloria-laus-et-honor", t: "Gloria, laus et honor", a: "Teodulfo de Orleans (s. IX) · Domingo de Ramos", cat: ["cuaresma"], mo: ["entrada"], lat: 1, l:
+`> Gloria, laus et honor tibi sit, Rex Christe Redemptor,
+> cui puerile decus prompsit Hosanna pium.
+
+Israel es tu Rex, Davidis et inclita proles:
+nomine qui in Domini, Rex benedicte, venis.` },
+  { id: "adoramus-te-christe", t: "Adoramus te, Christe", a: "Antífona de la Adoración de la Cruz", cat: ["cuaresma", "eucaristia"], mo: ["adoracion"], lat: 1, l:
+`Adoramus te, Christe, et benedicimus tibi,
+quia per sanctam crucem tuam redemisti mundum.` },
+  { id: "crux-fidelis", t: "Crux fidelis", a: "Venancio Fortunato (s. VI) · Viernes Santo", cat: ["cuaresma"], mo: ["adoracion"], lat: 1, l:
+`Crux fidelis, inter omnes
+arbor una nobilis:
+nulla talem silva profert
+flore, fronde, germine.
+Dulce lignum, dulces clavos,
+dulce pondus sustinet.` },
+  { id: "nunc-dimittis", t: "Nunc dimittis", a: "Cántico de Simeón (Lc 2, 29-32)", cat: ["navidad"], mo: ["salida"], lat: 1, l:
+`Nunc dimittis servum tuum, Domine,
+secundum verbum tuum in pace;
+quia viderunt oculi mei salutare tuum,
+quod parasti ante faciem omnium populorum:
+lumen ad revelationem gentium,
+et gloriam plebis tuae Israel.` },
+  { id: "gaudete", t: "Gaudete", a: "Piae Cantiones (1582) · Adviento", cat: ["adviento"], mo: ["entrada"], lat: 1, l:
+`> Gaudete, gaudete! Christus est natus
+> ex Maria Virgine, gaudete!
+
+Tempus adest gratiae,
+hoc quod optabamus,
+carmina laetitiae
+devote reddamus.
+
+Deus homo factus est,
+natura mirante,
+mundus renovatus est
+a Christo regnante.
+
+Ezechielis porta
+clausa pertransitur,
+unde lux est orta
+salus invenitur.
+
+Ergo nostra contio
+psallat iam in lustro;
+benedicat Domino:
+salus Regi nostro.` },
+  { id: "haec-dies", t: "Haec dies", a: "Gradual de Pascua (Sal 117, 24)", cat: ["pascua"], mo: ["evangelio", "entrada"], lat: 1, l:
+`Haec dies quam fecit Dominus:
+exsultemus et laetemur in ea.` },
+  { id: "tota-pulchra-es", t: "Tota pulchra es", a: "Antífona mariana", cat: ["maria"], mo: ["ofrendas", "salida"], lat: 1, l:
+`Tota pulchra es, Maria,
+et macula originalis non est in te.
+Tu gloria Ierusalem,
+tu laetitia Israel,
+tu honorificentia populi nostri.
+Tu advocata peccatorum.
+O Maria, o Maria,
+virgo prudentissima,
+mater clementissima,
+ora pro nobis,
+intercede pro nobis
+ad Dominum Iesum Christum.` },
   { id: "kyrie", t: "Kyrie, eleison", a: "Ordinario de la Misa · canto gregoriano", cat: [], mo: ["piedad"], lat: 1, l:
 `Kyrie, eleison.
 Kyrie, eleison.

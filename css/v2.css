@@ -471,3 +471,23 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .camw .camd:last-child{border-bottom:0}
 .camw .camd.hoy{margin:4px -6px;padding:12px 6px}
 .cov:not(.w) small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;height:2.7em}   /* 2.14: los títulos de las tarjetas de a dos quedan en la misma línea */
+
+.chback{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:inherit;font:600 14px/1 inherit;cursor:pointer;flex:none}
+.chback svg{width:20px;height:20px}
+.sheet:has(.chathd){padding-top:max(22px,calc(env(safe-area-inset-top) + 8px))}
+.camtodo>summary{cursor:pointer;list-style:none;padding:10px 0;font-weight:600}
+.camtodo>summary::-webkit-details-marker{display:none}
+.card.grupoc.port .bar{height:9px;border-radius:6px}.card.grupoc.port .bar i{border-radius:6px}.card.grupoc.port b{font-size:17px}.card.grupoc.port{min-height:170px}
+.card.big{position:relative}.fondolap{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(12,13,16,.55);color:#F3F1EC;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}.fondolap svg{width:18px;height:18px}
+
+/* 2.16: Mis oraciones, más sobrio y solemne */
+.orcmp{border-color:rgba(242,181,68,.28);background:linear-gradient(180deg,rgba(242,181,68,.07),transparent)}
+.orc{position:relative;margin:0 0 10px;padding:14px 16px 14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.orc:last-child{border-bottom:1px solid var(--line)}
+.orc::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--oro,#F2B544);opacity:.7}
+.orc .orh{text-transform:uppercase;font-size:11px;letter-spacing:.1em;color:var(--oro,#F2B544)}
+.orc p{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.65;font-weight:400;font-style:italic}
+.orc.ant{background:transparent;border-color:transparent;padding:8px 0 8px 18px}
+.orc.ant::before{opacity:.45}
+.orc.ant p{font-size:15px}
+.orcmp .sect,.scroll>.sect{margin-top:18px;letter-spacing:.14em}

@@ -64,7 +64,7 @@ const { chromium } = require('playwright');
   // 5) Adviento por semanas, velas en pixel; dejar un camino empezado
   p = await nueva('2026-12-08T10:00:00-03:00'); await entrar(p, true);
   await A(p, 'camino', 'adviento', 900);
-  ok(await p.$('#sheet .camhoyc') && (await p.$$('#sheet details.camw')).length === 4 && (await p.$$('#sheet details.camw[open]')).length === 1, 'Adviento: el día de hoy arriba y las 4 semanas plegadas (abierta la de hoy)');
+  ok(await p.$('#sheet .camhoyc') && (await p.$$('#sheet details.camw:not(.camtodo)')).length === 4 && (await p.$$('#sheet details.camtodo[open]')).length === 0 && await p.$('#sheet details.camtodo'), 'Adviento: el día de hoy arriba y las 4 semanas dentro de «Ver todo el camino»');
   ok(!(await p.$('#sheet .cvela')) && (await p.$$('#sheet .corona2 img')).length === 4, 'la corona con las velas en pixel');
   await A(p, 'cerrar'); await A(p, 'retiro', 'consagracion', 800); await A(p, 'retEmpezar', 'consagracion', 900);
   const ret1 = (await LS(p))['daily_settings/retiros'] || {}; ok(ret1.consagracion, 'empezó la Consagración');
@@ -78,7 +78,7 @@ const { chromium } = require('playwright');
   // 6) Yo: sin mascotas ni ropa de misión; el pesebre como fondo de Scaeli+
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true); await ir(p, 'yo'); t = await APP(p);
   ok(!/Mascota/.test(t) && !(await p.$('#app .masc')) && !/De misión/.test(t), 'Yo: sin mascotas ni ropa de misión');
-  ok(await p.$('#app .fondo[data-p="plus_pesebre"]'), 'fondo «El pesebre»');
+  await A(p, 'fondoElegir', null, 700); ok(await p.$('#sheet .fondo[data-p="plus_pesebre"]'), 'fondo «El pesebre»'); await A(p, 'cerrar');
   await p.close();
 
   await b.close();
