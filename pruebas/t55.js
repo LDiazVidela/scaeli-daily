@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
   await A(p, 'tienda', null, 500); ok(await monedas(p) === 45 && /Tuyo/.test(await SH(p)), 'quedan 45 monedas y figura «Tuyo»');
   await A(p, 'tiendaComprar', 'ros:madera', 500); ok(/Ya lo tenés/.test(await TO(p)) && await monedas(p) === 45, 'no se cobra dos veces');
   await A(p, 'cerrar', null, 400); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(800);
-  ok(/Tienda/.test(await APP(p)) && /Mi lucha/.test(await APP(p)), 'Yo tiene la fila Tienda');
+  ok(/Tienda/.test(await APP(p)), 'Yo tiene la fila Tienda');
   await p.evaluate(() => { const L = JSON.parse(localStorage.getItem('scaeli-daily-local')); L['daily_settings/profile'] = { ...(L['daily_settings/profile'] || {}), sobrio: true }; localStorage.setItem('scaeli-daily-local', JSON.stringify(L)); }); await p.reload(); await p.waitForTimeout(2200);
   await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(600); ok(!/Tienda: premios/.test(await APP(p)), 'modo sobrio: sin corazones ni monedas en Hoy');
   await p.close();

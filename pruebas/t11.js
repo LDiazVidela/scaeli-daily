@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
   const hb=(await p.evaluate(()=>window.DAILY.get().days))[k].hb[hid]; ok(hb.p===1&&hb.m===1,'habito '+JSON.stringify(hb));
   await p.fill('form[data-f="prop"] input[name="t"]','Llamar'); await p.fill('form[data-f="prop"] input[name="hr"]','18:30'); await p.click('form[data-f="prop"] button[type="submit"]'); await p.waitForTimeout(300);
   console.log('S4'); ok((await p.textContent('#app')).includes('18:30'),'tarea con hora');
-  console.log('S5'); await A('calMes','1'); console.log('S6'); await A('calMes','-1'); console.log('S7'); await A('calDia',k); console.log('S8'); ok((await p.textContent('#app')).includes('Llamar'),'agenda del día');
+  ok(!/Google Calendar/i.test(await p.textContent('#app')),'2.20: sin calendario en Día');
   // exportar e importar
   await p.evaluate(()=>window.DAILY.ir('mas'));
   console.log('S9'); const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), A('exportar')]); console.log('S10'); ok(dl,'export');

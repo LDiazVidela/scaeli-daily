@@ -520,3 +520,14 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .mues{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}.titem .rmues{display:inline-flex;vertical-align:middle;margin-right:4px}
 .plusb{font-style:normal;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--accent-line,var(--line));color:var(--accent);vertical-align:1px;margin-left:4px}
 .plusctx{border:1px solid var(--accent-line,var(--line));margin:10px 0}
+/* 2.20 · sin marco de color; el personaje al centro de Hoy */
+.hero2:not(.sob),.card.big{box-shadow:none}
+.hero2:not(.sob){height:400px}
+.hero2:not(.sob) .pjbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:152px}
+.hero2:not(.sob) .pjbtn::after{display:none}
+.hero2:not(.sob) .tx{left:18px;right:18px;bottom:16px;align-items:center;text-align:center}
+.tbolsa{background:linear-gradient(135deg,rgba(243,201,90,.16),rgba(243,201,90,.03));border-color:rgba(243,201,90,.4)}.tmon .moneda{font-size:30px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:16px;border:1px solid var(--line2);background:var(--inset);text-align:center}.tcard.plus{border-color:var(--accent-line,var(--line2))}
+.tcard b{font-size:14px;line-height:1.2}.tcard small{font-size:12px;opacity:.75}.tcard .grande{height:48px;display:flex;align-items:center;justify-content:center}.tcard canvas.pj{width:104px;height:104px;image-rendering:pixelated}
+.mues.grande{width:44px;height:44px;border-radius:50%;margin:0;box-shadow:0 0 0 3px rgba(255,255,255,.12)}.rmues.grande{gap:4px}.rmues.grande i{width:12px;height:12px}.tcard .buy{margin-top:2px}

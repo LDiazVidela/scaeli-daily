@@ -77,12 +77,12 @@ const { chromium } = require('playwright'); const path = require('path');
   ok((await p.$$('#app .chips.estado button')).length === 3 && await p.$('#app .chips.estado [data-p="estado|laico"][aria-pressed="true"]'), 'chips de estado de vida: laico (por defecto), sacerdote o seminarista, religioso o consagrado');
   ok(!/Consagrados/.test(t) && !R.some(x => /prenda\|(sotana|clergyman|seminarista)/.test(x)), 'a un laico no se le ofrecen sotana, clergyman ni hábito');
   await A('pjSet', 'estado|sacerdote', 600); R = await ropa(); t = await APP();
-  ok(/Consagrados/.test(t) && ['sotana', 'clergyman'].every(k => R.includes('prenda|' + k)), 'sacerdote o seminarista: aparecen los consagrados');
+  ok(['sotana', 'clergyman'].every(k => R.includes('prenda|' + k)), 'sacerdote o seminarista: aparecen los consagrados');
   await A('pjSet', 'prenda|sotana', 600); await A('pjSet', 'estado|laico', 600); R = await ropa(); t = await APP();
-  ok((await PR()).prenda === 'sotana' && R.includes('prenda|sotana') && !R.includes('prenda|clergyman') && !/Consagrados/.test(t) && await p.$('#app [data-p="prenda|sotana"][aria-pressed="true"]'), 'un laico que ya la tenía puesta la conserva, pero no se le ofrecen las demás');
+  ok((await PR()).prenda === 'base' && !R.includes('prenda|sotana') && !R.includes('prenda|clergyman'), '2.20: al volver a laico se saca la ropa consagrada y no se ofrece');
   await A('pjSet', 'prenda|base', 600); await A('pjSet', 'sx|f', 700); R = await ropa();
   ok((await p.$$('#app .chips.estado button')).length === 2 && !R.some(x => /prenda\|(consagrada|caridad|dominica|carmelita)/.test(x)), 'ella: laica o religiosa; sin hábitos si es laica');
-  await A('pjSet', 'estado|religioso', 600); R = await ropa(); ok(/Consagradas/.test(await APP()) && ['consagrada', 'carmelita'].every(k => R.includes('prenda|' + k)), 'religiosa o consagrada: aparecen las consagradas');
+  await A('pjSet', 'estado|religioso', 600); R = await ropa(); ok(['consagrada', 'carmelita'].every(k => R.includes('prenda|' + k)), 'religiosa o consagrada: aparecen las consagradas');
   await A('pjSet', 'sx|m', 600);
 
   // 7) «Glorioso»: cambia el nombre, no el dibujo

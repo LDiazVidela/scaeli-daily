@@ -41,8 +41,8 @@ const { chromium } = require('playwright');
   // 4) crecimiento visible
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 }, 'daily_days/2026-12-10': { m: 1 } });
   ok((await p.$$('#app .progc .pips i')).length === 5 && (await p.$$('#app .progc .pips i.on')).length === 3, 'cinco puntitos y tres llenos con tres días con Dios');
-  ok(await p.$('#app .hero2.t1 .nvchip') !== null, 'el nivel pegado al personaje y el marco del título en Hoy');
-  ok(/Hoy ya sumaste/.test(await APP(p)), 'avisa que hoy ya sumaste'); await ir(p, 'yo'); ok(await p.$('#pjsec.t1 .nvchip') !== null, 'en Yo también: marco y nivel'); await p.close();
+  ok(await p.$('#app .hero2 .nvchip') === null && await p.$('#app .hero2.t1') === null, '2.20: sin chip de nivel ni marco en Hoy');
+  ok(/Hoy ya sumaste/.test(await APP(p)), 'avisa que hoy ya sumaste'); await p.close();
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-06': { m: 1 }, 'daily_days/2026-12-07': { m: 1 }, 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 } });
   const nv = await APP(p); ok(/Rezá algo hoy y sumás el día 5 de 5/.test(nv) && !/desbloquea/.test(nv), 'a un día del nivel 2: «sumás el día 5 de 5»'); await p.close();
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-05': { m: 1 }, 'daily_days/2026-12-06': { m: 1 }, 'daily_days/2026-12-07': { m: 1 }, 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 } });

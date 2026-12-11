@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.19";
+export const VERSION="2.20";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -370,22 +370,25 @@ function vidaHoyHTML(){ if(sobrio()) return ''; const B=bolsa();
   return '<button class="card vidac" data-a="tienda">'+vidasHTML(B.c,B.max)+'<span class="n"><b>'+monedaHTML(B.monedas)+'</b><small>'+(B.cero?'Sin corazones: hoy no sumás monedas':'Tienda: premios, corazones y colores')+'</small></span>'+ic("right")+'</button>'; }
 function vidaToast(){ const B=bolsa(); return B.cero?" · sin corazones: hoy no sumás monedas":" · te quedan "+B.c+(B.c===1?" corazón":" corazones"); }
 function tItem(t,n,sub,precio,a,p,ok,txt){ return '<div class="titem"><span class="n"><b>'+esc(n)+'</b><small>'+esc(sub)+'</small></span>'+(txt?'<span class="ttuyo">'+txt+'</span>':'<button class="buy'+(ok?'':' no')+'" data-a="'+a+'" data-p="'+p+'"'+(ok?'':' aria-disabled="true"')+'>'+monedaHTML(precio)+'</button>')+'</div>'; }
+function tCard(k,B){ const [t,id]=k.split(":"), pr=(t==="ros"?TIENDA_ROS:TIENDA_AC)[id], si=tengo(k), pl=soloPlus(k), ac=t==="ac"?ACENTOS.find(y=>y[0]===id):null, lk=pl&&!esPlus(), ok=B.monedas>=pr||lk;
+  const vista=t==="ros"?'<span class="rmues grande r-'+id+'" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':'<span class="mues grande" style="background:'+ac[2]+'" aria-hidden="true"></span>';
+  return '<div class="tcard'+(pl?' plus':'')+'">'+vista+'<b>'+esc(premioNom(k))+'</b><small>'+(t==="ros"?"Para rezar el Rosario":"Color de toda la app")+(pl?' · <em class="plusb">Scaeli+</em>':'')+'</small>'+
+   (si?'<span class="ttuyo">'+(lk?"Tuyo · con Scaeli+":"Tuyo")+'</span>':'<button class="buy'+(ok?'':' no')+'" data-a="tiendaComprar" data-p="'+k+'"'+(ok?'':' aria-disabled="true"')+'>'+(lk?ic("lock")+' ':'')+monedaHTML(pr)+'</button>')+'</div>'; }
+function ropaCards(){ const P=PJ.normal(profile||{}), L=(PJ.PRENDAS[P.sx]||[]).filter(x=>PJ.PLUS_ROPA.includes(x[0]));
+  return L.map(x=>'<div class="tcard plus"><canvas class="pj" data-pj="south" data-tam="104" width="128" height="128" data-pjp="'+esc(JSON.stringify({...(profile||{}),prenda:x[0]}))+'" aria-label="'+esc(x[1])+'"></canvas><b>'+esc(x[1].replace(/ \(Scaeli\+\)/,""))+'</b><small>Ropa · <em class="plusb">Scaeli+</em></small><button class="buy" data-a="pjSet" data-p="prenda|'+x[0]+'">'+(esPlus()?"Usar":ic("lock")+" Probar")+'</button></div>').join(""); }
 function shTienda(){ const B=bolsa(), P=premList(), lleno=B.c>=B.max&&!B.cero;
-  const fila=(t,id)=>{ const k=t+":"+id, P=TIENDA_AC, R=TIENDA_ROS, pr=(t==="ros"?R:P)[id], si=tengo(k), pl=soloPlus(k), ac=t==="ac"?ACENTOS.find(y=>y[0]===id):null;
-    const mu=t==="ros"?'<span class="rmues r-'+id+'" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ':ac?'<span class="mues" style="background:'+ac[2]+'" aria-hidden="true"></span> ':'';
-    return '<div class="titem"><span class="n"><b>'+mu+esc(premioNom(k))+(pl?' <em class="plusb">Scaeli+</em>':'')+'</b><small>'+(t==="ros"?"Para rezar el Rosario":"El color de toda la app")+'</small></span>'+(si?'<span class="ttuyo">'+(pl&&!esPlus()?"Tuyo · con Scaeli+":"Tuyo")+'</span>':'<button class="buy'+(B.monedas>=pr||(pl&&!esPlus())?'':' no')+'" data-a="tiendaComprar" data-p="'+k+'"'+(B.monedas>=pr||(pl&&!esPlus())?'':' aria-disabled="true"')+'>'+(pl&&!esPlus()?ic("lock")+' ':'')+monedaHTML(pr)+'</button>')+'</div>'; };
-  const ros=Object.keys(TIENDA_ROS).filter(id=>!soloPlus("ros:"+id)).map(id=>fila("ros",id)).join(""), col=Object.keys(TIENDA_AC).filter(id=>!soloPlus("ac:"+id)).map(id=>fila("ac",id)).join("");
-  const exc=PLUS_TIENDA.map(k=>{ const [t,id]=k.split(":"); return fila(t,id); }).join("");
+  const ros=Object.keys(TIENDA_ROS).filter(id=>!soloPlus("ros:"+id)).map(id=>tCard("ros:"+id,B)).join(""), col=Object.keys(TIENDA_AC).filter(id=>!soloPlus("ac:"+id)).map(id=>tCard("ac:"+id,B)).join("");
+  const exc=PLUS_TIENDA.map(k=>tCard(k,B)).join(""), ropa=ropaCards();
   return shTop("Tienda","Lo que ganás, lo gastás en lo que te hace bien")+'<div class="scroll">'+
    '<div class="card pad tbolsa">'+vidasHTML(B.c,B.max)+'<div class="tmon">'+monedaHTML(B.monedas)+'<small>monedas'+(B.doble?' · doble con Scaeli+':'')+'</small></div></div>'+
    (B.cero?'<div class="card pad"><p class="texto chico" style="margin:0"><b>Te quedaste sin corazones.</b> Hoy no sumás monedas, pero no perdés nada más. Podés confesarte, comprar una vela o agua bendita, o esperar a mañana: volvés con '+VIDA_MISE+'.</p></div>':'')+
+   '<div class="card pad"><div class="eyebrow">Corazones</div>'+TIENDA_POC.map(x=>tItem("poc",x[1],x[2],x[3],"tiendaComprar","poc:"+x[0],B.monedas>=x[3]&&!lleno,"")).join("")+'</div>'+
+   '<div class="card pad plusx"><div class="eyebrow">Ropa y exclusivos de Scaeli+</div>'+(esPlus()?'':'<p class="hint" style="margin:4px 0 8px">Los ves y los probás. Con Scaeli+ los usás y ganás el doble de monedas.</p><button class="ghost g" data-a="plus" style="margin-bottom:4px">Conocer Scaeli+</button>')+'<div class="tgrid">'+ropa+exc+'</div></div>'+
+   '<div class="card pad"><div class="eyebrow">Rosarios</div><div class="tgrid">'+ros+'</div></div>'+
+   '<div class="card pad"><div class="eyebrow">Colores</div><div class="tgrid">'+col+'</div></div>'+
    '<div class="card pad"><div class="eyebrow">Mis premios</div>'+
    (P.length?P.map(x=>'<div class="titem"><span class="n"><b>'+esc(x.t)+'</b></span><button class="buy'+(B.monedas>=x.c?'':' no')+'" data-a="tiendaComprar" data-p="prem:'+x.id+'"'+(B.monedas>=x.c?'':' aria-disabled="true"')+'>'+monedaHTML(x.c)+'</button><button class="tx" data-a="premQuitar" data-p="'+x.id+'" aria-label="Quitar «'+esc(x.t)+'»">'+ic("x")+'</button></div>').join(""):'<p class="hint" style="margin:6px 0 10px">Ponete un premio por cada cosa difícil: un rato de serie, un helado, la Xbox. Vos elegís cuánto cuesta, y lo canjeás con tus monedas.</p>')+
    '<div class="vprop"><input id="premT" type="text" maxlength="40" placeholder="Un premio para vos" aria-label="Premio"><input id="premC" type="number" inputmode="numeric" min="5" max="5000" value="30" aria-label="Precio en monedas" style="max-width:76px"><button class="ghost" data-a="premAdd">Agregar</button></div></div>'+
-   '<div class="card pad"><div class="eyebrow">Corazones</div>'+TIENDA_POC.map(x=>tItem("poc",x[1],x[2],x[3],"tiendaComprar","poc:"+x[0],B.monedas>=x[3]&&!lleno,"")).join("")+'</div>'+
-   '<div class="card pad"><div class="eyebrow">Rosarios</div>'+ros+'</div>'+
-   '<div class="card pad"><div class="eyebrow">Colores</div>'+col+'</div>'+
-   '<div class="card pad plusx"><div class="eyebrow">Exclusivos de Scaeli+</div>'+(esPlus()?'':'<p class="hint" style="margin:4px 0 8px">Los ves y los juntás: se compran y se usan con Scaeli+. Además, con Scaeli+ ganás el doble de monedas.</p><button class="ghost g" data-a="plus" style="margin-bottom:6px">Conocer Scaeli+</button>')+exc+'</div>'+
    '<p class="hint">Ganás 1 moneda por cada punto de experiencia: rezar, tus hábitos, resistir en Mi lucha. Cada caída te saca un corazón; cada día con Dios te devuelve uno.</p></div>'; }
 async function perfilSet(patch){ const pr={...(profile||{}),...patch}; profile=pr; await backend.setDoc("daily_settings/profile",pr); }
 /* 2.17 (Lorenzo: «más evidente y claro el crecimiento del personaje con las tareas»): cinco puntitos que se llenan con los días con Dios,
@@ -395,8 +398,8 @@ function proxDesbloqueo(n){ const L=FONDOS.filter(F=>F[2]&&F[2][0]==="nivel"&&F[
 const nivelChip=()=>sobrio()?'':'<span class="nvchip" aria-label="Nivel '+nivelDe().nivel+'">'+nivelDe().nivel+'</span>';
 function progresoHTML(){ const N=nivelDe(), rg=rangoDe(rangoPts().pts), hoyOk=rezoAlgo(dayOf(hoy())), SIG=proxDesbloqueo(N.nivel), lleno=hoyOk&&N.resto===0&&N.dias>0, fill=lleno?N.falta:N.resto;
   const pips=Array.from({length:N.falta},(_,i)=>'<i class="'+(i<fill?'on':'')+'"></i>').join("");
-  return '<button class="card progc t'+tierDe(N.nivel)+'" data-a="comoFunciona" aria-label="Tu rango y tu nivel: cómo funcionan">'+insignia(rg,44)+
-   '<span class="n"><b>'+esc(rg.n)+'</b><small>Nivel '+N.nivel+' · '+esc(N.titulo)+'</small><span class="pips" aria-hidden="true">'+pips+'</span><small class="pz">'+(lleno?'¡Nivel '+N.nivel+'! Hoy ya sumaste':hoyOk?'Hoy ya sumaste tu día con Dios':'Rezá algo hoy y sumás el día '+(N.resto+1)+' de '+N.falta)+(SIG&&SIG.n===N.nivel+1&&!lleno?' · el nivel '+SIG.n+' desbloquea «'+esc(SIG.f)+'»':'')+'</small></span>'+ic("right")+'</button>'; }
+  return '<button class="card progc" data-a="comoFunciona" aria-label="Tu rango y tu nivel: cómo funcionan">'+insignia(rg,44)+
+   '<span class="n"><b>'+esc(rg.n)+'</b><span class="pips" aria-hidden="true">'+pips+'</span><small class="pz">'+(lleno?'¡Nivel '+N.nivel+'! Hoy ya sumaste':hoyOk?'Hoy ya sumaste tu día con Dios':'Rezá algo hoy y sumás el día '+(N.resto+1)+' de '+N.falta+' hacia el nivel '+(N.nivel+1))+(SIG&&SIG.n===N.nivel+1&&!lleno?' · el nivel '+SIG.n+' desbloquea «'+esc(SIG.f)+'»':'')+'</small></span>'+ic("right")+'</button>'; }
 function nivelHTML(cls){ const N=nivelDe(), f=N.resto/N.falta, C=2*Math.PI*26;
   return '<div class="nivel '+(cls||"")+'"><span class="nv"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="t" cx="30" cy="30" r="26"/><circle class="p" cx="30" cy="30" r="26" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-f)).toFixed(1)+'"/></svg><b>'+N.nivel+'</b></span>'+
    '<span class="nx"><b class="nt">'+esc(N.titulo)+' · nivel '+N.nivel+'</b><small>'+N.resto+' de '+N.falta+' días con Dios para el nivel '+(N.nivel+1)+'</small><span class="bar"><i style="width:'+Math.round(f*100)+'%"></i></span></span></div>'; }
@@ -483,7 +486,7 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
   const sob=sobrio(), heroImg=(sob?null:fondoActual())||mo, usa=new Set([heroImg]), im=(...c)=>{ const k=c.find(x=>!usa.has(x))||c[0]; usa.add(k); return k; };
   return cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo()+(nom?',<br>'+esc(nom):''),rachaChip())+
    /* 2.10: en modo sobrio, el inicio sin personaje (la ilustración del momento del día y la oración que toca) y sin nivel */
-   '<div class="hero2'+(sob?' sob':' t'+tierDe(nivelDe().nivel))+'"><img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",150)+mascotaHTML(52)+nivelChip()+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
+   '<div class="hero2'+(sob?' sob':'')+'"><img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",150)+mascotaHTML(52)+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
      heroTexto(mo,d,ev)+'</div>'+(sob||hoyNo("rango")?'':progresoHTML())+
    /* lo que está en curso aparece solo: el camino del tiempo litúrgico, el camino de oración, la novena; y lo nuevo del grupo */
    (hoyNo("camino")?'':caminoHoyHTML())+(hoyNo("retiro")?'':retiroHoyHTML())+(nv&&!hoyW().includes("novenas")&&!hoyNo("novena")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+actBanner()+
@@ -495,7 +498,8 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
 const HOY_EXTRA=[["lhAhora","La hora de ahora","La hora que toca según el momento del día"],["santo","Santo del día","Su historia, para conocerlo"],["album","Álbum de santos","Tu sobre de la semana y el álbum del grupo"],["habitos","Tus hábitos de la semana","Anotarlos sin ir a Día"],["grupo","Tu grupo","El desafío, las intenciones y el chat"],["semana","Tu semana con Dios","Los días de esta semana"],["lucha","Mi lucha","Vicios: los días sin caer y tu escudo"],["vida","Corazones y monedas","Tu vida, tus monedas y la tienda"]];
 const HOY_DEF=["lhAhora","santo","album","habitos","vida","lucha","grupo"];
 const hoyNo=k=>((profile||{}).hoyNo||[]).includes(k);   /* 2.16: lo que aparece solo (rango, camino, retiro, novena) también se puede sacar */
-const hoyW=()=>{ const L=(profile||{}).hoyW; return Array.isArray(L)?L.filter(k=>hoyCatalogo().some(c=>c[0]===k)):HOY_DEF.filter(k=>hoyCatalogo().some(c=>c[0]===k)); };
+const hoyW=()=>{ let L=(profile||{}).hoyW; if(Array.isArray(L)&&!((profile||{}).hoyV>=2)) L=L.concat(["vida","lucha"].filter(k=>!L.includes(k)));   /* 2.20: Mi lucha y la vida van directo en Hoy, también para quien ya lo tenía a medida */
+  return Array.isArray(L)?L.filter(k=>hoyCatalogo().some(c=>c[0]===k)):HOY_DEF.filter(k=>hoyCatalogo().some(c=>c[0]===k)); };
 function hoyCatalogo(){ const sob=sobrio(); return HOY_EXTRA.filter(x=>!(sob&&x[0]==="album")).concat(rezarItems().filter(x=>x[0]!=="camino").map(x=>[x[0],x[2].replace(/&[^;]+;/g,""),"De Rezar"])); }
 function widgetHTML(k,o){ const {d,ev,im,lh,LHn,lhOk,santo,mm,mes,sob}=o;
   if(k==="lhAhora") return '<button class="card lhnow" data-a="horaLH" data-p="'+lh+'"><span class="n"><span class="eyebrow">Ahora · Las Horas</span><b>'+esc(LHn[1])+'</b><small>'+esc(LHn[2])+'</small></span>'+(lhOk?'<span class="ck on" aria-label="Rezada">'+ic("check")+'</span>':'<span class="ghost">Rezar</span>')+'</button>';
@@ -510,7 +514,7 @@ function widgetHTML(k,o){ const {d,ev,im,lh,LHn,lhOk,santo,mm,mes,sob}=o;
   if(k==="evangelio") return '<div class="covers">'+cov("evangelio",im("evangelio","biblia"),"Evangelio del día",ev?esc(citaCorta(ev.evangelio.cita)):"Del día",d.e,"w")+'</div>';
   if(k==="rosario") return '<div class="covers">'+cov("rosario",im(misteriosHoy(),"rosario"),"Santo Rosario",x[3],d.r,"w")+'</div>';
   return '<div class="covers">'+cov(x[0],im(x[1]),x[2],x[3],x[6],"w",x[5])+'</div>'; }
-async function hoyGuardar(L){ const pr={...(profile||{}),hoyW:L}; profile=pr; await backend.setDoc("daily_settings/profile",pr); if(sheet&&sheet.view==="hoyEdit") renderSheetQuieto(); render(); }
+async function hoyGuardar(L){ const pr={...(profile||{}),hoyW:L,hoyV:2}; profile=pr; await backend.setDoc("daily_settings/profile",pr); if(sheet&&sheet.view==="hoyEdit") renderSheetQuieto(); render(); }
 /* el álbum en Hoy: cuántos santos lleva el álbum y cómo viene el sobre de la semana */
 function albumHoyHTML(){ const e=sobreEstado(), n=Object.keys(albGrupo()).length, falta=SOBRE_DIAS-(e.d||0);
   const sub=e.k==="listo"?"¡Tu sobre semanal está listo!":e.k==="hecho"?"Ya abriste el de esta semana · el próximo, el lunes":e.k==="grupo"?"Sumate a un grupo y abrí tu sobre semanal":"Te "+(falta===1?"falta 1 día":"faltan "+falta+" días")+" con Dios para abrir el sobre de la semana";
@@ -592,8 +596,7 @@ function renderDia(){ const s=hoy(), d=dayOf(s), hb=d.hb||{};
        return '<div class="hrow"><button class="ck'+(p.ok?' on':'')+'" data-a="propOk" data-p="'+p.id+'" aria-label="Hecha">'+(p.ok?ic("check"):'')+'</button><span class="n"><b'+(p.ok?' class="tach"':'')+'>'+esc(p.t)+'</b>'+(cuando?'<small'+(venc?' class="venc"':'')+'>'+(p.hr?ic("bell")+' ':'')+esc(cuando)+'</small>':'')+'</span><button class="sm" data-a="propDel" data-p="'+p.id+'" aria-label="Borrar">'+ic("trash")+'</button></div>'; }).join(""):'<p class="empty">Nada pendiente.</p>')+
      '<form data-f="prop" class="add2"><input type="text" name="t" placeholder="Confesarme, llamar a la abuela…" maxlength="80" required><div class="tfila"><label class="f">Día<input type="date" name="f" value="'+s+'"></label><label class="f">Aviso (opcional)<input type="time" name="hr"></label></div><button class="ghost tadd" type="submit">'+ic("plus")+' Agregar tarea</button><p class="hint">Con hora, te avisa al celular (por ahora, con la app abierta; con la app de las tiendas, siempre).</p></form></div>'+
    '<button class="card plusmas orlink" data-a="misOraciones">'+ic("book")+'<span class="n"><b>Mis oraciones</b><small>Lo que le escribiste a Dios</small></span>'+ic("right")+'</button>'+
-   '<div class="card"><div class="eyebrow">Diario</div><p class="hint" style="margin:6px 0 10px">¿Qué te dijo Dios hoy? Privado, solo para vos.</p><textarea class="inset" data-nota="'+s+'" placeholder="Escribí lo que quieras…">'+esc(d.nota||"")+'</textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button class="lnk" data-a="diario">'+ic("book")+' Mi diario'+(diarioLista().length?' · '+diarioLista().length:'')+'</button><button class="ghost g" data-a="notaOk">Guardar</button></div></div>'+
-   calendarioHTML(); }
+   '<div class="card"><div class="eyebrow">Diario</div><p class="hint" style="margin:6px 0 10px">¿Qué te dijo Dios hoy? Privado, solo para vos.</p><textarea class="inset" data-nota="'+s+'" placeholder="Escribí lo que quieras…">'+esc(d.nota||"")+'</textarea><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button class="lnk" data-a="diario">'+ic("book")+' Mi diario'+(diarioLista().length?' · '+diarioLista().length:'')+'</button><button class="ghost g" data-a="notaOk">Guardar</button></div></div>'; }
 /* ── el calendario: tu Google Calendar, las tareas y los santos del día ── */
 let calMes=null, calSel=null, gcal={tok:null,exp:0}, gcalEv={}, gcalCarga={}, gcalErr="", calForm=false;
 try{ const g=JSON.parse(localStorage.getItem("daily_gcal")||"null"); if(g&&g.exp>Date.now()) gcal=g; }catch(e){}
@@ -647,11 +650,12 @@ function renderVos(raw,st){ const nom=raw.nombre||(user&&user.displayName)||"";
    (Magisterium: lo prudente es no ofrecerlos como apariencia de un laico; Redemptionis Sacramentum 153). profile.estado: laico | sacerdote | religioso.
    Si un laico ya tenía puesta una prenda consagrada, se le deja (no se cambia sola), pero no se le ofrecen las demás. */
 const ESTADOS={m:[["laico","Laico"],["sacerdote","Sacerdote o seminarista"],["religioso","Religioso o consagrado"]],f:[["laico","Laica"],["religioso","Religiosa o consagrada"]]};
+const PRENDA_CONS=["sotana","clergyman","consagrada","caridad","dominica","carmelita"];   /* 2.20: quien es sacerdote, seminarista o religioso se viste solo con lo suyo (no como laico) */
 const consagrado=(raw,sx)=>{ const e=(raw||{}).estado; return e==="religioso"||(e==="sacerdote"&&sx!=="f"); };
 function renderYo(){ const raw=profile||{}, P=PJ.normal(pjVisible(raw)), nom=raw.nombre||(user&&user.displayName)||(P.sx==="f"?"Peregrina":"Peregrino"); const tot=Object.values(days);
   const st=[["Rosarios",tot.filter(x=>x.r).length],["Evangelios",tot.filter(x=>x.e).length],["Exámenes",tot.filter(x=>x.x).length],["Días con Dios",tot.filter(rezoAlgo).length]];
   if(sobrio()) return renderVos(raw,st);
-  const esCons=x=>x[0]!=="base"&&x[0]!=="deportiva"&&!PJ.CON_COLOR.includes(x[0])&&!PJ.PLUS_ROPA.includes(x[0]), cons=consagrado(raw,P.sx), est=ESTADOS[P.sx]||ESTADOS.m, estV=cons?raw.estado:"laico";
+  const esCons=x=>PRENDA_CONS.includes(x[0]), cons=consagrado(raw,P.sx), est=ESTADOS[P.sx]||ESTADOS.m, estV=cons?raw.estado:"laico";
   const chips=(campo,L,val)=>'<div class="chips">'+L.map(x=>'<button data-a="pjSet" data-p="'+campo+'|'+x[0]+'" aria-pressed="'+(val===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
   const OP=PJ.opciones(P);
   const swPlus=(campo,L,val)=>'<div class="sw pjsw">'+L.map(c=>{ const lk=c[0]!=="base"&&!esPlus(); return '<button data-a="pjSet" data-p="'+campo+'|'+c[0]+'" aria-pressed="'+(val===c[0])+'" aria-label="'+esc(c[1])+(lk?' (Scaeli+)':'')+'" title="'+esc(c[1])+'" style="background:'+c[2]+'"'+(lk?' class="lock"':'')+'>'+(lk?ic("lock"):'')+'</button>'; }).join("")+'</div>';
@@ -659,9 +663,8 @@ function renderYo(){ const raw=profile||{}, P=PJ.normal(pjVisible(raw)), nom=raw
   const sw=(campo,L,val)=>'<div class="sw">'+L.map((c,i)=>'<button data-a="pjSet" data-p="'+campo+'|'+i+'" aria-pressed="'+(val===i)+'" aria-label="'+esc(c[0])+'" title="'+esc(c[0])+'"'+(c[1]?' style="background:'+c[1]+'"':' class="orig"')+'></button>').join("")+'</div>';
   return cab("Tu personaje",esc(nom),rachaChip()+'<button class="iconbtn irmas" data-a="irMas" aria-label="Ajustes y más">'+ic("gear")+'</button>')+
    (sobrio()?'':'<button class="row yomas" data-a="tienda"><span class="gi">'+ic("star")+'</span><span class="n"><b>Tienda</b><small>Tus monedas, corazones y premios</small></span>'+ic("right")+'</button>')+
-   '<button class="row yomas" data-a="lucha"><span class="gi">'+ic("flame")+'</span><span class="n"><b>Mi lucha</b><small>Vicios y tentaciones: un día a la vez</small></span>'+ic("right")+'</button>'+
    '<button class="row yomas" data-a="irMas"><span class="gi">'+ic("gear")+'</span><span class="n"><b>Ajustes y más</b><small>Avisos, aspecto, Scaeli+ y cuenta</small></span>'+ic("right")+'</button>'+
-   '<div class="card big t'+tierDe(nivelDe().nivel)+(fondoActual()?' confondo':'')+'" id="pjsec">'+(fondoActual()?'<img class="bg" src="'+ilu(fondoActual())+'" alt=""><span class="sh"></span>':'')+personajeHTML("vivo","south",256)+mascotaHTML(96)+nivelChip()+'<button class="fondolap" data-a="fondoElegir" aria-label="Cambiar el fondo">'+ic("edit")+'</button></div>'+
+   '<div class="card big'+(fondoActual()?' confondo':'')+'" id="pjsec">'+(fondoActual()?'<img class="bg" src="'+ilu(fondoActual())+'" alt=""><span class="sh"></span>':'')+personajeHTML("vivo","south",256)+mascotaHTML(96)+'<button class="fondolap" data-a="fondoElegir" aria-label="Cambiar el fondo">'+ic("edit")+'</button></div>'+
    
    '<div class="card opt">'+
      '<div class="eyebrow">Soy</div><div class="seg">'+[["m","Varón"],["f","Mujer"]].map(x=>'<button data-a="pjSet" data-p="sx|'+x[0]+'" aria-pressed="'+(P.sx===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
@@ -672,8 +675,7 @@ function renderYo(){ const raw=profile||{}, P=PJ.normal(pjVisible(raw)), nom=raw
      /* 2.6: caras y barbas del joven (capas de PixelLab sobre la cara de siempre) */
      (OP.caras.length?'<div class="eyebrow">Cara</div>'+chips("cara",OP.caras,P.cara):'')+
      (OP.barbas.length?'<div class="eyebrow">Barba</div>'+chips("barba",OP.barbas,P.barba):'')+
-     '<div class="eyebrow">Ropa</div>'+ropa(x=>!esCons(x)||(!cons&&P.tipo===x[0]))+
-     (cons&&OP.prendas.some(esCons)?'<div class="eyebrow">'+(P.sx==="f"?"Consagradas":"Consagrados")+'</div>'+ropa(esCons):'')+
+     '<div class="eyebrow">Ropa</div>'+ropa(x=>cons?esCons(x):(!esCons(x)||P.tipo===x[0]))+
      (P.color&&OP.colores.length>1?'<div class="eyebrow">Color</div><div class="sw">'+OP.colores.map(c=>'<button data-a="pjSet" data-p="prenda|'+P.tipo+':'+c[0]+'" aria-pressed="'+(P.color===c[0])+'" aria-label="'+esc(c[1])+'" title="'+esc(c[1])+'" style="background:'+c[2]+'"></button>').join("")+'</div>':'')+
      /* 2.13: colores de pelo y de pantalón (Scaeli+; el castaño y el jean, para todos) */
      (OP.pelos.length?'<div class="eyebrow">Pelo'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("cpelo",OP.pelos,P.pelo):'')+
@@ -2368,6 +2370,9 @@ const ACC={ ...CANC.ACC,
     if(c==="sx"){ if((pr.sx||"m")===v) return; pr.sx=v; pr.prenda="base"; pr.peinado="base"; }
     else if(c==="acc") pr[v]=pr[v]?0:1;
     else pr[c]=/^(piel|pelo)$/.test(c)?+v:v;
+    if(c==="prenda"&&consagrado(pr,pr.sx==="f"?"f":"m")&&!PRENDA_CONS.includes(String(v).split(":")[0])) return;
+    if(c==="estado"){ const sx=pr.sx==="f"?"f":"m", cons=consagrado(pr,sx), t=String(pr.prenda||"base").split(":")[0], esC=PRENDA_CONS.includes(t);
+      if(cons&&!esC){ pr.prenda=sx==="f"?"consagrada":(v==="sacerdote"?"clergyman":"sotana"); pr.peinado="base"; } else if(!cons&&esC){ pr.prenda="base"; pr.peinado="base"; } }
     await backend.setDoc("daily_settings/profile",pr); },
   async diaria(p){ const d=dayOf(hoy()); if(DIARIAS.some(x=>x[0]===p)){ await setDay(hoy(),{[p]:d[p]?0:1,t:Date.now()}); } else { const dd={...(d.dd||{})}; if(dd[p]) delete dd[p]; else dd[p]=1; await setDay(hoy(),{dd,t:Date.now()}); } },
   /* 2.14 (Lorenzo: «si lo toco sin querer, que se pueda deshacer; mejor uno por día»): un hábito se marca una vez por día;
@@ -2495,6 +2500,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.20",["Hoy: tu personaje al centro, sin marcos de colores; el rango (Bronce, Plata…) y los días para el próximo nivel van juntos en una sola tarjeta.","«Mi lucha» y tus corazones aparecen directo en Hoy.","Quien es sacerdote, seminarista o religioso se viste solo con ropa de su estado.","La Tienda, con vista previa de la ropa, los rosarios y los colores. Sacamos el calendario."]],
   ["2.19",["Con Scaeli+: el doble de monedas y rosarios y colores exclusivos en la Tienda (los ves y los juntás aunque todavía no estés suscripto).","Gratis: 1 lucha y 3 hábitos; con Scaeli+, todos los que quieras. Lo que ya tenías no se toca.","La oración sigue siendo gratis siempre."]],
   ["2.18",["Ahora tenés corazones y monedas, como en Habitica: cada caída te saca un corazón y cada día con Dios te devuelve uno; lo que hacés suma monedas.","Nueva Tienda: canjeás tus propios premios (un rato de serie, un helado), comprás velas para recuperar corazones y rosarios y colores nuevos.","No cambia tu nivel: sigue subiendo cada 5 días con Dios y nunca baja."]],
   ["2.17",["Nueva sección «Mi lucha» para combatir vicios: contás los días sin caer, tu escudo crece (madera, hierro, plata, oro) y hay un botón para cuando te viene la tentación.","Tu crecimiento se ve más claro: puntitos con tus días con Dios, el nivel pegado al personaje y un marco del color de tu título.","Es solo tuyo: no se comparte con el grupo."]],
