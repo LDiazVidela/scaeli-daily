@@ -1219,3 +1219,13 @@ a.donm{text-decoration:none;cursor:pointer}.donm.off{opacity:.5}
 .juegop{display:flex;align-items:center;gap:14px;padding:12px;margin-top:12px}
 .juegop img{width:84px;height:auto;flex:none;border-radius:14px;image-rendering:pixelated;background:#0E1A3A}
 .juegop .n{display:flex;flex-direction:column;gap:2px;min-width:0}.juegop b{font-size:16px;font-weight:600}.juegop small{color:var(--muted);font-size:12.5px;line-height:1.35}
+/* 2.19 · acentos y rosarios exclusivos de Scaeli+ */
+html[data-acento="purpura"]{--accent:#C58BE8;--accent-dim:rgba(197,139,232,.12);--accent-line:rgba(197,139,232,.45)}
+html[data-acento="esmeralda"]{--accent:#7FD1A0;--accent-dim:rgba(127,209,160,.12);--accent-line:rgba(127,209,160,.45)}
+html[data-acento="rosa"]{--accent:#F4A8C4;--accent-dim:rgba(244,168,196,.12);--accent-line:rgba(244,168,196,.45)}
+html[data-theme="light"][data-acento="purpura"]{--accent:#7B3FA0;--accent-dim:rgba(123,63,160,.1);--accent-line:rgba(123,63,160,.45)}
+html[data-theme="light"][data-acento="esmeralda"]{--accent:#2E7D55;--accent-dim:rgba(46,125,85,.1);--accent-line:rgba(46,125,85,.45)}
+html[data-theme="light"][data-acento="rosa"]{--accent:#B03A6B;--accent-dim:rgba(176,58,107,.1);--accent-line:rgba(176,58,107,.45)}
+svg.anillo.r-ebano{--cv:#17171B;--cb:#55555F;--cy:#C9CED6;--ch:#6A6A75}
+svg.anillo.r-amatista{--cv:#211830;--cb:#6E4BB8;--cy:#B58AE8;--ch:#6E4BB8}
+.rmues.r-ebano i{background:#C9CED6}.rmues.r-amatista i{background:#B58AE8}

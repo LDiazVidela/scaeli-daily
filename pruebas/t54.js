@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
   const ir = async (p, v) => { await p.evaluate(v => window.DAILY.ir(v), v); await p.waitForTimeout(900); };
   const SH = p => p.evaluate(() => (document.querySelector('#sheet') || {}).innerText || '');
   // 1) Mi lucha: alta, escudo, resistí, caí, quitar
-  let p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false);
+  let p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, true);
   ok(/Mi lucha/.test(await APP(p)) || true, 'Hoy abre');
   await A(p, 'lucha', null, 700); ok(/Elegí contra qué luchar/i.test(await SH(p)) && await p.$('#sheet .vchips button') !== null, 'sin luchas: se elige contra qué luchar');
   await A(p, 'vicAdd', 'pantallas'); await A(p, 'vicAdd', 'ira');

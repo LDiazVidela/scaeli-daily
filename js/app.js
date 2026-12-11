@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.18";
+export const VERSION="2.19";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -325,8 +325,9 @@ function shLucha(){ const L=vicList(), libres=LUCHAS.filter(x=>!L.some(v=>v.id==
   return shTop("Mi lucha","Vicios y tentaciones: un día a la vez")+'<div class="scroll">'+
    (L.length?'':'<div class="card pad"><p class="texto" style="margin:0">Todos tenemos algo que nos cuesta. Elegí lo que querés combatir y contá los días: cada día sin caer, tu escudo crece. Si caés, no se acaba: te levantás y seguís.</p></div>')+
    L.map(vicCard).join("")+
-   '<div class="card pad"><div class="eyebrow">'+(L.length?'Sumar otra lucha':'Elegí contra qué luchar')+'</div><div class="vchips">'+libres.map(x=>'<button data-a="vicAdd" data-p="'+x.id+'">'+esc(x.n)+'</button>').join("")+'</div>'+
-   '<div class="vprop"><input id="vicPropio" type="text" maxlength="40" placeholder="Otra cosa que te cueste" aria-label="Otra lucha"><button class="ghost" data-a="vicPropio">Agregar</button></div></div>'+
+   (L.length>=1&&!esPlus()?'<button class="card pad plusrow" data-a="vicAdd" data-p="mas"><span class="n"><b>Sumar otra lucha</b><small>Con Scaeli+ combatís todas las que quieras</small></span>'+ic("lock")+'</button>':'')+
+   (L.length>=1&&!esPlus()?'':'<div class="card pad"><div class="eyebrow">'+(L.length?'Sumar otra lucha':'Elegí contra qué luchar')+'</div><div class="vchips">'+libres.map(x=>'<button data-a="vicAdd" data-p="'+x.id+'">'+esc(x.n)+'</button>').join("")+'</div>'+
+   '<div class="vprop"><input id="vicPropio" type="text" maxlength="40" placeholder="Otra cosa que te cueste" aria-label="Otra lucha"><button class="ghost" data-a="vicPropio">Agregar</button></div></div>')+
    '<p class="hint">Esto es solo tuyo: no se comparte con tu grupo. Los escudos: madera (1 día), hierro (7), plata (30) y oro (90).</p></div>'; }
 function shVicSos(){ const v=vicList().find(x=>x.id===sheet.p)||{id:"",ini:hoy()}, D=vicDef(v);
   return shTop("Tengo una tentación","Vos podés, y no estás solo")+'<div class="scroll">'+
@@ -343,6 +344,7 @@ async function vicDia(id,val){ const d=dayOf(hoy()), vc={...(d.vc||{})}; if(val=
    Con 0 corazones ese día no sumás monedas (no perdés nivel ni nada) y al día siguiente volvés con 3. Monedas: 1 por cada punto de experiencia. */
 const VIDA_MAX=5, VIDA_MISE=3;
 const caidasDia=d=>{ let n=0; Object.values((d&&d.hb)||{}).forEach(x=>{ n+=(x&&x.m)||0; }); Object.values((d&&d.vc)||{}).forEach(x=>{ if(x===-1) n++; }); return n; };
+const habTope=()=>{ if(esPlus()||(rutina.habitos||[]).length<3) return false; openSheet({view:"plus",desde:"habitos"}); return true; };
 const premList=()=>Array.isArray((profile||{}).prem)?profile.prem:[];
 const gastoDe=()=>Math.max(0,+((profile||{}).gasto)||0);
 function vidaDe(){ const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&k<=hoy()).sort(), H=hoy();
@@ -358,10 +360,10 @@ function vidaDe(){ const ks=Object.keys(days).filter(k=>/^\d{4}-\d\d-\d\d$/.test
     if(f===H) caidasHoy=k;
     f=addDays(f,1); }
   return {c,ganadas,cero,max:VIDA_MAX,caidasHoy}; }
-function bolsa(){ const V=vidaDe(); return {...V,monedas:Math.max(0,V.ganadas-gastoDe())}; }
+function bolsa(){ const V=vidaDe(), x=esPlus()?2:1; return {...V,ganadas:V.ganadas*x,doble:x===2,monedas:Math.max(0,V.ganadas*x-gastoDe())}; }
 const TIENDA_POC=[["vela","Vela votiva","Te devuelve 1 corazón",15,1],["agua","Agua bendita","Te devuelve todos los corazones",50,99]];
-const TIENDA_ROS={madera:120,nacar:120,plata:200,cristal:200,rubi:300,oro:500};
-const TIENDA_AC={oro:120,mariano:120,rubi:200,plata:200,lila:250};
+const TIENDA_ROS={madera:120,nacar:120,plata:200,cristal:200,rubi:300,oro:500,ebano:400,amatista:400};
+const TIENDA_AC={oro:120,mariano:120,rubi:200,plata:200,lila:250,purpura:300,esmeralda:300,rosa:300};
 const monedaHTML=n=>'<span class="moneda"><i aria-hidden="true"></i>'+n+'</span>';
 const vidasHTML=(c,m)=>'<span class="vidas" role="img" aria-label="'+c+' de '+m+' corazones">'+Array.from({length:m},(_,i)=>'<span class="'+(i<c?'on':'')+'">'+ic("heart")+'</span>').join("")+'</span>';
 function vidaHoyHTML(){ if(sobrio()) return ''; const B=bolsa();
@@ -369,10 +371,13 @@ function vidaHoyHTML(){ if(sobrio()) return ''; const B=bolsa();
 function vidaToast(){ const B=bolsa(); return B.cero?" · sin corazones: hoy no sumás monedas":" · te quedan "+B.c+(B.c===1?" corazón":" corazones"); }
 function tItem(t,n,sub,precio,a,p,ok,txt){ return '<div class="titem"><span class="n"><b>'+esc(n)+'</b><small>'+esc(sub)+'</small></span>'+(txt?'<span class="ttuyo">'+txt+'</span>':'<button class="buy'+(ok?'':' no')+'" data-a="'+a+'" data-p="'+p+'"'+(ok?'':' aria-disabled="true"')+'>'+monedaHTML(precio)+'</button>')+'</div>'; }
 function shTienda(){ const B=bolsa(), P=premList(), lleno=B.c>=B.max&&!B.cero;
-  const ros=Object.keys(TIENDA_ROS).map(id=>{ const k="ros:"+id, si=tengo(k); return tItem("ros",premioNom(k),"Para rezar el Rosario",TIENDA_ROS[id],"tiendaComprar",k,B.monedas>=TIENDA_ROS[id],si?"Tuyo":""); }).join("");
-  const col=Object.keys(TIENDA_AC).map(id=>{ const k="ac:"+id, si=tengo(k); return tItem("ac",premioNom(k),"El color de toda la app",TIENDA_AC[id],"tiendaComprar",k,B.monedas>=TIENDA_AC[id],si?"Tuyo":""); }).join("");
+  const fila=(t,id)=>{ const k=t+":"+id, P=TIENDA_AC, R=TIENDA_ROS, pr=(t==="ros"?R:P)[id], si=tengo(k), pl=soloPlus(k), ac=t==="ac"?ACENTOS.find(y=>y[0]===id):null;
+    const mu=t==="ros"?'<span class="rmues r-'+id+'" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ':ac?'<span class="mues" style="background:'+ac[2]+'" aria-hidden="true"></span> ':'';
+    return '<div class="titem"><span class="n"><b>'+mu+esc(premioNom(k))+(pl?' <em class="plusb">Scaeli+</em>':'')+'</b><small>'+(t==="ros"?"Para rezar el Rosario":"El color de toda la app")+'</small></span>'+(si?'<span class="ttuyo">'+(pl&&!esPlus()?"Tuyo · con Scaeli+":"Tuyo")+'</span>':'<button class="buy'+(B.monedas>=pr||(pl&&!esPlus())?'':' no')+'" data-a="tiendaComprar" data-p="'+k+'"'+(B.monedas>=pr||(pl&&!esPlus())?'':' aria-disabled="true"')+'>'+(pl&&!esPlus()?ic("lock")+' ':'')+monedaHTML(pr)+'</button>')+'</div>'; };
+  const ros=Object.keys(TIENDA_ROS).filter(id=>!soloPlus("ros:"+id)).map(id=>fila("ros",id)).join(""), col=Object.keys(TIENDA_AC).filter(id=>!soloPlus("ac:"+id)).map(id=>fila("ac",id)).join("");
+  const exc=PLUS_TIENDA.map(k=>{ const [t,id]=k.split(":"); return fila(t,id); }).join("");
   return shTop("Tienda","Lo que ganás, lo gastás en lo que te hace bien")+'<div class="scroll">'+
-   '<div class="card pad tbolsa">'+vidasHTML(B.c,B.max)+'<div class="tmon">'+monedaHTML(B.monedas)+'<small>monedas</small></div></div>'+
+   '<div class="card pad tbolsa">'+vidasHTML(B.c,B.max)+'<div class="tmon">'+monedaHTML(B.monedas)+'<small>monedas'+(B.doble?' · doble con Scaeli+':'')+'</small></div></div>'+
    (B.cero?'<div class="card pad"><p class="texto chico" style="margin:0"><b>Te quedaste sin corazones.</b> Hoy no sumás monedas, pero no perdés nada más. Podés confesarte, comprar una vela o agua bendita, o esperar a mañana: volvés con '+VIDA_MISE+'.</p></div>':'')+
    '<div class="card pad"><div class="eyebrow">Mis premios</div>'+
    (P.length?P.map(x=>'<div class="titem"><span class="n"><b>'+esc(x.t)+'</b></span><button class="buy'+(B.monedas>=x.c?'':' no')+'" data-a="tiendaComprar" data-p="prem:'+x.id+'"'+(B.monedas>=x.c?'':' aria-disabled="true"')+'>'+monedaHTML(x.c)+'</button><button class="tx" data-a="premQuitar" data-p="'+x.id+'" aria-label="Quitar «'+esc(x.t)+'»">'+ic("x")+'</button></div>').join(""):'<p class="hint" style="margin:6px 0 10px">Ponete un premio por cada cosa difícil: un rato de serie, un helado, la Xbox. Vos elegís cuánto cuesta, y lo canjeás con tus monedas.</p>')+
@@ -380,6 +385,7 @@ function shTienda(){ const B=bolsa(), P=premList(), lleno=B.c>=B.max&&!B.cero;
    '<div class="card pad"><div class="eyebrow">Corazones</div>'+TIENDA_POC.map(x=>tItem("poc",x[1],x[2],x[3],"tiendaComprar","poc:"+x[0],B.monedas>=x[3]&&!lleno,"")).join("")+'</div>'+
    '<div class="card pad"><div class="eyebrow">Rosarios</div>'+ros+'</div>'+
    '<div class="card pad"><div class="eyebrow">Colores</div>'+col+'</div>'+
+   '<div class="card pad plusx"><div class="eyebrow">Exclusivos de Scaeli+</div>'+(esPlus()?'':'<p class="hint" style="margin:4px 0 8px">Los ves y los juntás: se compran y se usan con Scaeli+. Además, con Scaeli+ ganás el doble de monedas.</p><button class="ghost g" data-a="plus" style="margin-bottom:6px">Conocer Scaeli+</button>')+exc+'</div>'+
    '<p class="hint">Ganás 1 moneda por cada punto de experiencia: rezar, tus hábitos, resistir en Mi lucha. Cada caída te saca un corazón; cada día con Dios te devuelve uno.</p></div>'; }
 async function perfilSet(patch){ const pr={...(profile||{}),...patch}; profile=pr; await backend.setDoc("daily_settings/profile",pr); }
 /* 2.17 (Lorenzo: «más evidente y claro el crecimiento del personaje con las tareas»): cinco puntitos que se llenan con los días con Dios,
@@ -1169,8 +1175,8 @@ function misionesHTML(R,u){ const M=misDia(hoy()), ya=(R||[]).filter(x=>x.mh&&x.
    (ya.length?'<p class="hint gya">'+ic("check")+' Ya cumplieron las tres: <b>'+ya.map(x=>esc(x.uid===u?"vos":x.n)).join(", ")+'</b></p>':'')+'</div>'; }
 
 /* ── Premios de la semana: rosarios y colores exclusivos ── */
-const ROSARIOS=[["clasico","Clásico","El de siempre"],["madera","Madera de olivo","Cuentas de madera, como las de Tierra Santa"],["nacar","Nácar","Cuentas de nácar, blancas y suaves"],["plata","Plata","Cuentas de plata"],["cristal","Cristal azul","Cuentas de cristal, azul mariano"],["rubi","Rubí","Cuentas rojas, por los mártires"],["oro","Oro","Cuentas de oro, el más difícil"]];
-const ACENTOS=[["ambar","Crema","#FFF4D2","#8A2638"],["oro","Oro viejo","#E3C26E","#A7841F"],["mariano","Azul mariano","#8DB4F2","#2F63B8"],["rubi","Rubí","#EE7D8C","#B5293F"],["plata","Plata","#CBD4E0","#5D6B7E"],["lila","Lila de Adviento","#BBA2EE","#6E4BB8"]];
+const ROSARIOS=[["clasico","Clásico","El de siempre"],["madera","Madera de olivo","Cuentas de madera, como las de Tierra Santa"],["nacar","Nácar","Cuentas de nácar, blancas y suaves"],["plata","Plata","Cuentas de plata"],["cristal","Cristal azul","Cuentas de cristal, azul mariano"],["rubi","Rubí","Cuentas rojas, por los mártires"],["oro","Oro","Cuentas de oro, el más difícil"],["ebano","Ébano y plata","Cuentas de ébano con brillo de plata"],["amatista","Amatista","Cuentas violetas, el color de la penitencia"]];
+const ACENTOS=[["ambar","Crema","#FFF4D2","#8A2638"],["oro","Oro viejo","#E3C26E","#A7841F"],["mariano","Azul mariano","#8DB4F2","#2F63B8"],["rubi","Rubí","#EE7D8C","#B5293F"],["plata","Plata","#CBD4E0","#5D6B7E"],["lila","Lila de Adviento","#BBA2EE","#6E4BB8"],["purpura","Púrpura real","#C58BE8","#7B3FA0"],["esmeralda","Verde esperanza","#7FD1A0","#2E7D55"],["rosa","Rosa mariana","#F4A8C4","#B03A6B"]];
 const PREMIOS=["ros:madera","ac:oro","ros:nacar","ac:mariano","ros:plata","ac:rubi","ros:cristal","ac:plata","ros:rubi","ac:lila","ros:oro"];
 let premios={items:[],vis:[]};
 const premioDe=lun=>PREMIOS[((nSemana(lun)%PREMIOS.length)+PREMIOS.length)%PREMIOS.length];
@@ -1182,8 +1188,10 @@ let premT=null;
 function premiosRevisar(){ clearTimeout(premT); premT=setTimeout(async()=>{ if(!backend||!profile) return; const nuevos=[]; const it=new Set(premios.items||[]), vis=new Set(premios.vis||[]);
   for(let i=1;i<=6;i++){ const lun=addDays(semanaDe(),-7*i); if(vis.has(lun)) continue; const por=ganoSemana(lun); if(!por) continue; const k=premioDe(lun); vis.add(lun); if(!it.has(k)){ it.add(k); nuevos.push([k,por]); } }
   if(vis.size!==(premios.vis||[]).length){ premios={items:[...it],vis:[...vis].sort().slice(-30)}; await backend.setDoc("daily_settings/premios",premios); if(nuevos.length&&!sobrio()) toast("Ganaste: "+premioNom(nuevos[0][0])+" (por "+nuevos[0][1]+")"); } },1500); }
-const rosDis=()=>{ const r=(profile||{}).ros||"clasico"; return tengo("ros:"+r)?r:"clasico"; };
-function acentoAplicar(){ const a=(profile||{}).acento||"ambar", ok=tengo("ac:"+a)?a:"ambar"; if(ok==="ambar") document.documentElement.removeAttribute("data-acento"); else document.documentElement.setAttribute("data-acento",ok); }
+/* 2.19: lo exclusivo de Scaeli+ se compra en la Tienda y solo se usa con Scaeli+ (queda guardado si se vence) */
+const PLUS_TIENDA=["ac:purpura","ac:esmeralda","ac:rosa","ros:ebano","ros:amatista"], soloPlus=k=>PLUS_TIENDA.includes(k), usable=k=>tengo(k)&&(!soloPlus(k)||esPlus());
+const rosDis=()=>{ const r=(profile||{}).ros||"clasico"; return usable("ros:"+r)?r:"clasico"; };
+function acentoAplicar(){ const a=(profile||{}).acento||"ambar", ok=usable("ac:"+a)?a:"ambar"; if(ok==="ambar") document.documentElement.removeAttribute("data-acento"); else document.documentElement.setAttribute("data-acento",ok); }
 function premiosHTML(){ const lun=semanaDe(), k=premioDe(lun), r=rosDis(), a=(profile||{}).acento||"ambar";
   const op=(t,L,sel)=>L.map(x=>{ const kk=t+":"+x[0], si=tengo(kk); return '<button class="prem'+(si?"":" lock")+'" data-a="'+(si?"premUsar":"premInfo")+'" data-p="'+kk+'" aria-pressed="'+(sel===x[0])+'">'+(t==="ros"?'<span class="rmues r-'+x[0]+'"><i></i><i></i><i></i><i></i><i></i></span>':'<span class="amues" style="--c:'+x[2]+'"></span>')+'<b>'+esc(x[1])+'</b>'+(si?'':'<small>'+ic("lock")+' Premio</small>')+'</button>'; }).join("");
   return '<div class="card premc" id="premsec"><div class="eyebrow">Tus premios</div><p class="hint" style="margin:6px 0 12px">Cada semana hay un premio exclusivo. Se gana con <b>7 días con Dios</b>, con <b>las misiones del grupo 5 días</b> o <b>cumpliendo la meta del grupo</b>. Esta semana: <b>'+esc(premioNom(k))+'</b>.</p>'+
@@ -1628,12 +1636,13 @@ function confirmar(tit,txt,ok,no){ return new Promise(res=>{ const el=document.c
 function shPlusPaywall(desde){ const nat=esNativo(), P=sheet.planes, eq=delEquipo()||plusPrueba(), activo=esPlus();
   if(nat&&comprasDisponibles()&&!P&&!sheet.cargandoP){ sheet.cargandoP=1; comprasPlanes().then(x=>{ if(sheet){ sheet.planes=x||{}; renderSheet(); } }); }
   const precio=(p,def)=>p&&p.product&&p.product.priceString?p.product.priceString:def;
-  const ben=[["Caminos largos de oración","La Consagración a María en 33 días, los Ejercicios de San Ignacio en 30, un retiro de 7 días y San Marcos entero en 16. Y los del tiempo litúrgico: Adviento, Navidad, Cuaresma y Pascua."],["Rezar con audio","El Rosario guiado con voz, que pasa solo las cuentas, y música para rezar: órgano suave, noche o silencio con campana."],["Grupos y diario sin límites","Hasta 10 grupos de perseverancia a la vez (gratis, 2) y todo tu diario, con buscador y para guardar en PDF."],["Cancionero con acordes","Los acordes sobre la letra, en Do Re Mi o cifrado americano, el cambio de tono y tus propios cantos."],["Fondos y ropa para tu personaje","El pesebre, la catedral, la escalera al cielo, la noche en Galilea y la cruz del monte. Y color de pelo, de pantalón y ropa nueva para cada estación."],["Tu hoja de confesión en PDF","Para tenerla a mano en el teléfono o imprimirla, con el logo de Scaeli."],["Formación de cada día","Una pregunta del Catecismo por día, con su respuesta, para ir formándote de a poco."],["Tu progreso y tus virtudes","Tus hábitos y tu oración semana a semana, y el esquema de las virtudes que más trabajás y las que te faltan."],["Incluye Scaeli Fit","Una sola suscripción para las dos apps: ayuno con planes, rutinas por objetivo, escaneo de comidas por foto e informes."],["Sostenés Scaeli","Un proyecto para acercar a los jóvenes a Dios, sin publicidad."]];
+  const ben=[["Caminos largos de oración","La Consagración a María en 33 días, los Ejercicios de San Ignacio en 30, un retiro de 7 días y San Marcos entero en 16. Y los del tiempo litúrgico: Adviento, Navidad, Cuaresma y Pascua."],["Rezar con audio","El Rosario guiado con voz, que pasa solo las cuentas, y música para rezar: órgano suave, noche o silencio con campana."],["Grupos y diario sin límites","Hasta 10 grupos de perseverancia a la vez (gratis, 2) y todo tu diario, con buscador y para guardar en PDF."],["Cancionero con acordes","Los acordes sobre la letra, en Do Re Mi o cifrado americano, el cambio de tono y tus propios cantos."],["Fondos y ropa para tu personaje","El pesebre, la catedral, la escalera al cielo, la noche en Galilea y la cruz del monte. Y color de pelo, de pantalón y ropa nueva para cada estación."],["Tienda sin tope y todas tus luchas","El doble de monedas, rosarios y colores exclusivos en la Tienda, todas las luchas y todos los hábitos que quieras (gratis: 1 lucha y 3 hábitos)."],["Tu hoja de confesión en PDF","Para tenerla a mano en el teléfono o imprimirla, con el logo de Scaeli."],["Formación de cada día","Una pregunta del Catecismo por día, con su respuesta, para ir formándote de a poco."],["Tu progreso y tus virtudes","Tus hábitos y tu oración semana a semana, y el esquema de las virtudes que más trabajás y las que te faltan."],["Incluye Scaeli Fit","Una sola suscripción para las dos apps: ayuno con planes, rutinas por objetivo, escaneo de comidas por foto e informes."],["Sostenés Scaeli","Un proyecto para acercar a los jóvenes a Dios, sin publicidad."]];
   const anual=P&&P.anual, mensual=P&&P.mensual, pa=anual&&anual.product&&anual.product.price, pm=mensual&&mensual.product&&mensual.product.price;
   const ahorro=pa&&pm?Math.round((1-pa/(pm*12))*100):44;
   return shTop("Scaeli+",activo?"Lo tenés activo":"Para crecer en lo que ya rezás")+'<div class="scroll"><div class="plus-hero"><span class="plus-tag">Scaeli<b>+</b></span><p>La oración es gratis siempre. Scaeli+ te ayuda a ver tu camino y a sostenerlo.</p></div>'+
+    ({lucha:"Con Scaeli+ podés combatir todos los vicios que quieras, cada uno con su escudo.",habitos:"Con Scaeli+ anotás todos los hábitos que quieras (gratis hasta 3).",tienda:"Con Scaeli+ ganás el doble de monedas y se abren los rosarios y colores exclusivos de la Tienda."}[desde]&&!activo?'<div class="card pad plusctx"><b>'+({lucha:"Sumá otra lucha",habitos:"Sumá más hábitos",tienda:"Lo exclusivo de la Tienda"}[desde])+'</b><p class="texto chico" style="margin:6px 0 0">'+({lucha:"Con Scaeli+ podés combatir todos los vicios que quieras, cada uno con su escudo.",habitos:"Con Scaeli+ anotás todos los hábitos que quieras (gratis hasta 3).",tienda:"Con Scaeli+ ganás el doble de monedas y se abren los rosarios y colores exclusivos de la Tienda."}[desde])+'</p></div>':'')+
    '<div class="list">'+ben.map(b=>'<div class="benef">'+ic("check")+'<div><b>'+b[0]+'</b><small>'+b[1]+'</small></div></div>').join("")+'</div>'+
-   (activo?'<p class="hint" style="text-align:center;margin-top:14px">'+(plusDoc&&plusDoc.active?(plusDoc.source==="code"?"Activado con el código "+esc(plusDoc.code||"")+(plusDoc.until?" hasta el "+esc(fLarga(plusDoc.until).replace(/^\w+ /,"")):""):plusDoc.source==="team"?"Acceso del equipo.":"Gracias por sostener Scaeli."+(plusDoc.until?" Renueva el "+esc(fLarga(plusDoc.until).replace(/^\w+ /,""))+".":""))+" Vale también en Scaeli Fit.":(eq&&!plusTienda?"Acceso de prueba activo.":"Gracias por sostener Scaeli."))+'</p>'+(desde?'<button class="primary" data-a="'+({camino:"camino",anio:"anio",retiro:"retiros",musica:"musica",diario:"diario",grupos:"grupo",voz:"rosario",cancionero:"cancionero",catecismo:"catecismo"}[desde]||"progreso")+'" style="margin-top:8px">Abrir</button>':''):
+   (activo?'<p class="hint" style="text-align:center;margin-top:14px">'+(plusDoc&&plusDoc.active?(plusDoc.source==="code"?"Activado con el código "+esc(plusDoc.code||"")+(plusDoc.until?" hasta el "+esc(fLarga(plusDoc.until).replace(/^\w+ /,"")):""):plusDoc.source==="team"?"Acceso del equipo.":"Gracias por sostener Scaeli."+(plusDoc.until?" Renueva el "+esc(fLarga(plusDoc.until).replace(/^\w+ /,""))+".":""))+" Vale también en Scaeli Fit.":(eq&&!plusTienda?"Acceso de prueba activo.":"Gracias por sostener Scaeli."))+'</p>'+(desde?'<button class="primary" data-a="'+({camino:"camino",anio:"anio",retiro:"retiros",tienda:"tienda",lucha:"lucha",musica:"musica",diario:"diario",grupos:"grupo",voz:"rosario",cancionero:"cancionero",catecismo:"catecismo"}[desde]||"progreso")+'" style="margin-top:8px">Abrir</button>':''):
    (nat?'<div class="planes"><button class="plan dest" data-a="plusComprar" data-p="anual"'+(anual?'':' disabled')+'>'+(ahorro>0?'<span class="ah">Ahorrás '+ahorro+'%</span>':'')+'<b>Anual</b><small>'+esc(precio(anual,"USD 19,99"))+' por año</small></button>'+
      '<button class="plan" data-a="plusComprar" data-p="mensual"'+(mensual?'':' disabled')+'><b>Mensual</b><small>'+esc(precio(mensual,"USD 2,99"))+' por mes</small></button></div>'+
      (comprasDisponibles()?'':'<p class="hint" style="text-align:center">Las compras todavía no están activas en esta versión.</p>')+
@@ -2288,9 +2297,9 @@ const ACC={ ...CANC.ACC,
   libIr(p){ const [id,c]=String(p).split("|"); const L=LIBROS.find(x=>x.id===id); if(!L) return; const n=Math.max(0,+c); libMarcar(id,n,LIB[id]&&n>=LIB[id].caps.length-1?1:0); openSheet({view:"libro",p:id,m:"leer",c:n}); },
   async bibliAddLeer(){ await ACC.bibliAdd("Leer diez minutos de un libro espiritual"); },
   biblioteca(p){ openSheet({view:"biblioteca",a:p||"",v:""}); }, bibliFiltro(p){ const [k,v]=String(p).split("|"); sheet[k]=v; renderSheetQuieto(); },
-  async bibliAdd(p){ const x=BIBLIOTECA.find(y=>y.t===p); if(!x||yaEnRutina(x.t)) return; const r={diarias:[...(rutina.diarias||[])],habitos:[...(rutina.habitos||[])]};
+  async bibliAdd(p){ const x=BIBLIOTECA.find(y=>y.t===p); if(!x||yaEnRutina(x.t)) return; if(!x.d&&habTope()) return; const r={diarias:[...(rutina.diarias||[])],habitos:[...(rutina.habitos||[])]};
     if(x.d) r.diarias.push({id:newId("d"),t:x.t,v:x.v}); else r.habitos.push({id:newId("h"),t:x.t,v:x.v}); await backend.setDoc("daily_settings/rutina",r); toast((x.d?"Diaria agregada: ":"Hábito agregado: ")+x.t); renderSheetQuieto(); },
-  async habSugerido(p){ const [v,...t]=String(p).split("|"); const tx=t.join("|"); const r={diarias:[...(rutina.diarias||[])],habitos:[...(rutina.habitos||[]),{id:newId("h"),t:tx,v}]}; await backend.setDoc("daily_settings/rutina",r); toast("Hábito agregado: "+tx); },
+  async habSugerido(p){ if(habTope()) return; const [v,...t]=String(p).split("|"); const tx=t.join("|"); const r={diarias:[...(rutina.diarias||[])],habitos:[...(rutina.habitos||[]),{id:newId("h"),t:tx,v}]}; await backend.setDoc("daily_settings/rutina",r); toast("Hábito agregado: "+tx); },
   async habVirtud(p){ const [id,v]=String(p).split("|"); const r={diarias:[...(rutina.diarias||[])],habitos:(rutina.habitos||[]).map(h=>h.id===id?{...h,v}:h)}; await backend.setDoc("daily_settings/rutina",r); },
   biblia(){ openSheet({view:"biblia",m:"libros"}); },
   /* 2.8: cambia la traducción de la Biblia y de las lecturas (queda en el dispositivo) */
@@ -2329,8 +2338,9 @@ const ACC={ ...CANC.ACC,
   async hoyAuto(p){ const N=((profile||{}).hoyNo||[]), L=N.includes(p)?N.filter(k=>k!==p):N.concat(p); const pr={...(profile||{}),hoyNo:L}; profile=pr; await backend.setDoc("daily_settings/profile",pr); if(sheet&&sheet.view==="hoyEdit") renderSheetQuieto(); render(); },
   lucha(){ openSheet({view:"lucha"}); },
   vicSos(p){ openSheet({view:"vicsos",p}); },
-  async vicAdd(p){ const L=vicList(); if(L.some(v=>v.id===p)) return; await vicGuardar(L.concat({id:p,ini:hoy()})); toast("Empezó tu lucha. Hoy es el día 0: cada día sin caer suma."); renderSheetQuieto(); render(); },
+  async vicAdd(p){ const L=vicList(); if(L.some(v=>v.id===p)) return; if(L.length>=1&&!esPlus()){ openSheet({view:"plus",desde:"lucha"}); return; } await vicGuardar(L.concat({id:p,ini:hoy()})); toast("Empezó tu lucha. Hoy es el día 0: cada día sin caer suma."); renderSheetQuieto(); render(); },
   async vicPropio(){ const e=$("#vicPropio"), n=(e&&e.value||"").trim().slice(0,40); if(!n){ toast("Escribí contra qué querés luchar"); return; }
+    if(vicList().length>=1&&!esPlus()){ openSheet({view:"plus",desde:"lucha"}); return; }
     await vicGuardar(vicList().concat({id:"x"+Date.now().toString(36),n,ini:hoy()})); toast("Empezó tu lucha. Hoy es el día 0."); renderSheetQuieto(); render(); },
   async vicQuitar(p){ const L=vicList(), v=L.find(x=>x.id===p); if(!v) return; await vicGuardar(L.filter(x=>x.id!==p)); toast("Dejaste de contar «"+vicNom(v)+"»",async()=>{ await vicGuardar(vicList().concat(v)); if(sheet&&sheet.view==="lucha") renderSheetQuieto(); render(); }); renderSheetQuieto(); render(); },
   async vicResisti(p){ const x=(dayOf(hoy()).vc||{})[p], v=vicList().find(y=>y.id===p); if(!v) return;
@@ -2339,7 +2349,7 @@ const ACC={ ...CANC.ACC,
   tienda(){ openSheet({view:"tienda"}); },
   async tiendaComprar(p){ const [t,id]=String(p).split(":"), B=bolsa(); let precio=0, nom="", poc=null;
     if(t==="poc"){ poc=TIENDA_POC.find(y=>y[0]===id); if(!poc) return; precio=poc[3]; nom=poc[1]; if(B.c>=B.max&&!B.cero){ toast("Ya tenés todos los corazones"); return; } }
-    else if(t==="ros"||t==="ac"){ precio=(t==="ros"?TIENDA_ROS:TIENDA_AC)[id]; if(!precio) return; if(tengo(p)){ toast("Ya lo tenés"); return; } nom=premioNom(p); }
+    else if(t==="ros"||t==="ac"){ precio=(t==="ros"?TIENDA_ROS:TIENDA_AC)[id]; if(!precio) return; if(tengo(p)){ toast("Ya lo tenés"); return; } if(soloPlus(p)&&!esPlus()){ openSheet({view:"plus",desde:"tienda"}); return; } nom=premioNom(p); }
     else if(t==="prem"){ const x=premList().find(y=>y.id===id); if(!x) return; precio=x.c; nom=x.t; }
     else return;
     if(B.monedas<precio){ toast("Te faltan "+(precio-B.monedas)+" monedas"); return; }
@@ -2416,8 +2426,8 @@ const ACC={ ...CANC.ACC,
     album.c={...(album.c||{})}; album.t={...(album.t||{})}; sale.forEach(id=>{ album.c[id]=(album.c[id]||0)+1; if(!album.t[id]) album.t[id]=ahora; }); album.ab=[...(album.ab||[]),semanaDe()].slice(-60); await albGuardar(); if(nuevas.length) actRegistrar("alb",nuevas.map(id=>CARTA[id].n).join(", ")); openSheet({view:"sobre",full:1,sale,nuevas}); },
   sobreRasgar(){ if(!sheet||sheet.view!=="sobre") return; sheet.abierto=1; renderSheet(); },
   diploma(){ if(Object.keys(albGrupo()).length<CARTAS.length) return; openSheet({view:"diploma",full:1}); },
-  async premUsar(p){ const [t,id]=String(p).split(":"); if(!tengo(p)) return; await backend.setDoc("daily_settings/profile",{...(profile||{}),[t==="ros"?"ros":"acento"]:id}); toast(t==="ros"?"Vas a rezar con el "+premioNom(p).toLowerCase():"Listo: "+premioNom(p).toLowerCase()); },
-  premInfo(p){ toast(premioNom(p)+": premio semanal (7 días con Dios, las misiones 5 días o la meta del grupo). También lo comprás en la Tienda."); },
+  async premUsar(p){ const [t,id]=String(p).split(":"); if(!tengo(p)) return; if(soloPlus(p)&&!esPlus()){ openSheet({view:"plus",desde:"tienda"}); return; } await backend.setDoc("daily_settings/profile",{...(profile||{}),[t==="ros"?"ros":"acento"]:id}); toast(t==="ros"?"Vas a rezar con el "+premioNom(p).toLowerCase():"Listo: "+premioNom(p).toLowerCase()); },
+  premInfo(p){ if(soloPlus(p)){ openSheet({view:"plus",desde:"tienda"}); return; } toast(premioNom(p)+": premio semanal (7 días con Dios, las misiones 5 días o la meta del grupo). También lo comprás en la Tienda."); },
   pjIr(){ irA("yo"); setTimeout(()=>{ const e=document.getElementById("pjsec"); if(e) e.scrollIntoView({behavior:"smooth",block:"start"}); },60); },
   tema(){ const claro=document.documentElement.getAttribute("data-theme")==="light"; if(claro) document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme","light"); try{ localStorage.setItem("daily_theme",claro?"dark":"light"); }catch(e){} render(); },
   exportar(){ exportar(); }, importar(){ $("#impFile").click(); },
@@ -2461,7 +2471,7 @@ document.addEventListener("submit",e=>{ const f=e.target; if(!f.dataset.f) retur
     if(hi){ const a=new Date(calSel+"T"+hi), b=hf?new Date(calSel+"T"+hf):new Date(a.getTime()+60*60e3); body.start={dateTime:a.toISOString(),timeZone:tz}; body.end={dateTime:b.toISOString(),timeZone:tz}; }
     else { body.start={date:calSel}; body.end={date:addDays(calSel,1)}; }
     gcalPedir("calendars/primary/events",{method:"POST",body:JSON.stringify(body)}).then(()=>{ calForm=false; delete gcalCarga[calSel.slice(0,7)]; delete gcalEv[calSel.slice(0,7)]; toast("Evento guardado en Google Calendar"); render(); }).catch(e=>{ gcalErr=e.message; render(); }); return; }
-  if(f.dataset.f==="diaria"||f.dataset.f==="habito"){ const t=String(F.get("t")||"").trim(); if(t){ const r={diarias:[...(rutina.diarias||[])],habitos:[...(rutina.habitos||[])]}; (f.dataset.f==="diaria"?r.diarias:r.habitos).push(f.dataset.f==="diaria"?{id:newId("d"),t}:{id:newId("h"),t,v:virtudSugerida(t)}); backend.setDoc("daily_settings/rutina",r); } f.reset(); }
+  if(f.dataset.f==="diaria"||f.dataset.f==="habito"){ const t=String(F.get("t")||"").trim(); if(t&&!(f.dataset.f==="habito"&&habTope())){ const r={diarias:[...(rutina.diarias||[])],habitos:[...(rutina.habitos||[])]}; (f.dataset.f==="diaria"?r.diarias:r.habitos).push(f.dataset.f==="diaria"?{id:newId("d"),t}:{id:newId("h"),t,v:virtudSugerida(t)}); backend.setDoc("daily_settings/rutina",r); } f.reset(); }
   if(f.dataset.f==="int"){ const t=String(F.get("t")||"").trim(); if(t){ intents.push(t); backend.setDoc("daily_settings/intents",{list:intents}); } f.reset(); } });
 document.addEventListener("change",e=>{ const t=e.target; if(t.id==="impFile"&&t.files[0]) importar(t.files[0]);
   if(t.id==="gPortada"&&t.files[0]){ portadaSubir(t.files[0]); t.value=""; }
@@ -2485,6 +2495,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.19",["Con Scaeli+: el doble de monedas y rosarios y colores exclusivos en la Tienda (los ves y los juntás aunque todavía no estés suscripto).","Gratis: 1 lucha y 3 hábitos; con Scaeli+, todos los que quieras. Lo que ya tenías no se toca.","La oración sigue siendo gratis siempre."]],
   ["2.18",["Ahora tenés corazones y monedas, como en Habitica: cada caída te saca un corazón y cada día con Dios te devuelve uno; lo que hacés suma monedas.","Nueva Tienda: canjeás tus propios premios (un rato de serie, un helado), comprás velas para recuperar corazones y rosarios y colores nuevos.","No cambia tu nivel: sigue subiendo cada 5 días con Dios y nunca baja."]],
   ["2.17",["Nueva sección «Mi lucha» para combatir vicios: contás los días sin caer, tu escudo crece (madera, hierro, plata, oro) y hay un botón para cuando te viene la tentación.","Tu crecimiento se ve más claro: puntitos con tus días con Dios, el nivel pegado al personaje y un marco del color de tu título.","Es solo tuyo: no se comparte con el grupo."]],
   ["2.16",["Podés sacar de Hoy tu rango, los caminos, el retiro y la novena (en Personalizar Hoy).","Adviento más corto: solo el desafío del día; el resto está en «Ver todo el camino».","Grupo: el desafío de la semana va primero, y el chat tiene un botón «Salir» bien visible.","Más cantos en el cancionero, «Mis oraciones» más lindo, y un lápiz sobre tu fondo para cambiarlo."]],
