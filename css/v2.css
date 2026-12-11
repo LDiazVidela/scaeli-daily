@@ -509,3 +509,11 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .vchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.vchips button{padding:8px 12px;border-radius:18px;border:1px solid var(--line);background:none;color:inherit;font-size:14px}
 .vprop{display:flex;gap:8px}.vprop input{flex:1;min-width:0}
 .vpasos{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
+/* 2.18 · corazones, monedas y tienda */
+.vidas{display:inline-flex;gap:3px;flex:none}.vidas>span{display:inline-flex;color:var(--line2,#555)}.vidas svg.i{width:18px;height:18px}.vidas>.on{color:#c8485a}.vidas>.on svg.i{fill:currentColor}
+.moneda{display:inline-flex;align-items:center;gap:6px;font-weight:700}.moneda i{width:14px;height:14px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#F8E08A,#D4A62A 60%,#9A7416);box-shadow:0 0 0 1.5px #7a5a10 inset}
+.card.vidac{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px}.vidac .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.vidac .n b{font-size:16px}.vidac .n small{font-size:12.5px;opacity:.75}.vidac>svg.i{opacity:.5;flex:none}
+.tbolsa{display:flex;align-items:center;justify-content:space-between;gap:12px}.tbolsa .vidas svg.i{width:22px;height:22px}.tmon{display:flex;flex-direction:column;align-items:flex-end}.tmon .moneda{font-size:22px}.tmon small{opacity:.7}
+.titem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.titem .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.titem .n small{font-size:12.5px;opacity:.7}
+.buy{display:inline-flex;align-items:center;padding:8px 12px;border-radius:18px;border:1px solid var(--line);background:none;color:inherit;font-size:14px}.buy.no{opacity:.45}.ttuyo{font-size:13px;opacity:.7}
+.titem .tx{background:none;border:0;color:inherit;opacity:.5;padding:6px}.titem .tx svg.i{width:16px;height:16px}

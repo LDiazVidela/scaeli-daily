@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   if (hoyDow < 4) { await p.evaluate(() => { const K = 'scaeli-daily-local'; const s = JSON.parse(localStorage.getItem(K)); const pad = x => String(x).padStart(2, '0'); const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); const d = new Date(); s['daily_days/' + iso(d)] = { m: 1, t: Date.now() }; localStorage.setItem(K, JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(1300); }
   await A('album', null, 600); t = await SH();
   if (hoyDow >= 4) {
-    ok(/sobre de la semana está listo/.test(t), 'sobre listo'); await A('cerrar'); await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400); ok(await p.$('#app .albc.listo') !== null, 'aviso del sobre en Hoy');
+    ok(/sobre de la semana está listo/.test(t), 'sobre listo'); await A('cerrar'); await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400); ok(await p.$('#app .albhoy.listo') !== null, 'aviso del sobre en Hoy');
     const antes = nG; await A('sobreAbrir', null, 900); t = await SH(); ok(/Tocá el sobre/.test(t) && await p.$('.sbgrande .sobre3') !== null, 'sobre cerrado');
     await p.click('.sbgrande'); await p.waitForTimeout(2600); ok((await p.$$('.sobrev .sale .flip')).length === 3, 'salen 3 cartas'); t = await SH(); ok(/Nueva|Ya estaba/i.test(t), 'marca nueva / ya estaba');
     const sale = await p.evaluate(() => [...document.querySelectorAll('.sobrev .sale')].map(e => e.dataset.p));
