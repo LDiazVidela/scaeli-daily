@@ -531,3 +531,14 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .tcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:16px;border:1px solid var(--line2);background:var(--inset);text-align:center}.tcard.plus{border-color:var(--accent-line,var(--line2))}
 .tcard b{font-size:14px;line-height:1.2}.tcard small{font-size:12px;opacity:.75}.tcard .grande{height:48px;display:flex;align-items:center;justify-content:center}.tcard canvas.pj{width:104px;height:104px;image-rendering:pixelated}
 .mues.grande{width:44px;height:44px;border-radius:50%;margin:0;box-shadow:0 0 0 3px rgba(255,255,255,.12)}.rmues.grande{gap:4px}.rmues.grande i{width:12px;height:12px}.tcard .buy{margin-top:2px}
+/* 2.21 · el acompañante de Scaeli+: al lado del personaje, en Hoy y en Yo; en pixel art, sin suavizar */
+.masc{image-rendering:pixelated;pointer-events:none;position:absolute;z-index:2}
+.pjbtn .masc{left:96px;bottom:2px;width:84px;height:84px}
+#pjsec{position:relative}
+#pjsec .masc{right:calc(50% - 190px);bottom:10px;width:120px;height:120px}
+.chips.mascs{flex-wrap:wrap}
+.chips.mascs button{display:inline-flex;align-items:center;gap:4px;padding:0 10px 0 6px;height:36px}
+.chips.mascs button img{width:28px;height:28px;image-rendering:pixelated}
+.chips.mascs button.lock{opacity:.7}
+.chips.mascs button svg{width:12px;height:12px}
+.tcard .acimg{image-rendering:pixelated;display:block;margin:0 auto 4px}
