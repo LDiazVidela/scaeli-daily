@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   // 1) sin Plus: monedas simples, exclusivos a la vista pero no se compran; tope de 1 lucha
   let p = await nueva(); await entrar(p, D, false);
   await A(p, 'tienda', null, 700); ok(await monedas(p) === 165, 'sin Plus: 165 monedas');
-  let t = await SH(p); ok(/Exclusivos de Scaeli\+/i.test(t) && /Púrpura real/i.test(t) && /Rosario de ébano/i.test(t), 'los exclusivos se ven en la Tienda');
+  await A(p, 'tiendaTab', 'rez', 400); let t = await SH(p); ok(/Scaeli\+/i.test(t) && /Púrpura real/i.test(t) && /Rosario de ébano/i.test(t), 'los exclusivos se ven en la Tienda');
   await A(p, 'tiendaComprar', 'ac:purpura', 600); ok(/Scaeli\+/.test(await SH(p)) && !(((await LS(p))['daily_settings/premios'] || {}).items || []).includes('ac:purpura'), 'sin Plus no se compra: abre la hoja de Scaeli+');
   ok(/Lo exclusivo de la Tienda/.test(await SH(p)), 'cartel contextual: lo exclusivo de la Tienda');
   await A(p, 'cerrar', null, 400); await A(p, 'lucha', null, 500); await A(p, 'vicAdd', 'pantallas', 500); await A(p, 'vicAdd', 'ira', 600);

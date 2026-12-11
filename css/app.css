@@ -1229,3 +1229,8 @@ html[data-theme="light"][data-acento="rosa"]{--accent:#B03A6B;--accent-dim:rgba(
 svg.anillo.r-ebano{--cv:#17171B;--cb:#55555F;--cy:#C9CED6;--ch:#6A6A75}
 svg.anillo.r-amatista{--cv:#211830;--cb:#6E4BB8;--cy:#B58AE8;--ch:#6E4BB8}
 .rmues.r-ebano i{background:#C9CED6}.rmues.r-amatista i{background:#B58AE8}
+/* 2.22 · rosarios nuevos */
+svg.anillo.r-coral{--cv:#3A1612;--cb:#B8483C;--cy:#FF9B8A;--ch:#B8483C}
+svg.anillo.r-jade{--cv:#10261E;--cb:#2E7D5B;--cy:#7FDDB0;--ch:#2E7D5B}
+svg.anillo.r-lapis{--cv:#12183A;--cb:#3A55B0;--cy:#8FA8FF;--ch:#3A55B0}
+.rmues.r-coral i{background:#FF9B8A}.rmues.r-jade i{background:#7FDDB0}.rmues.r-lapis i{background:#8FA8FF}

@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   ok(await vidas(p) === '4 de 5 corazones', 'corazones: 5, −3, +1, cero ese día, vuelve con 3 y +1 por rezar = 4 (' + await vidas(p) + ')');
   ok(await monedas(p) === 30, 'monedas: el día en cero no suma (30): ' + await monedas(p));
   // 2) premio propio: alta, no alcanza, canje, quitar
-  await p.fill('#premT', 'Un capítulo de serie'); await p.fill('#premC', '20'); await A(p, 'premAdd', null, 600);
+  await A(p, 'tiendaTab', 'prem', 400); await p.fill('#premT', 'Un capítulo de serie'); await p.fill('#premC', '20'); await A(p, 'premAdd', null, 600);
   ok(/Un capítulo de serie/.test(await SH(p)), 'el premio propio aparece en la tienda');
   await p.fill('#premT', 'Salida con Luchi'); await p.fill('#premC', '500'); await A(p, 'premAdd', null, 500);
   const pr = ((await LS(p))['daily_settings/profile'] || {}).prem || []; ok(pr.length === 2 && pr[0].c === 20, 'dos premios guardados con su precio');
@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
   const hoyT = await APP(p); ok(/Tienda: premios, corazones y colores/.test(hoyT) && /165/.test(hoyT), 'Hoy muestra corazones y 165 monedas');
   await A(p, 'tiendaComprar', 'ros:madera', 600); ok(/Es tuyo/.test(await TO(p)), 'comprar el rosario de madera de olivo');
   const prm = ((await LS(p))['daily_settings/premios'] || {}).items || []; ok(prm.includes('ros:madera'), 'queda entre tus premios');
-  await A(p, 'tienda', null, 500); ok(await monedas(p) === 45 && /Tuyo/.test(await SH(p)), 'quedan 45 monedas y figura «Tuyo»');
+  await A(p, 'tienda', null, 500); await A(p, 'tiendaTab', 'rez', 400); ok(await monedas(p) === 45 && /Tuyo/.test(await SH(p)), 'quedan 45 monedas y figura «Tuyo»');
   await A(p, 'tiendaComprar', 'ros:madera', 500); ok(/Ya lo tenés/.test(await TO(p)) && await monedas(p) === 45, 'no se cobra dos veces');
   await A(p, 'cerrar', null, 400); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(800);
   ok(/Tienda/.test(await APP(p)), 'Yo tiene la fila Tienda');
