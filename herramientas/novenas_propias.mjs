@@ -24,7 +24,7 @@ for (const N of NOV) {
       "Se sigue con la oración " + N.a + ", el Padrenuestro, el Avemaría y el Gloria."].join("\n\n"));
   }
   await writeFile(new URL(N.id + ".json", CARP), JSON.stringify({ intro, dias }) + "\n");
-  const m = { id: N.id, n: N.n, t: (d === 10 ? "Decenario " : "Novena ") + N.a, d, propia: 1 };
+  const m = { id: N.id, n: N.n, t: (d === 30 ? "Treintena " : d === 10 ? "Decenario " : "Novena ") + N.a, d, propia: 1 };
   if (N.movil) m.movil = N.movil; else m.u = N.u;
   meta.push(m);
 }

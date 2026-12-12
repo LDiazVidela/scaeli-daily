@@ -29,5 +29,6 @@ export const NOVENAS=[{"id":"inmaculada","n":"La Inmaculada Concepción","t":"No
 {"id":"lujan","n":"Nuestra Señora de Luján","t":"Novena a la Virgen de Luján","d":9,"propia":1,"u":"05-07"},
 {"id":"valle","n":"Nuestra Señora del Valle","t":"Novena a la Virgen del Valle","d":9,"propia":1,"movil":["pascua",6]},
 {"id":"rita","n":"Santa Rita de Casia","t":"Novena a Santa Rita","d":9,"propia":1,"u":"05-21"},
-{"id":"sanmiguel","n":"San Miguel Arcángel","t":"Novena a San Miguel Arcángel","d":9,"propia":1,"u":"09-28"}];
+{"id":"sanmiguel","n":"San Miguel Arcángel","t":"Novena a San Miguel Arcángel","d":9,"propia":1,"u":"09-28"},
+{"id":"josetreintena","n":"San José (treintena)","t":"Treintena a San José","d":30,"propia":1,"u":"03-18"}];
 export const NOV_MAS="https://es.catholic.net/op/categoria/1097/novenas.html";
