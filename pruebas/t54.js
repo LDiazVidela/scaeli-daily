@@ -40,13 +40,13 @@ const { chromium } = require('playwright');
   await p.close();
   // 4) crecimiento visible
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 }, 'daily_days/2026-12-10': { m: 1 } });
-  ok((await p.$$('#app .progc .pips i')).length === 5 && (await p.$$('#app .progc .pips i.on')).length === 3, 'cinco puntitos y tres llenos con tres días con Dios');
+  ok(await p.$('#app .progc .bar i') !== null && !(await p.$('#app .progc .pips')), '2.23: la tarjeta de rango tiene barra y ya no puntitos de nivel');
   ok(await p.$('#app .hero2 .nvchip') === null && await p.$('#app .hero2.t1') === null, '2.20: sin chip de nivel ni marco en Hoy');
-  ok(/Hoy ya sumaste/.test(await APP(p)), 'avisa que hoy ya sumaste'); await p.close();
+  ok(/hoy ya sumaste/.test(await APP(p)), 'avisa que hoy ya sumaste'); await p.close();
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-06': { m: 1 }, 'daily_days/2026-12-07': { m: 1 }, 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 } });
-  const nv = await APP(p); ok(/Rezá algo hoy y sumás el día 5 de 5/.test(nv) && !/desbloquea/.test(nv), 'a un día del nivel 2: «sumás el día 5 de 5»'); await p.close();
+  const nv = await APP(p); ok(/rezar hoy suma 10/.test(nv) && !/desbloquea/.test(nv), '2.23: sin niveles en Hoy'); await p.close();
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-05': { m: 1 }, 'daily_days/2026-12-06': { m: 1 }, 'daily_days/2026-12-07': { m: 1 }, 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 } });
-  const n3 = await APP(p); ok(/nivel 3 desbloquea «El claustro»/.test(n3), 'en el nivel 2 avisa que el 3 desbloquea el fondo: ' + (n3.match(/desbloquea[^\n]*/) || [''])[0]); await p.close();
+  const n3 = await APP(p); ok(!/desbloquea/.test(n3) && /Tu rango/i.test(n3), '2.23: sin avisos de nivel en Hoy'); await p.close();
   const errores = errs.filter(e => !/liturgiadelashoras|Failed to fetch/.test(e)); if (errores.length) fails.push(...errores);
   const E = errs.filter(e => !/firebase|gstatic|googleapis/i.test(e));
   if (E.length) fails.push(...E.map(e => 'ERROR ' + e));

@@ -22,5 +22,5 @@ const { chromium } = require('playwright');
   ok(await p.$('#pjsec img.masc') !== null, 'se ve en Yo'); ok((await p.$$('.chips.mascs button')).length === 8, 'Yo ofrece Ninguno + 7');
   await A(p, 'acompSet', 'lujan', 600); ok(!(await PF(p)).acomp, 'tocarlo de nuevo lo quita');
   // 3) Tienda
-  await A(p, 'tienda', null, 700); ok((await p.$$('#sheet .tcard img.acimg')).length === 7, 'la Tienda muestra los 7 acompañantes');
+  await A(p, 'tienda', null, 700); ok((await p.$$('#sheet .tfila img.acimg')).length === 7, 'la Tienda muestra los 7 acompañantes');
   await b.close(); const todo = errs.concat(fails); if (todo.length) { console.log(todo.join('\n')); process.exit(1); } console.log('t58 OK'); })();
