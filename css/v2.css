@@ -563,3 +563,26 @@ body.sobrio .stcam .stat .v{font-size:30px}
 #pjsec canvas.pj{position:relative;z-index:1}
 .pjbtn .masc{left:100px;bottom:0;width:88px;height:88px}
 #pjsec .masc{right:calc(50% - 200px);bottom:12px;width:150px;height:150px}
+/* 2.23 · héroe: personaje grande sobre una base de piedra (no depende del fondo) */
+.hero2:not(.sob){height:496px}
+.hero2:not(.sob) .pjbtn{bottom:176px}
+.hero2:not(.sob) .pjbtn.conmasc{transform:translateX(calc(-50% - 34px))}
+.hero2:not(.sob) .pjbtn::before{width:230px;height:42px;bottom:-16px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#9a8a74 0%,#6a5a48 55%,#322a22 100%);box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(243,201,90,.4)}
+.hero2:not(.sob) .pjbtn.conmasc::before{width:330px;left:calc(50% + 34px)}
+.hero2:not(.sob) .pjbtn .masc{left:156px;bottom:-4px;width:160px;height:160px}
+.hero2:not(.sob) .pjbtn canvas.pj{width:256px;height:256px}
+#pjsec .masc{width:160px;height:160px}
+/* 2.23 · rango en Hoy */
+.progc .eb{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.progc .bar{height:7px}
+/* 2.23 · Tienda: ropa y acompañantes con aire */
+.tgrid{gap:14px}
+.tfilas{display:flex;flex-direction:column;gap:14px}
+.tfila{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;border:1px solid rgba(243,201,90,.5);background:linear-gradient(180deg,rgba(243,201,90,.13),rgba(243,201,90,.03)),var(--inset);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tfila.en{border-color:#F5D56E;box-shadow:0 0 0 2px rgba(243,201,90,.35)}
+.tfila .tvit{flex:none;width:150px;height:170px}
+.tfila .acimg{width:144px;height:144px;object-fit:contain;image-rendering:pixelated}
+.tfila .ti{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.tfila .ti b{font-size:17px}.tfila .ti small{font-size:13px;line-height:1.35;opacity:.8}
+.tfila .buy{margin-top:4px;padding:10px 20px;border-radius:20px;border:0;font-weight:700;background:linear-gradient(180deg,#F5D56E,#D4A62A);color:#2a1d04;box-shadow:0 2px 0 #7a5a10;display:inline-flex;gap:6px;align-items:center}
+.tcard .tvit{height:132px}.tcard canvas.pj{width:128px;height:128px}

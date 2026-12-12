@@ -18,11 +18,11 @@ const { chromium } = require('playwright');
   // 1) Hoy: rango y nivel arriba, sin ánimo; widgets por defecto; se fija el Evangelio, se saca el santo, se ordena
   let p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false);
   let t = await APP(p);
-  ok(await p.$('#app .progc') && /hacia el nivel 2/.test(t) && /sumás el día 1 de 5/.test(t), 'Hoy: medalla de rango y nivel arriba, con lo que falta para el próximo');
+  ok(await p.$('#app .progc') && /Tu rango/i.test(t) && /faltan \d+ puntos para/.test(t) && /rezar hoy suma 10/.test(t) && !/nivel/i.test(await p.$eval('#app .progc', e => e.innerText)), '2.23: Hoy muestra solo el rango, con la barra y lo que falta (sin niveles)');
   ok(!/[áa]nimo/i.test(t) && !/Tu año con Dios/.test(t), 'sin ánimo ni «Tu año con Dios» en Hoy');
   ok(await p.$('#app [data-a="hoyEditar"]'), 'botón «Personalizar Hoy»');
   await A(p, 'comoFunciona', null, 700); t = await SH(p);
-  ok(/cada 5 días con Dios/i.test(t) && /nunca baja/i.test(t) && /rango/i.test(t), 'Cómo funciona: nivel cada 5 días, nunca baja, y el rango');
+  ok(/Tu rango/.test(t) && /cada 5 se desbloquea/i.test(t) && /Rezar suma puntos/.test(t), 'Cómo funciona: el rango primero, y los desbloqueos cada 5 días');
   await A(p, 'cerrar'); await A(p, 'hoyEditar', null, 700); t = await SH(p);
   ok(/para sumar/i.test(t) && /Evangelio/.test(t) && /Rosario/.test(t), 'Personalizar Hoy: lo de Rezar se puede sumar');
   await A(p, 'hoyFijar', 'evangelio', 800); await A(p, 'hoyQuitar', 'santo', 800);
@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
   // 3) niveles: 5 días con Dios = nivel 2; 7 días = nivel 2 con 2 de 5
   const dias = {}; for (let i = 1; i <= 7; i++) dias['daily_days/2026-11-' + String(20 + i).padStart(2, '0')] = { r: 1 };
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false, dias); t = await APP(p);
-  ok(/hacia el nivel 3/.test(t) && /sumás el día 3 de 5/.test(t), 'con 7 días con Dios: nivel 2 y faltan 3 para el 3');
+  ok(/Tu rango/i.test(t) && /Bronce|Hierro/.test(t), 'con 7 días con Dios: sigue el rango (Bronce o Hierro)');
   await p.close();
 
   // 4) grupo: tocar Grupo abre el chat; los apartados están arriba; el resto vuelve al chat
