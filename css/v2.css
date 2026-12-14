@@ -586,3 +586,9 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .tfila .ti b{font-size:17px}.tfila .ti small{font-size:13px;line-height:1.35;opacity:.8}
 .tfila .buy{margin-top:4px;padding:10px 20px;border-radius:20px;border:0;font-weight:700;background:linear-gradient(180deg,#F5D56E,#D4A62A);color:#2a1d04;box-shadow:0 2px 0 #7a5a10;display:inline-flex;gap:6px;align-items:center}
 .tcard .tvit{height:132px}.tcard canvas.pj{width:128px;height:128px}
+/* 2.26 · acompañantes: tarjeta vertical con el dibujo grande (3×, nítido) y más aire junto al personaje */
+.tfila{flex-direction:column;align-items:stretch;text-align:center}
+.tfila .tvit{width:100%;height:230px}
+.tfila .acimg{width:192px;height:192px}
+.tfila .ti{align-items:center}
+.hero2:not(.sob) .pjbtn .masc{left:178px}
