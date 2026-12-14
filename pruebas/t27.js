@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   const ganado = pr.items[0]; await A('premUsar', ganado, 600);
   if (ganado.startsWith('ac:')) { const a = await p.evaluate(() => document.documentElement.getAttribute('data-acento')); ok(a === ganado.slice(3), 'color de la app aplicado: ' + a); }
   else { await A('rosario', null, 500); if (await p.$('#sheetIn [data-a="rosEmpezar"]')) await A('rosEmpezar', 'gozosos', 500); for (let i = 0; i < 12 && !(await p.$('svg.anillo')); i++) await A('rosAv', null, 250); ok(await p.$('svg.anillo.r-' + ganado.slice(4)) !== null, 'rosario con el diseño ganado'); await A('cerrar', null, 300); const d = await p.$('.dlg button.primary'); if (d) await d.click(); }
-  await A('premUsar', 'ros:oro', 300); st = await LS(); ok(st['daily_settings/profile'].ros !== 'oro', 'no se puede usar uno bloqueado');
+  const blq = await p.evaluate(() => { const e = document.querySelector('#premsec .prem.lock'); return e ? e.dataset.p : 'ros:oro'; }); await A('premUsar', blq, 300); st = await LS(); ok(st['daily_settings/profile'].ros !== blq.slice(4) && st['daily_settings/profile'].acento !== blq.slice(3), 'no se puede usar uno bloqueado');
   // Ajustes: botones de fila del mismo ancho y campos de hora sin alto fijo
   await p.evaluate(() => window.DAILY.ir('mas')); await p.waitForTimeout(400);
   const anchos = await p.evaluate(() => [...document.querySelectorAll('.card.list>.row>.ghost')].map(e => Math.round(e.getBoundingClientRect().width))); ok(anchos.length >= 5 && Math.max(...anchos) - Math.min(...anchos) <= 2, 'botones de fila parejos: ' + anchos);

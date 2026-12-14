@@ -569,9 +569,9 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .hero2:not(.sob) .pjbtn.conmasc{transform:translateX(calc(-50% - 34px))}
 .hero2:not(.sob) .pjbtn::before{width:230px;height:42px;bottom:-16px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#9a8a74 0%,#6a5a48 55%,#322a22 100%);box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(243,201,90,.4)}
 .hero2:not(.sob) .pjbtn.conmasc::before{width:330px;left:calc(50% + 34px)}
-.hero2:not(.sob) .pjbtn .masc{left:156px;bottom:-4px;width:160px;height:160px}
+.hero2:not(.sob) .pjbtn .masc{left:156px;bottom:-4px;width:128px;height:128px}
 .hero2:not(.sob) .pjbtn canvas.pj{width:256px;height:256px}
-#pjsec .masc{width:160px;height:160px}
+#pjsec .masc{width:128px;height:128px}
 /* 2.23 · rango en Hoy */
 .progc .eb{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 .progc .bar{height:7px}
