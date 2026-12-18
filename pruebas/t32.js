@@ -21,7 +21,7 @@ const HORAS = [7, 12, 17, 22];
       const r = await p.evaluate(() => { const m = document.querySelector('#main') || document.body;
         // el selector de fondos (Yo, plegado) muestra todas las opciones a propósito: no cuenta
         const src = [...m.querySelectorAll('img')].filter(i => !i.closest('.fondos')).map(i => i.getAttribute('src') || '').filter(s => /assets\/ilus\//.test(s));
-        const bg = [...m.querySelectorAll('*')].filter(e => !e.closest('.fondos')).map(e => (getComputedStyle(e).backgroundImage.match(/assets\/ilus\/[^")]+/) || [])[0]).filter(Boolean);
+        const bg = [...m.querySelectorAll('*')].filter(e => !e.closest('.fondos') && !e.classList.contains('bg2')).map(e => (getComputedStyle(e).backgroundImage.match(/assets\/ilus\/[^")]+/) || [])[0]).filter(Boolean);
         const all = src.concat(bg).map(s => s.replace(/^.*assets/, 'assets')); const rep = all.filter((s, i) => all.indexOf(s) !== i);
         const huecos = [...m.querySelectorAll('.covers')].map(g => { const gw = g.getBoundingClientRect().width; const filas = {};
           [...g.children].forEach(c => { const r = c.getBoundingClientRect(); const k = Math.round(r.top); filas[k] = (filas[k] || 0) + r.width; });

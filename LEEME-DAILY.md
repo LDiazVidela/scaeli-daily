@@ -57,6 +57,7 @@ Perro, gato, cordero y paloma (ver 2.12). Reglas que siguen: el ángel de la gua
 **Queda para Lorenzo** (no es código): llevar novenas, examen, consagración y oraciones propias a la curia (Magisterium: cánones 826 §3 y 827 §1 piden permiso del Ordinario, también para lo digital); que un sacerdote o músico litúrgico mire el examen, la consagración y los momentos del cancionero; cotejar el ordinario en latín del cancionero con el Misal. Biblia: Torres Amat confirmada (Magisterium la recomienda para lectura espiritual junto a Nácar-Colunga y Jerusalén; esas dos tienen derechos).
 
 ## Últimas versiones (detalle en LEEME-PRIMERO.md)
+- **2.27** (17/12): Adoración eucarística en Rezar (`shAdoracion`, 6 pasos con texto libre, guardado en `daily_days/<fecha>.ado` = `[{h,t}]`, historial `shAdoraciones`, borrar). Fondos de Hoy sin zoom: `.bg2` desenfocado de relleno + `.bg` entero con máscara. Prueba `t60`.
 - **2.26** (14/12): Tienda con tarjetas verticales para los acompañantes (dibujo a 192 px, 3×) y el acompañante de Hoy más separado del personaje (`left:178px`).
 - **2.25** (14/12): acompañantes chibi 64×64 (estilo del modelo 6 de Lorenzo) en `assets/acompanantes/`, mostrados a 128 px (2×, nítidos); reemplazan a los de 128×128.
 - **2.24** (12/12): Treintena a San José (`josetreintena`, `d:30`, termina el 18/03; 30 días con Biblia Platense, generada por `herramientas/novenas_propias.mjs`); tostadas/textos generalizados a d=30. Los acompañantes chibi 64×64 (modelo 6 de Teresita) quedan pendientes de generar.

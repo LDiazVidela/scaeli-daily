@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.26";
+export const VERSION="2.27";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -502,7 +502,7 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
   const sob=sobrio(), heroImg=(sob?null:fondoActual())||mo, usa=new Set([heroImg]), im=(...c)=>{ const k=c.find(x=>!usa.has(x))||c[0]; usa.add(k); return k; };
   return cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo()+(nom?',<br>'+esc(nom):''),tiendaChip()+rachaChip())+
    /* 2.10: en modo sobrio, el inicio sin personaje (la ilustración del momento del día y la oración que toca) y sin nivel */
-   '<div class="hero2'+(sob?' sob':'')+'"><img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",256)+mascotaHTML(128)+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
+   '<div class="hero2'+(sob?' sob':'')+'">'+(sob?'':'<i class="bg2" style="background-image:url(\''+ilu(heroImg)+'\')"></i>')+'<img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",256)+mascotaHTML(128)+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
      heroTexto(mo,d,ev)+'</div>'+(sob||hoyNo("rango")?'':progresoHTML())+
    /* lo que está en curso aparece solo: el camino del tiempo litúrgico, el camino de oración, la novena; y lo nuevo del grupo */
    (hoyNo("camino")?'':caminoHoyHTML())+(hoyNo("retiro")?'':retiroHoyHTML())+(nv&&!hoyW().includes("novenas")&&!hoyNo("novena")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+actBanner()+
@@ -558,6 +558,7 @@ function rezarItems(){ const d=dayOf(hoy()); const nv=novenaEnCurso(); const lh=
    ["oraciones","oraciones","Oraciones","Las de siempre"],
    ["novenas","novenas","Novenas",nv?esc(nv.n.n)+" · día "+nv.D.dia:"Nueve días con un santo"],
    ["examen","examen","Examen del día","A la noche · 5 min"],
+   ["adoracion","adoracion","Adoración eucarística",adoHoyN()?"Hoy escribiste "+adoHoyN()+(adoHoyN()>1?" notas":" nota"):"Un rato con Jesús · rezá y escribí"],
    ["musica","musica","Rezar con música",musicaEstado()?"Sonando: "+esc(musicaEstado().n):"Órgano, noche o silencio con campana"+(esPlus()?"":" · Scaeli+")],
    ["biblia","biblia","La Biblia",bibUltima()?"Seguir en "+esc(bibUltima()):"Buscá un libro, un capítulo o una palabra",1],
    ["libros","biblioteca","Biblioteca",libUltimo()?"Seguir con "+esc(libUltimo().L.t):"Santa Teresa, Kempis, documentos de la Iglesia…"],
@@ -1708,7 +1709,7 @@ function openSheet(s){ if(!sheet){ lugarPrevio=Math.round(window.scrollY); navHo
 function closeSheet(deAtras){ if(sheet&&sheet.timer) clearTimeout(sheet.timer); if(deAtras!==true) navHojaCierra(); document.body.classList.remove("conhoja");
   if(sheet){ const yPrev=lugarPrevio, vPrev=view; requestAnimationFrame(()=>{ if(!sheet&&view===vPrev&&Math.abs(window.scrollY-yPrev)>2) window.scrollTo(0,yPrev); }); }
   sheet=null; htmlHoja=null; rosVozSeguir(); if(musicaEstado()) musChip(); $("#scrim").hidden=true; $("#sheet").hidden=true; $("#sheet").classList.remove("full"); document.body.classList.remove("enfoque"); render(); }
-function renderSheet(){ if(!sheet) return; const S={tienda:shTienda,lucha:shLucha,vicsos:shVicSos,fondo:shFondo,comofunciona:shComoFunciona,hoyEdit:shHoyEdit,palabra:shPalabra,album:shAlbum,sobre:shSobre,figu:shFigu,diploma:shDiploma,hora:shHora,evangelio:shEvangelio,rosario:shRosario,horas:shHoras,hora_lh:shHoraLH,oraciones:shOraciones,oracion:shOracion,novenas:shNovenas,novena:shNovena,examen:shExamen,confesion:shConfesion,misa:shMisa,santo:shSanto,santoral:shSantoral,lectio:shLectio,lectioGuia:shLectioGuia,creditos:shCreditos,novedades:shNovedades,modo:shModo,exConf:shExConf,biblia:shBiblia,progreso:shProgreso,camino:shCamino,anio:shAnio,retiros:shRetiros,retiro:shRetiro,diario:shDiario,musica:shMusica,grupo:shGrupo,biblioteca:shBiblioteca,libros:shLibros,libro:shLibro,catecismo:shCatecismo,encuentro:shEncuentro,cancionero:CANC.shCancionero,canto:CANC.shCanto,cantoEd:CANC.shCantoEd,orar:shOrar,misOraciones:shMisOraciones,plus:shPlus,donar:shDonar,borrar:shBorrar}[sheet.view];
+function renderSheet(){ if(!sheet) return; const S={tienda:shTienda,lucha:shLucha,vicsos:shVicSos,fondo:shFondo,comofunciona:shComoFunciona,hoyEdit:shHoyEdit,palabra:shPalabra,album:shAlbum,sobre:shSobre,figu:shFigu,diploma:shDiploma,hora:shHora,evangelio:shEvangelio,rosario:shRosario,horas:shHoras,hora_lh:shHoraLH,oraciones:shOraciones,oracion:shOracion,novenas:shNovenas,novena:shNovena,examen:shExamen,confesion:shConfesion,misa:shMisa,santo:shSanto,santoral:shSantoral,lectio:shLectio,adoracion:shAdoracion,adoraciones:shAdoraciones,lectioGuia:shLectioGuia,creditos:shCreditos,novedades:shNovedades,modo:shModo,exConf:shExConf,biblia:shBiblia,progreso:shProgreso,camino:shCamino,anio:shAnio,retiros:shRetiros,retiro:shRetiro,diario:shDiario,musica:shMusica,grupo:shGrupo,biblioteca:shBiblioteca,libros:shLibros,libro:shLibro,catecismo:shCatecismo,encuentro:shEncuentro,cancionero:CANC.shCancionero,canto:CANC.shCanto,cantoEd:CANC.shCantoEd,orar:shOrar,misOraciones:shMisOraciones,plus:shPlus,donar:shDonar,borrar:shBorrar}[sheet.view];
   const hh=S?S():""; if(quietoAhora&&hh===htmlHoja) return;   // 2.4: si la hoja no cambió, no se toca (sin parpadeo ni saltos)
   htmlHoja=hh; $("#sheetIn").innerHTML=hh; pintarPersonajes(); cartasAjustar(); $("#sheet").classList.toggle("short",!!sheet.short); $("#sheet").classList.toggle("full",!!sheet.full); document.body.classList.toggle("enfoque",!!sheet.full); const sc=$("#sheet .scroll"); if(sc&&sheet.top!==false) sc.scrollTop=0; rosVozSeguir(); if(musicaEstado()) musChip(); }
 let quietoAhora=false, htmlHoja=null;
@@ -1816,6 +1817,28 @@ function shLectio(){ const ev=evHoy, p=sheet.lp||0, d=dayOf(hoy()), cita=ev?cita
   return fullTop(p,N,nom)+'<div class="scroll fcuerpo">'+c+'</div>'+
    fullPie(p>0?'data-a="lecPaso" data-p="-1"':'data-a="evangelio"',p<4?"lecPaso":"lecOk",p===0?"Empezar":p<4?"Seguir":"Amén",p<4?1:null); }
 
+
+/* ── 2.27 · Adoración eucarística: un rato con Jesús en el Santísimo, guiado y a tu ritmo, con un lugar para escribir lo que le decís y lo que sentís (queda solo para vos, en el día) ── */
+const ADO_PASOS=[
+ ["Antes de empezar","Estás delante de Jesús, vivo en la Eucaristía. No hace falta decir mucho: alcanza con estar. Vamos de a un paso, y podés escribir cuando quieras."],
+ ["Adorar","Jesús, creo que estás aquí, vivo y verdadero, en el Santísimo Sacramento. Te adoro con todo el corazón. Vos sos mi Señor y mi Dios. Quedate conmigo mientras estoy acá."],
+ ["Dar gracias","Agradecele a Jesús por lo que te dio, por lo que te sostuvo y hasta por lo que todavía no entendés. Decíselo con tus palabras."],
+ ["Escuchar","Quedate en silencio. No hace falta pensar ni pedir nada. Mirá a Jesús y dejate mirar. Si te distraés, volvé despacito."],
+ ["Pedir","Presentale a Jesús lo que llevás: tu familia, tus amigos, tus enfermos, los que sufren, tu propia lucha. Él ya lo sabe; igual le gusta que se lo cuentes."],
+ ["Despedirte","Antes de irte, ofrecele lo que escribiste y lo que viviste. Jesús, quedate en mi corazón, y que yo te lleve a los demás. Amén."]];
+const ADO_PLACE=["","Lo que quiero decirle a Jesús, o lo que siento…","Gracias, Jesús, por…","Lo que me va diciendo en el silencio…","Le pido por…","Lo que me llevo de este rato…"];
+const adoLista=d=>Array.isArray(d&&d.ado)?d.ado.filter(x=>x&&String(x.t||"").trim()):[];
+function adoHoyN(){ return adoLista(dayOf(hoy())).length; }
+function adoTodas(){ const out=[]; Object.keys(days).filter(f=>/^\d{4}-\d\d-\d\d$/.test(f)).forEach(f=>adoLista(days[f]).forEach((x,i)=>out.push({f,i,h:x.h||"",t:String(x.t).trim()}))); return out.sort((a,b)=>a.f===b.f?String(b.h).localeCompare(String(a.h)):(a.f<b.f?1:-1)); }
+function shAdoracion(){ const p=sheet.ap||0, N=ADO_PASOS.length, P=ADO_PASOS[p]; let c="";
+  if(p===0) c='<div class="fcen"><div class="fla">Adoración eucarística</div><p class="fq">Jesús, aquí estoy.</p><p class="fhint">'+esc(P[1])+'</p>'+(adoTodas().length?'<button class="lnk" data-a="adoHist">'+ic("book")+' Mis adoraciones · '+adoTodas().length+'</button>':'')+'</div>';
+  else { c='<div class="fla">'+p+' · '+esc(P[0])+'</div><p class="'+(p===1||p===5?'ftexto':'fhint')+'">'+esc(P[1])+'</p>'+(p===3?'<div class="respira" aria-hidden="true"></div>':'')+
+    '<textarea class="fta" id="adoTxt" placeholder="'+esc(ADO_PLACE[p])+'">'+esc(sheet.atxt||"")+'</textarea><p class="fhint" style="margin-top:6px">Lo que escribas queda solo para vos.</p>'; }
+  return fullTop(p,N,P[0])+'<div class="scroll fcuerpo">'+c+'</div>'+fullPie(p>0?'data-a="adoPaso" data-p="-1"':'data-a="cerrar"',p<N-1?"adoPaso":"adoOk",p===0?"Empezar":p<N-1?"Seguir":"Amén",p<N-1?1:null); }
+function shAdoraciones(){ const L=adoTodas(); let mes="", h=shTop("Mis adoraciones","Lo que le dijiste a Jesús y lo que te dijo")+'<div class="scroll">';
+  if(!L.length) h+='<p class="hint" style="text-align:center;padding:24px 0">Todavía no escribiste nada. Cuando pases un rato con Jesús, lo que escribas queda acá.</p>';
+  L.forEach(x=>{ const m=x.f.slice(0,7); if(m!==mes){ mes=m; h+='<div class="sect">'+esc(MESES[+m.slice(5)-1]+" "+m.slice(0,4))+'</div>'; } h+='<div class="card" style="margin-bottom:10px"><div class="muted" style="font-size:12px;margin-bottom:6px">'+esc(fLarga(x.f))+(x.h?' · '+esc(x.h):'')+'</div><p style="margin:0;white-space:pre-wrap">'+esc(x.t)+'</p><div style="text-align:right;margin-top:6px"><button class="lnk" data-a="adoBorrar" data-p="'+x.f+'|'+x.i+'">Borrar</button></div></div>'; });
+  return h+'</div>'; }
 
 /* el Santo Rosario (2.1, el orden que pidió Lorenzo): señal de la cruz y Credo → Yo confieso o Pésame → 5 decenas (anuncio, Padrenuestro,
    10 Avemarías, Gloria y jaculatoria) → Salve → al final, Padrenuestro, tres Avemarías y Gloria por el Papa y la Iglesia → fin.
@@ -2201,6 +2224,10 @@ const ACC={ ...CANC.ACC,
   evDia(p){ if(!sheet||sheet.view!=="evangelio") return; const x=$("#sheet .evtira"), sl=x?x.scrollLeft:0; sheet.f=p===hoy()?null:p; if(sheet.f) cargarEvDe(sheet.f); renderSheet(); const y=$("#sheet .evtira"); if(y) y.scrollLeft=sl; const sc=$("#sheet .scroll"); if(sc) sc.scrollTop=0; }, async evOk(){ await marcar("e"); closeSheet(); amenToast("e"); },
   lectio(){ let vista=false; try{ vista=localStorage.getItem("daily_lecguia")==="1"; localStorage.setItem("daily_lecguia","1"); }catch(e){}
     openSheet(vista?{view:"lectio",lp:0,full:1}:{view:"lectioGuia",desde:1}); },
+  adoracion(){ openSheet({view:"adoracion",ap:0,atxt:"",full:1}); }, adoHist(){ openSheet({view:"adoraciones"}); },
+  adoPaso(p){ const t=$("#adoTxt"); if(t) sheet.atxt=t.value; sheet.ap=Math.max(0,Math.min(ADO_PASOS.length-1,(sheet.ap||0)+(+p))); renderSheet(); },
+  async adoOk(){ const t=(($("#adoTxt")||{}).value||sheet.atxt||"").trim(); if(t){ const L=adoLista(dayOf(hoy())).slice(), n=new Date(); L.push({h:String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),t}); await setDay(hoy(),{ado:L,t:Date.now()}); } closeSheet(); toast(t?"Guardado. Que Jesús te acompañe":"Que Jesús te acompañe"); },
+  async adoBorrar(p){ const [f,i]=String(p).split("|"); const L=adoLista(days[f]).slice(); L.splice(+i,1); await setDay(f,{ado:L,t:Date.now()}); renderSheet(); },
   lecGuia(){ openSheet({view:"lectioGuia"}); }, creditos(){ openSheet({view:"creditos"}); }, lectioYa(){ openSheet({view:"lectio",lp:0,full:1}); }, lecPaso(p){ const t=$("#lecTxt"); if(t) sheet.ltxt=t.value; sheet.lp=Math.max(0,Math.min(4,(sheet.lp||0)+(+p))); renderSheet(); },
   async lecOk(){ const t=($("#lecTxt")||{}).value||sheet.ltxt||""; await setDay(hoy(),{e:1,lec:{t:t.trim()},t:Date.now()}); closeSheet(); amenToast("e"); },
   santo(p){ openSheet({view:"santo",p:p||hoy().slice(5)}); }, async santoOk(){ const hoyS=sheet&&sheet.p===hoy().slice(5); if(hoyS) await marcar("s"); closeSheet(); if(hoyS) amenToast("s"); },
@@ -2520,6 +2547,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.27",["Nueva Adoración eucarística en Rezar: un recorrido para adorar, dar gracias, escuchar y pedir, con un lugar para escribir lo que le decís a Jesús. Lo que escribas queda guardado solo para vos, con su historial.","Los fondos de Hoy ya no se ven con zoom: se muestra la escena entera."]],
   ["2.26",["Tienda: los acompañantes ahora se ven grandes, uno por tarjeta, con su descripción debajo. Y en Hoy van un poco más separados de tu personaje."]],
   ["2.25",["Acompañantes nuevos, más chiquitos y con el mismo estilo: San Miguel, ángel de la guarda, Virgen de Luján, Virgen del Valle, Santa Teresita, San José y San Carlo Acutis."]],
   ["2.24",["Nueva Treintena a San José: treinta días de oración, con la Palabra de Dios cada día, para rezar antes de su fiesta del 19 de marzo. La encontrás en Novenas."]],
