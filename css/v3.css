@@ -1,0 +1,82 @@
+/* ── Scaeli Daily 2.28 · capa premium (estilo Hallow) ───────────────────────────
+   Se carga DESPUÉS de v2.css y solo pisa lo visual. Títulos en serif (EB Garamond, SIL OFL 1.1,
+   licencia en assets/fuentes/licencias/), fondo con resplandor, tarjetas con más aire,
+   Rezar por secciones con carruseles, barra inferior de ancho completo y respuesta al tocar. */
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(../assets/fuentes/ebgaramond.woff2) format("woff2")}
+:root{--serif:"EB Garamond","Cormorant Garamond",Georgia,serif;--ease:cubic-bezier(.2,.8,.2,1);--glow:#3B1421;--sombra:0 18px 40px -24px rgba(0,0,0,.75)}
+:root:not([data-theme="light"]){--bg:#11070A;--surface:#1C0C10;--inset:#28131A;--line:rgba(255,236,220,.06);--line2:rgba(255,236,220,.12)}
+:root[data-theme="light"]{--glow:#F3DCD3;--sombra:0 14px 34px -22px rgba(70,20,28,.35)}
+html{background:var(--bg)}
+body{background:radial-gradient(130% 420px at 50% -60px,var(--glow) 0%,transparent 70%) no-repeat,var(--bg)}
+.wrap{gap:22px}
+
+/* tipografía: serif para lo solemne, sans para lo práctico */
+.title{font-family:var(--serif);font-weight:500;font-size:38px;line-height:40px;letter-spacing:-.012em}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--muted)}
+.sheet h3{font-family:var(--serif);font-weight:500;font-size:27px;line-height:31px;letter-spacing:-.01em}
+.fq{font-family:var(--serif);font-size:23px;line-height:1.45;letter-spacing:0}
+.fla{letter-spacing:.16em}
+.ft{letter-spacing:.14em}
+
+/* tarjetas: superficie con un brillo apenas, sombra larga y suave, menos borde */
+.card{border-radius:20px;border-color:var(--line);background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 60%),var(--surface);box-shadow:var(--sombra)}
+:root[data-theme="light"] .card{background:var(--surface)}
+.hero2{border-radius:24px;box-shadow:0 26px 50px -28px rgba(0,0,0,.85),inset 0 0 0 1px var(--line)}
+
+/* portadas grandes: título en serif sobre el dibujo */
+.cov{border-radius:20px;box-shadow:var(--sombra);transition:transform .25s var(--ease)}
+.cov b{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.1;letter-spacing:-.005em}
+.cov.w b{font-size:26px}
+.cov small{font-size:12.5px;opacity:.92}
+.cov.dest{height:220px}
+.cov.dest .c{bottom:16px;left:18px;right:18px}
+.cov.dest .c::before{content:"Destacado";font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--oro,#E8C77A);margin-bottom:4px}
+
+/* Rezar: secciones con carrusel, el dibujo arriba y el texto debajo */
+.rsec{display:flex;flex-direction:column;gap:12px}
+.rsect{font-family:var(--serif);font-weight:500;font-size:25px;line-height:1.1;letter-spacing:-.01em;margin:4px 0 0}
+.carr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:0 20px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.carr::-webkit-scrollbar{display:none}
+.cov.mini{flex:0 0 212px;height:auto!important;min-height:0;padding:0;align-items:stretch;justify-content:flex-start;text-align:left;scroll-snap-align:start;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;display:flex;flex-direction:column;color:var(--ink)}
+.cov.mini img{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:320/184;border-radius:16px;box-shadow:var(--sombra),inset 0 0 0 1px var(--line)}
+.cov.mini .g{display:none}
+.cov.mini .c{position:static;padding:10px 2px 0;gap:3px;align-items:flex-start;width:100%}
+.cov.mini b{font-size:19px;color:var(--ink)}
+.cov.mini small{color:var(--muted);font-size:13px;opacity:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;height:auto}
+.cov.mini .covok{top:8px;right:8px}
+.rpie{text-align:center;padding:10px 0 4px;font-family:var(--serif);font-size:17px;font-style:italic}
+
+/* barra inferior: de ancho completo, vidrio oscuro, el activo en dorado claro */
+.nav{padding:0;background:none}
+.nav .in{height:calc(60px + var(--sab));padding:4px max(10px,env(safe-area-inset-left,0px)) var(--sab);border-radius:0;
+  background:rgba(17,7,10,.82);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px 0 var(--line2)}
+:root[data-theme="light"] .nav .in{background:rgba(250,244,234,.86);box-shadow:inset 0 1px 0 var(--line2)}
+.nav button{height:52px;border-radius:14px;font-size:10.5px;font-weight:500;letter-spacing:.01em;gap:4px;transition:color .2s}
+.nav button[aria-current="page"]{background:none;color:var(--accent);font-weight:600}
+.nav button[aria-current="page"] svg.i{filter:drop-shadow(0 0 10px rgba(255,236,190,.35))}
+:root[data-theme="light"] .nav button[aria-current="page"] svg.i{filter:none}
+body{padding-bottom:calc(96px + var(--sab))}
+.toast{bottom:calc(80px + var(--sab))}
+
+/* botones */
+.primary{box-shadow:0 10px 24px -12px rgba(255,236,190,.45);transition:transform .2s var(--ease),filter .2s}
+:root[data-theme="light"] .primary{box-shadow:0 10px 24px -12px rgba(138,38,56,.5)}
+.primary.ok{box-shadow:none}
+button:active,.cov:active,.row:active{transform:scale(.975)}
+.nav button:active{transform:scale(.92)}
+
+/* hojas: suben con un resorte suave */
+.sheet{border-radius:28px 28px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:no-preference){
+  .sheet{animation:sube .42s var(--ease)} @keyframes sube{from{transform:translateY(60px);opacity:.4}}
+  .scrim{transition:opacity .3s}
+}
+
+/* Hoy: la frase del momento y los títulos de las tarjetas en serif */
+.hero2 .q{font-family:var(--serif);font-size:23px;line-height:1.25;font-style:italic}
+.lhnow .n b,.camhoy .n b,.progc .n b{font-family:var(--serif);font-weight:500;font-size:21px;letter-spacing:-.005em}
+.camhoy .n b{font-size:19px;line-height:1.25}
+.card .eb,.card .hd .eyebrow{letter-spacing:.16em}
+
+/* modo sobrio: sin dibujos, conserva el orden */
+body.sobrio .cov.mini b{font-size:18px}

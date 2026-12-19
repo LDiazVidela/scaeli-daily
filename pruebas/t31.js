@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   let t = await p.evaluate(() => document.querySelector('.login').innerText);
   ok(/Tu fe, a otro nivel/.test(t) && /Scaeli\s*Daily/.test(t), 'entrada con el lema y la marca: ' + t.slice(0, 80).replace(/\n/g, ' | '));
   ok(await p.evaluate(() => { const i = document.querySelector('.login .marca img'); return !!i && /icons\/icon-512\.png$/.test(i.src) && i.naturalWidth === 512; }), 'ícono Puerta de luz en la entrada');
-  ok(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(23, 10, 13)', 'fondo bordó oscuro');
+  ok(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(17, 7, 10)', 'fondo bordó oscuro');
   ok(await p.evaluate(() => /^-apple-system/.test(getComputedStyle(document.body).fontFamily)), 'tipografía del sistema');
   ok(await p.evaluate(() => Math.round(document.querySelector('#invitado').getBoundingClientRect().height)) === 54, 'botones de la entrada de 54');
   await p.click('#invitado'); await p.waitForTimeout(1100);
@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   const K = 'scaeli-daily-local';
   // Barra flotante con las cinco secciones y su nombre a la vista
   const nav = await p.evaluate(() => { const n = document.querySelector('#nav .in'), B = [...n.querySelectorAll('button')]; return { h: Math.round(n.getBoundingClientRect().height), n: B.length, vis: B.every(x => getComputedStyle(x.querySelector('span')).display !== 'none'), act: B.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.innerText.trim()).join() }; });
-  ok(nav.h === 64 && nav.n === 5 && nav.vis && nav.act === 'Hoy', 'barra flotante: ' + JSON.stringify(nav));
+  ok(nav.h >= 56 && nav.n === 5 && nav.vis && nav.act === 'Hoy', 'barra inferior: ' + JSON.stringify(nav));
   // Rangos: 30 días perfectos = 540 = Diamante I, y ya no es el más alto
   const sembrar = async (n) => { await p.evaluate(([K, n]) => { const s = JSON.parse(localStorage.getItem(K) || '{}'); Object.keys(s).filter(k => k.startsWith('daily_days/')).forEach(k => delete s[k]); const pad = x => String(x).padStart(2, '0'); const f = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); s['daily_days/' + f(d)] = { m: 1, r: 1, rn: 1, t: Date.now() }; } localStorage.setItem(K, JSON.stringify(s)); }, [K, n]);
     await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500);

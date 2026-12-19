@@ -29,7 +29,7 @@ const SHEETS = [['hora',{p:'manana'}],['evangelio',{}],['rosario',{}],['horas',{
         const root = document.querySelector('#sheet:not([hidden])') || document.querySelector('#app');
         const all = [...root.querySelectorAll('*')].filter(vis);
         if (document.documentElement.scrollWidth > W + 1) prob.push('PÁGINA más ancha que la pantalla: ' + document.documentElement.scrollWidth);
-        for (const e of all) { const r = e.getBoundingClientRect(); if (r.right > W + 1 && !e.closest('.chips,.bfil,.insrow,.fondos,.hscroll,[style*="overflow-x"]')) { const c = e.closest('[class]'); const s = getComputedStyle(e.parentElement); if (s.overflowX === 'visible') prob.push('SALE por la derecha (' + Math.round(r.right - W) + 'px): ' + desc(e)); } }
+        for (const e of all) { const r = e.getBoundingClientRect(); if (r.right > W + 1 && !e.closest('.chips,.bfil,.insrow,.fondos,.hscroll,.carr,[style*="overflow-x"]')) { const c = e.closest('[class]'); const s = getComputedStyle(e.parentElement); if (s.overflowX === 'visible') prob.push('SALE por la derecha (' + Math.round(r.right - W) + 'px): ' + desc(e)); } }
         for (const e of all) { if (!['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'LABEL'].includes(e.tagName)) continue; const r = e.getBoundingClientRect();
           for (const s of [...e.parentElement.children]) { if (s === e || !vis(s) || s.contains(e) || e.contains(s)) continue; const q = s.getBoundingClientRect();
             const ix = Math.min(r.right, q.right) - Math.max(r.left, q.left), iy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
