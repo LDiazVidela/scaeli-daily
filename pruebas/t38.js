@@ -58,7 +58,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400);
   await A('evOk', undefined, 600); await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('.cov.hecho[data-a="evangelio"] .covok')), 'el Evangelio leído lleva el tilde en su portada (2.14: en Rezar)'); await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400);
-  const hz = await p.evaluate(() => document.querySelector('.hero2').innerText);
+  const hz = await p.evaluate(() => document.querySelector('.momento').innerText);
   ok(!/Leer · 5 min|Volver a leer/.test(hz), 'el inicio ya no ofrece el Evangelio leído: ' + hz.replace(/\s+/g, ' ').slice(0, 80));
   // Liturgia de las Horas: qué es y para qué sirve
   await A('horas'); t = await p.evaluate(() => document.querySelector('#sheetIn').innerText);

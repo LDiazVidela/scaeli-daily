@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     if (fecha) await p.clock.setFixedTime(new Date(fecha)); return p; };
   const A = async (p, a, q, ms = 600) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
   const LS = p => p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-local') || '{}'));
-  const APP = p => p.evaluate(() => document.querySelector('#app').innerText);
+  const APP = p => p.evaluate((()=>{const H=[...document.querySelectorAll('.yopan[hidden]')];H.forEach(e=>e.hidden=false);const t=document.querySelector('#app').innerText;H.forEach(e=>e.hidden=true);return t;}));
   const SH = p => p.evaluate(() => (document.querySelector('#sheet') || {}).innerText || '');
   const entrar = async (p, plus, datos) => { await p.goto(R); await p.evaluate(([pl, d]) => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); if (pl) localStorage.setItem('daily_plus_prueba', '1'); if (d) localStorage.setItem('scaeli-daily-local', JSON.stringify(d)); }, [plus, datos]); await p.reload(); await p.waitForTimeout(2200); };
   const ir = async (p, v) => { await p.evaluate(v => window.DAILY.ir(v), v); await p.waitForTimeout(900); };

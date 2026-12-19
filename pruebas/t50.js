@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
 
   // 1) sin Scaeli+: pelo, pantalón y ropa nueva se ven con candado y abren la invitación
   let p = await nueva('2026-11-29T10:00:00-03:00'); await entrar(p, false); await ir(p, 'yo');
-  let t = await p.evaluate(() => document.querySelector('#app').innerText);
+  let t = await p.evaluate((()=>{const H=[...document.querySelectorAll('.yopan[hidden]')];H.forEach(e=>e.hidden=false);const t=document.querySelector('#app').innerText;H.forEach(e=>e.hidden=true);return t;}));
   ok(/Pelo · Scaeli\+/i.test(t) && /Pantalón · Scaeli\+/i.test(t), 'Yo: Pelo y Pantalón, marcados como Scaeli+');
   ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 8, 'los colores nuevos con candado');
   ok(/Campera \(Scaeli\+\)/.test(t) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');

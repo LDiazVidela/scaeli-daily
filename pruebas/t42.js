@@ -56,7 +56,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   // en Yo se eligen y se guardan
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await A('pjSet', 'sx|m'); await A('pjSet', 'edad|joven');
   ok(await p.$('#app button[data-p="barba|candado"]') && await p.$('#app button[data-p="cara|anteojos"]'), 'Yo ofrece Cara y Barba');
-  await p.click('#app button[data-p="barba|candado"]'); await p.waitForTimeout(500); await p.click('#app button[data-p="cara|pecas"]'); await p.waitForTimeout(500);
+  await p.evaluate(() => window.DAILY.ACC.yoTab('pelo')); await p.waitForTimeout(300); await p.click('#app button[data-p="barba|candado"]'); await p.waitForTimeout(500); await p.click('#app button[data-p="cara|pecas"]'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => { const P = JSON.parse(localStorage.getItem('scaeli-daily-local'))['daily_settings/profile'] || {}; return P.barba === 'candado' && P.cara === 'pecas'; }), 'se guardan en el perfil');
   ok(await p.evaluate(() => document.querySelector('#app button[data-p="barba|candado"]').getAttribute('aria-pressed') === 'true'), 'y quedan marcadas');
   await A('pjSet', 'sx|f'); ok(!(await p.$('#app button[data-p^="barba|"]')) && await p.$('#app button[data-p="cara|rubor"]'), 'ella: sin barba, con sus caras');

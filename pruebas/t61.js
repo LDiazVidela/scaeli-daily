@@ -13,9 +13,9 @@ const { chromium } = require('playwright');
   for (let k = 0; k < 6; k++) { const q = await p.$('#sheet .hsw.on[data-a=hoyAuto]'); if (!q) break; await q.click(); await p.waitForTimeout(250); }
   ok((await p.$$('#sheet .hsw.on')).length === 0, 'todo destildado');
   await p.evaluate(() => window.DAILY.ACC.cerrar()); await p.waitForTimeout(400);
-  let h = await hijos(); ok(JSON.stringify(h) === JSON.stringify(['top', 'hero2', 'ghost']), 'Hoy queda solo con el inicio: ' + h.join(','));
+  let h = await hijos(); ok(JSON.stringify(h) === JSON.stringify(['top', 'hero2', 'card', 'ghost']), 'Hoy queda solo con el inicio: ' + h.join(','));
   ok(await p.$('#app .top .r [data-a=tienda]') === null, 'sin «Corazones y monedas» no quedan las monedas arriba');
-  await p.reload(); await p.waitForTimeout(1500); h = await hijos(); ok(JSON.stringify(h) === JSON.stringify(['top', 'hero2', 'ghost']), 'y sigue así al volver a abrir');
+  await p.reload(); await p.waitForTimeout(1500); h = await hijos(); ok(JSON.stringify(h) === JSON.stringify(['top', 'hero2', 'card', 'ghost']), 'y sigue así al volver a abrir');
   await p.evaluate(() => window.DAILY.ACC.hoyEditar()); await p.waitForTimeout(400); await p.click('#sheet .hsw[data-a=hoyFijar][data-p=santo]'); await p.waitForTimeout(400);
   ok(await p.$('#sheet .hsw.on[data-a=hoyQuitar][data-p=santo]') !== null, 'tildar vuelve a ponerlo');
   await p.evaluate(() => { window.DAILY.ACC.cerrar(); window.DAILY.ACC.tienda(); }); await p.waitForTimeout(600);

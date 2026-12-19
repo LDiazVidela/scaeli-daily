@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.29";
+export const VERSION="2.30";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -506,7 +506,7 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
   return cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo()+(nom?',<br>'+esc(nom):''),(W.includes("vida")?tiendaChip():'')+rachaChip())+
    /* 2.10: en modo sobrio, el inicio sin personaje (la ilustración del momento del día y la oración que toca) y sin nivel */
    '<div class="hero2'+(sob?' sob':'')+'">'+(sob?'':'<i class="bg2" style="background-image:url(\''+ilu(heroImg)+'\')"></i>')+'<img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",256)+mascotaHTML(128)+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
-     heroTexto(mo,d,ev)+'</div>'+(sob||hoyNo("rango")?'':progresoHTML())+
+     (sob?heroTexto(mo,d,ev):'')+'</div>'+(sob?'':'<div class="card momento">'+heroTexto(mo,d,ev)+'</div>')+(sob||hoyNo("rango")?'':progresoHTML())+   /* 2.30: el personaje solo en su escena; la oración del momento, en su tarjeta */
    /* lo que está en curso aparece solo: el camino del tiempo litúrgico, el camino de oración, la novena; y lo nuevo del grupo */
    (hoyNo("camino")?'':caminoHoyHTML())+(hoyNo("retiro")?'':retiroHoyHTML())+(nv&&!W.includes("novenas")&&!hoyNo("novena")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+(W.includes("grupo")?actBanner():'')+
    /* 2.14 (Lorenzo: «que Hoy sea de widgets que la gente pone o saca»): lo fijado, en el orden elegido */
@@ -679,39 +679,48 @@ function renderVos(raw,st){ const nom=raw.nombre||(user&&user.displayName)||"";
 const ESTADOS={m:[["laico","Laico"],["sacerdote","Sacerdote o seminarista"],["religioso","Religioso o consagrado"]],f:[["laico","Laica"],["religioso","Religiosa o consagrada"]]};
 const PRENDA_CONS=["sotana","clergyman","consagrada","caridad","dominica","carmelita"];   /* 2.20: quien es sacerdote, seminarista o religioso se viste solo con lo suyo (no como laico) */
 const consagrado=(raw,sx)=>{ const e=(raw||{}).estado; return e==="religioso"||(e==="sacerdote"&&sx!=="f"); };
+const YO_TABS=[["cuerpo","Cuerpo"],["pelo","Pelo"],["ropa","Ropa"],["comp","Compañía"]]; let yoTabSel="cuerpo";
 function renderYo(){ const raw=profile||{}, P=PJ.normal(pjVisible(raw)), nom=raw.nombre||(user&&user.displayName)||(P.sx==="f"?"Peregrina":"Peregrino"); const tot=Object.values(days);
   const st=[["Rosarios",tot.filter(x=>x.r).length],["Evangelios",tot.filter(x=>x.e).length],["Exámenes",tot.filter(x=>x.x).length],["Días con Dios",tot.filter(rezoAlgo).length]];
   if(sobrio()) return renderVos(raw,st);
   const esCons=x=>PRENDA_CONS.includes(x[0]), cons=consagrado(raw,P.sx), est=ESTADOS[P.sx]||ESTADOS.m, estV=cons?raw.estado:"laico";
   const chips=(campo,L,val)=>'<div class="chips">'+L.map(x=>'<button data-a="pjSet" data-p="'+campo+'|'+x[0]+'" aria-pressed="'+(val===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
   const OP=PJ.opciones(P);
+  const yoPan=(k,h)=>'<div class="yopan" data-tab="'+k+'"'+(yoTabSel===k?'':' hidden')+'>'+h+'</div>';
   const swPlus=(campo,L,val)=>'<div class="sw pjsw">'+L.map(c=>{ const lk=c[0]!=="base"&&!esPlus(); return '<button data-a="pjSet" data-p="'+campo+'|'+c[0]+'" aria-pressed="'+(val===c[0])+'" aria-label="'+esc(c[1])+(lk?' (Scaeli+)':'')+'" title="'+esc(c[1])+'" style="background:'+c[2]+'"'+(lk?' class="lock"':'')+'>'+(lk?ic("lock"):'')+'</button>'; }).join("")+'</div>';
   const ropa=f=>'<div class="chips">'+OP.prendas.filter(f).map(x=>'<button data-a="pjSet" data-p="prenda|'+(PJ.CON_COLOR.includes(x[0])?x[0]+":"+(P.tipo===x[0]?P.color:"gris"):x[0])+'" aria-pressed="'+(P.tipo===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>';
   const sw=(campo,L,val)=>'<div class="sw">'+L.map((c,i)=>'<button data-a="pjSet" data-p="'+campo+'|'+i+'" aria-pressed="'+(val===i)+'" aria-label="'+esc(c[0])+'" title="'+esc(c[0])+'"'+(c[1]?' style="background:'+c[1]+'"':' class="orig"')+'></button>').join("")+'</div>';
   return cab("Tu personaje",esc(nom),rachaChip()+'<button class="iconbtn irmas" data-a="irMas" aria-label="Ajustes y más">'+ic("gear")+'</button>')+
    (sobrio()?'':'<button class="row yomas" data-a="tienda"><span class="gi">'+ic("star")+'</span><span class="n"><b>Tienda</b><small>Tus monedas, corazones y premios</small></span>'+ic("right")+'</button>')+
    '<button class="row yomas" data-a="irMas"><span class="gi">'+ic("gear")+'</span><span class="n"><b>Ajustes y más</b><small>Avisos, aspecto, Scaeli+ y cuenta</small></span>'+ic("right")+'</button>'+
-   '<div class="card big'+(fondoActual()?' confondo':'')+'" id="pjsec">'+(fondoActual()?'<img class="bg" src="'+ilu(fondoActual())+'" alt=""><span class="sh"></span>':'')+personajeHTML("vivo","south",256)+mascotaHTML(150)+'<button class="fondolap" data-a="fondoElegir" aria-label="Cambiar el fondo">'+ic("edit")+'</button></div>'+
-   
-   '<div class="card opt">'+
+   /* 2.30 (Lorenzo: «arreglar dónde se muestra el personaje»): en Yo, el personaje parado en su escena como en Hoy (sin el óvalo),
+      y debajo el editor por pestañas (Cuerpo, Pelo, Ropa, Compañía) en vez de una lista larguísima */
+   (()=>{ const fi=fondoActual()||momento(); return '<div class="card big confondo yohero'+(mascota()?' conmasc':'')+'" id="pjsec"><i class="bg2" style="background-image:url(\''+ilu(fi)+'\')"></i><img class="bg" src="'+ilu(fi)+'" alt=""><span class="sh"></span>'+personajeHTML("vivo","south",256)+mascotaHTML(128)+'<button class="fondolap" data-a="fondoElegir" aria-label="Cambiar el fondo">'+ic("image")+'<span>Fondo</span></button></div>'; })()+
+   '<div class="seg yotabs" role="tablist">'+YO_TABS.map(x=>'<button role="tab" data-a="yoTab" data-p="'+x[0]+'" aria-pressed="'+(yoTabSel===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
+   '<div class="card opt yoed">'+
+    yoPan("cuerpo",
      '<div class="eyebrow">Soy</div><div class="seg">'+[["m","Varón"],["f","Mujer"]].map(x=>'<button data-a="pjSet" data-p="sx|'+x[0]+'" aria-pressed="'+(P.sx===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
      '<div class="eyebrow">Estado de vida</div>'+chips("estado",est,estV).replace('<div class="chips">','<div class="chips estado">')+
      /* 2.3: la edad del personaje (niño, joven, adulto, mayor) */
      (OP.edades&&OP.edades.length>1?'<div class="eyebrow">Edad</div><div class="seg edad">'+OP.edades.map(x=>'<button data-a="pjSet" data-p="edad|'+x[0]+'" aria-pressed="'+(P.edad===x[0])+'">'+esc(x[1])+'</button>').join("")+'</div>':'')+
+     '<div class="eyebrow">Piel</div><div class="sw piel">'+PJ.TONOS.map(t=>'<button data-a="pjSet" data-p="tono|'+t[0]+'" aria-pressed="'+(P.tono===t[0])+'" aria-label="'+esc(t[1])+'" title="'+esc(t[1])+'" style="background:'+t[2]+'"></button>').join("")+'</div>'+
+     '<div class="eyebrow">Altura</div><div class="seg">'+PJ.ALTURAS.map(x=>'<button data-a="pjSet" data-p="alt|'+x[0]+'" aria-pressed="'+(P.alt===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
+     '<label class="f" style="margin-top:6px">Cómo te llamás<input type="text" data-nombre value="'+esc(raw.nombre||"")+'" placeholder="'+esc(user&&user.displayName||"Tu nombre")+'" maxlength="24"></label>'
+    )+yoPan("pelo",
      (OP.peinados.length<2?'':'<div class="eyebrow">Peinado</div>'+chips("peinado",OP.peinados,P.peinado))+
+     (OP.pelos.length?'<div class="eyebrow">Color de pelo'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("cpelo",OP.pelos,P.pelo):'')+
      /* 2.6: caras y barbas del joven (capas de PixelLab sobre la cara de siempre) */
      (OP.caras.length?'<div class="eyebrow">Cara</div>'+chips("cara",OP.caras,P.cara):'')+
-     (OP.barbas.length?'<div class="eyebrow">Barba</div>'+chips("barba",OP.barbas,P.barba):'')+
+     (OP.barbas.length?'<div class="eyebrow">Barba</div>'+chips("barba",OP.barbas,P.barba):'')
+    )+yoPan("ropa",
      '<div class="eyebrow">Ropa</div>'+ropa(x=>cons?esCons(x):(!esCons(x)||P.tipo===x[0]))+
      (P.color&&OP.colores.length>1?'<div class="eyebrow">Color</div><div class="sw">'+OP.colores.map(c=>'<button data-a="pjSet" data-p="prenda|'+P.tipo+':'+c[0]+'" aria-pressed="'+(P.color===c[0])+'" aria-label="'+esc(c[1])+'" title="'+esc(c[1])+'" style="background:'+c[2]+'"></button>').join("")+'</div>':'')+
      /* 2.13: colores de pelo y de pantalón (Scaeli+; el castaño y el jean, para todos) */
-     (OP.pelos.length?'<div class="eyebrow">Pelo'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("cpelo",OP.pelos,P.pelo):'')+
-     (OP.pants.length?'<div class="eyebrow">Pantalón'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("pant",OP.pants,P.pant):'')+
-     '<div class="eyebrow">Piel</div><div class="sw piel">'+PJ.TONOS.map(t=>'<button data-a="pjSet" data-p="tono|'+t[0]+'" aria-pressed="'+(P.tono===t[0])+'" aria-label="'+esc(t[1])+'" title="'+esc(t[1])+'" style="background:'+t[2]+'"></button>').join("")+'</div>'+
-     '<div class="eyebrow">Altura</div><div class="seg">'+PJ.ALTURAS.map(x=>'<button data-a="pjSet" data-p="alt|'+x[0]+'" aria-pressed="'+(P.alt===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
+     (OP.pants.length?'<div class="eyebrow">Pantalón'+(esPlus()?'':' · Scaeli+')+'</div>'+swPlus("pant",OP.pants,P.pant):'')
+    )+yoPan("comp",
      '<div class="eyebrow">Acompañante · Scaeli+</div><div class="chips mascs">'+[["no","Ninguno"]].concat(ACOMPS).map(m=>'<button data-a="acompSet" data-p="'+m[0]+'" aria-pressed="'+((mascota()||"no")===m[0])+'"'+(m[0]!=="no"&&!esPlus()?' class="lock"':'')+'>'+(m[0]==="no"?'':'<img src="assets/acompanantes/'+m[0]+'.png" alt="" width="28" height="28">')+esc(m[1])+(m[0]!=="no"&&!esPlus()?' '+ic("lock"):'')+'</button>').join("")+'</div>'+
-
-     '<label class="f" style="margin-top:6px">Cómo te llamás<input type="text" data-nombre value="'+esc(raw.nombre||"")+'" placeholder="'+esc(user&&user.displayName||"Tu nombre")+'" maxlength="24"></label></div>'+
+     '<p class="hint" style="margin:10px 0 0">Caminan con vos, al lado de tu personaje. Los ves grandes en la Tienda.</p>')+
+   '</div>'+
    '<div class="sect">Se gana jugando Scaeli</div><div class="tiles">'+
    '<div class="tile lock"><div class="ic">'+ic("lock")+'</div><b>Vestimentas de santos</b><small class="l">San Francisco, Carlo Acutis, Teresita…</small></div>'+
    '<div class="tile lock"><div class="ic">'+ic("lock")+'</div><b>Sets y caminos</b><small class="l">Caballero, monje, predicador, pontífice</small></div>'+
@@ -2234,6 +2243,7 @@ const ACC={ ...CANC.ACC,
   evDia(p){ if(!sheet||sheet.view!=="evangelio") return; const x=$("#sheet .evtira"), sl=x?x.scrollLeft:0; sheet.f=p===hoy()?null:p; if(sheet.f) cargarEvDe(sheet.f); renderSheet(); const y=$("#sheet .evtira"); if(y) y.scrollLeft=sl; const sc=$("#sheet .scroll"); if(sc) sc.scrollTop=0; }, async evOk(){ await marcar("e"); closeSheet(); amenToast("e"); },
   lectio(){ let vista=false; try{ vista=localStorage.getItem("daily_lecguia")==="1"; localStorage.setItem("daily_lecguia","1"); }catch(e){}
     openSheet(vista?{view:"lectio",lp:0,full:1}:{view:"lectioGuia",desde:1}); },
+  yoTab(p){ if(YO_TABS.some(x=>x[0]===p)){ yoTabSel=p; render(); } },
   adoracion(){ openSheet({view:"adoracion",ap:0,atxt:"",full:1}); }, adoHist(){ openSheet({view:"adoraciones"}); },
   adoPaso(p){ const t=$("#adoTxt"); if(t) sheet.atxt=t.value; sheet.ap=Math.max(0,Math.min(ADO_PASOS.length-1,(sheet.ap||0)+(+p))); renderSheet(); },
   async adoOk(){ const t=(($("#adoTxt")||{}).value||sheet.atxt||"").trim(); if(t){ const L=adoLista(dayOf(hoy())).slice(), n=new Date(); L.push({h:String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),t}); await setDay(hoy(),{ado:L,t:Date.now()}); } closeSheet(); toast(t?"Guardado. Que Jesús te acompañe":"Que Jesús te acompañe"); },
@@ -2557,6 +2567,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.30",["Tu personaje ahora está parado en su escena, en Hoy y en Yo, y la oración del momento va en su propia tarjeta.","En Yo, el personaje se arma por pestañas: Cuerpo, Pelo, Ropa y Compañía.","Íconos nuevos abajo, que se rellenan al tocarlos, y títulos con letra clásica en toda la app."]],
   ["2.29",["Nuevos colores: negro o blanco según el tema que elijas, con los detalles en ámbar y bordó de Scaeli. Y la misma letra en toda la app.","Íconos nuevos en la barra de abajo y una Tienda más ordenada, con las cinco pestañas a la vista.","Personalizar Hoy ahora tiene un interruptor para cada cosa, y lo que sacás ya no vuelve a aparecer."]],
   ["2.28",["Scaeli Daily se renovó: letras más elegantes para los títulos y las oraciones, tarjetas más cuidadas y una barra de abajo nueva.","Rezar ahora tiene una tarjeta destacada y secciones para deslizar: Para hoy, Rezar y Para ir más hondo."]],
   ["2.27",["Nueva Adoración eucarística en Rezar: unrecorrido para adorar, dar gracias, escuchar y pedir, con un lugar para escribir lo que le decís a Jesús. Lo que escribas queda guardado solo para vos, con su historial.","Los fondos de Hoy ya no se ven con zoom: se muestra la escena entera."]],
