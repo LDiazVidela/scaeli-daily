@@ -46,7 +46,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok(await p.evaluate(() => { const c = document.querySelector('.hck:not(.on)'); if (!c) return false; const col = getComputedStyle(c).color.match(/\d+/g).map(Number), bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return Math.abs(col[0] - bg[0]) + Math.abs(col[1] - bg[1]) + Math.abs(col[2] - bg[2]) > 150; }), 'el «+» del hábito se ve en modo oscuro');
 
   // 4 · el grupo con pestañas
-  await A('grupo'); await A('gEjemplo', null, 1200);
+  await A('grupo'); await A('gEjemplo', null, 1200); await A('grupoEn', 'muro', 600);
   ok(await p.$('#sheet .chathd') && (await p.$$('#sheet .gsec button')).length >= 4, '2.14: el grupo abre en el chat, con los apartados arriba');
   await A('gTab', 'hoy', 500);
   ok((await p.$$('.gtabs button')).length === 4 && await visible('.gpan[data-gp="hoy"]') && !(await visible('.gpan[data-gp="miembros"]')), '«Desafío» con cuatro pestañas');

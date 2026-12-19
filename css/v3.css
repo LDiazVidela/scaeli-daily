@@ -122,9 +122,9 @@ button:active,.cov:active{transform:scale(.975)}
 .tlista .titem:last-child{border-bottom:0}
 
 /* 2.30 · el personaje: parado en su escena (el dibujo entero, abajo, sin zoom), sin el óvalo; arriba, la misma escena desenfocada como cielo */
-.hero2:not(.sob){height:336px}
-.hero2:not(.sob) .bg{inset:auto 0 0 0;width:100%;height:auto;aspect-ratio:320/184;object-fit:fill;-webkit-mask-image:linear-gradient(0deg,#000 78%,transparent 100%);mask-image:linear-gradient(0deg,#000 78%,transparent 100%)}
-.hero2:not(.sob) .bg2,#pjsec.yohero .bg2{background-size:100% 1200%!important;background-position:50% 0!important;background-repeat:no-repeat;filter:blur(10px) brightness(.85)!important}
+.hero2:not(.sob){height:276px}
+.hero2:not(.sob) .bg{inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 100%;-webkit-mask-image:none;mask-image:none}
+.hero2:not(.sob) .bg2,#pjsec.yohero .bg2{display:none!important}
 .hero2:not(.sob) .sh{background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 22%)}
 .hero2:not(.sob) .pjbtn{bottom:10px}
 .hero2:not(.sob) .pjbtn::before{width:120px;height:16px;bottom:6px;left:50%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%);box-shadow:none}
@@ -137,9 +137,9 @@ button:active,.cov:active{transform:scale(.975)}
 .momento .ghost{margin-top:4px}
 .momento .tx.hecho .eyebrow{display:flex;align-items:center;gap:6px}
 /* Yo: la misma escena que Hoy, el botón de fondo con texto, y el editor por pestañas */
-#pjsec.yohero{position:relative;height:336px;padding:0;overflow:hidden;border-radius:24px;background:var(--surface);display:block}
+#pjsec.yohero{position:relative;height:276px;padding:0;overflow:hidden;border-radius:24px;background:var(--surface);display:block}
 #pjsec.yohero .bg2{position:absolute;inset:-20px;background-size:cover;background-position:50% 100%;filter:blur(18px) brightness(.7) saturate(1.1)}
-#pjsec.yohero .bg{position:absolute;inset:auto 0 0 0;width:100%;height:auto;aspect-ratio:320/184;object-fit:fill;image-rendering:pixelated;opacity:1;-webkit-mask-image:linear-gradient(0deg,#000 78%,transparent 100%);mask-image:linear-gradient(0deg,#000 78%,transparent 100%)}
+#pjsec.yohero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;opacity:1;-webkit-mask-image:none;mask-image:none}
 #pjsec.yohero .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 22%)}
 #pjsec.yohero canvas.pj{position:absolute;left:calc(50% - 128px);bottom:10px;width:256px;height:256px;z-index:1;margin:0}
 #pjsec.yohero.conmasc canvas.pj{left:calc(50% - 162px)}
@@ -158,3 +158,32 @@ button:active,.cov:active{transform:scale(.975)}
 
 /* modo sobrio */
 body.sobrio .cov.mini b{font-size:15.5px}
+
+/* 2.31 · los colores de la app (premios y Tienda) vuelven a ganarle al ámbar de base (desde la 2.29 no se aplicaban) */
+:root[data-acento="oro"]{--accent:#E3C26E;--accent-dim:rgba(227,194,110,.12);--accent-line:rgba(227,194,110,.45);--ok:#E3C26E}
+:root[data-theme="light"][data-acento="oro"]{--accent:#A7841F;--accent-dim:rgba(167,132,31,.1);--accent-line:rgba(167,132,31,.45);--ok:#A7841F}
+:root[data-acento="mariano"]{--accent:#8DB4F2;--accent-dim:rgba(141,180,242,.12);--accent-line:rgba(141,180,242,.45);--ok:#8DB4F2}
+:root[data-theme="light"][data-acento="mariano"]{--accent:#2F63B8;--accent-dim:rgba(47,99,184,.1);--accent-line:rgba(47,99,184,.45);--ok:#2F63B8}
+:root[data-acento="rubi"]{--accent:#EE7D8C;--accent-dim:rgba(238,125,140,.12);--accent-line:rgba(238,125,140,.45);--ok:#EE7D8C}
+:root[data-theme="light"][data-acento="rubi"]{--accent:#B5293F;--accent-dim:rgba(181,41,63,.1);--accent-line:rgba(181,41,63,.45);--ok:#B5293F}
+:root[data-acento="plata"]{--accent:#CBD4E0;--accent-dim:rgba(203,212,224,.12);--accent-line:rgba(203,212,224,.45);--ok:#CBD4E0}
+:root[data-theme="light"][data-acento="plata"]{--accent:#5D6B7E;--accent-dim:rgba(93,107,126,.1);--accent-line:rgba(93,107,126,.45);--ok:#5D6B7E}
+:root[data-acento="lila"]{--accent:#BBA2EE;--accent-dim:rgba(187,162,238,.12);--accent-line:rgba(187,162,238,.45);--ok:#BBA2EE}
+:root[data-theme="light"][data-acento="lila"]{--accent:#6E4BB8;--accent-dim:rgba(110,75,184,.1);--accent-line:rgba(110,75,184,.45);--ok:#6E4BB8}
+:root[data-acento="purpura"]{--accent:#C58BE8;--accent-dim:rgba(197,139,232,.12);--accent-line:rgba(197,139,232,.45);--ok:#C58BE8}
+:root[data-theme="light"][data-acento="purpura"]{--accent:#7B3FA0;--accent-dim:rgba(123,63,160,.1);--accent-line:rgba(123,63,160,.45);--ok:#7B3FA0}
+:root[data-acento="esmeralda"]{--accent:#7FD1A0;--accent-dim:rgba(127,209,160,.12);--accent-line:rgba(127,209,160,.45);--ok:#7FD1A0}
+:root[data-theme="light"][data-acento="esmeralda"]{--accent:#2E7D55;--accent-dim:rgba(46,125,85,.1);--accent-line:rgba(46,125,85,.45);--ok:#2E7D55}
+:root[data-acento="rosa"]{--accent:#F4A8C4;--accent-dim:rgba(244,168,196,.12);--accent-line:rgba(244,168,196,.45);--ok:#F4A8C4}
+:root[data-theme="light"][data-acento="rosa"]{--accent:#B03A6B;--accent-dim:rgba(176,58,107,.1);--accent-line:rgba(176,58,107,.45);--ok:#B03A6B}
+/* 2.31 · Litúrgico (Scaeli+): el color del tiempo litúrgico; data-lit lo pone acentoAplicar() con litCod() */
+:root[data-acento="liturgico"][data-lit="v"]{--accent:#B79CE8;--accent-dim:rgba(183,156,232,.12);--accent-line:rgba(183,156,232,.45);--ok:#B79CE8}
+:root[data-theme="light"][data-acento="liturgico"][data-lit="v"]{--accent:#6A4C93;--accent-dim:rgba(106,76,147,.1);--accent-line:rgba(106,76,147,.45);--ok:#6A4C93}
+:root[data-acento="liturgico"][data-lit="g"]{--accent:#7FC795;--accent-dim:rgba(127,199,149,.12);--accent-line:rgba(127,199,149,.45);--ok:#7FC795}
+:root[data-theme="light"][data-acento="liturgico"][data-lit="g"]{--accent:#2E7D4F;--accent-dim:rgba(46,125,79,.1);--accent-line:rgba(46,125,79,.45);--ok:#2E7D4F}
+:root[data-acento="liturgico"][data-lit="w"]{--accent:#EBD9A6;--accent-dim:rgba(235,217,166,.12);--accent-line:rgba(235,217,166,.45);--ok:#EBD9A6}
+:root[data-theme="light"][data-acento="liturgico"][data-lit="w"]{--accent:#A07C2A;--accent-dim:rgba(160,124,42,.1);--accent-line:rgba(160,124,42,.45);--ok:#A07C2A}
+:root[data-acento="liturgico"][data-lit="r"]{--accent:#E2726A;--accent-dim:rgba(226,114,106,.12);--accent-line:rgba(226,114,106,.45);--ok:#E2726A}
+:root[data-theme="light"][data-acento="liturgico"][data-lit="r"]{--accent:#B0302C;--accent-dim:rgba(176,48,44,.1);--accent-line:rgba(176,48,44,.45);--ok:#B0302C}
+:root[data-acento="liturgico"][data-lit="p"]{--accent:#F2A9C4;--accent-dim:rgba(242,169,196,.12);--accent-line:rgba(242,169,196,.45);--ok:#F2A9C4}
+:root[data-theme="light"][data-acento="liturgico"][data-lit="p"]{--accent:#B03A6B;--accent-dim:rgba(176,58,107,.1);--accent-line:rgba(176,58,107,.45);--ok:#B03A6B}

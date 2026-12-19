@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true); await A(p, 'camino', 'adviento', 900).catch(() => {});
   const sh = await SH(p); ok(await p.$('#sheet details.camtodo') !== null && /Ver todo el camino/.test(sh) && (await p.$eval('#sheet details.camtodo', d => !d.open)), 'Adviento: lo demás va escondido en «Ver todo el camino»'); ok(sh.length < 1600, 'Adviento corto: ' + sh.length + ' caracteres'); await p.close();
   // 3) Grupo: chat con «Salir», desafío primero en el menú
-  p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false); await ir(p, 'grupo'); await A(p, 'gEjemplo', null, 1200);
+  p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false); await ir(p, 'grupo'); await A(p, 'gEjemplo', null, 1200); await A(p, 'grupoEn', 'muro', 600);
   ok(await p.$('.chathd .chback') !== null && /Salir/.test(await p.evaluate(() => document.querySelector('.chathd .chback').innerText)), 'el chat tiene el botón «Salir»');
   await p.click('.chathd .chback'); await p.waitForTimeout(800);
   ok(!(await p.evaluate(() => window.DAILY.get().sheet)), 'Salir cierra el chat');

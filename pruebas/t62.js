@@ -1,0 +1,26 @@
+// t62 · Daily 2.31: color «Litúrgico» (Scaeli+) según el tiempo; los colores comprados se aplican; al entrar a un grupo se va a la pantalla Grupo, no al chat; fondos sin cielo estirado.
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const errs = [], fails = []; const ok = (c, m) => { if (process.env.V) console.log((c ? '  ok ' : '  XX ') + m); if (!c) fails.push('FALLA ' + m); };
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage();
+  p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
+  await p.route('https://liturgiadelashoras.github.io/**', r => r.abort()); await p.clock.setFixedTime(new Date('2026-12-19T16:00:00-03:00'));
+  await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('daily_plus_prueba', '1'); }); await p.reload(); await p.waitForTimeout(1500);
+  const acc = () => p.evaluate(() => [document.documentElement.getAttribute('data-acento'), document.documentElement.getAttribute('data-lit'), getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()]);
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(600);
+  ok(await p.$('#premsec [data-p="ac:liturgico"]') !== null, 'en Yo está el color Litúrgico');
+  await p.evaluate(() => window.DAILY.ACC.premUsar('ac:liturgico')); await p.waitForTimeout(600);
+  let a = await acc(); ok(a[0] === 'liturgico' && a[1] === 'v' && a[2].toUpperCase() === '#B79CE8', 'en Adviento, morado: ' + a.join(' '));
+  await p.evaluate(() => { localStorage.removeItem('daily_plus_prueba'); }); await p.reload(); await p.waitForTimeout(1500);
+  a = await acc(); ok(a[0] !== 'liturgico', 'sin Scaeli+ no se aplica: ' + a.join(' '));
+  await p.evaluate(() => { localStorage.setItem('daily_plus_prueba', '1'); const K = 'scaeli-daily-local', s = JSON.parse(localStorage.getItem(K) || '{}'); s['daily_settings/premios'] = { items: ['ac:mariano'], vis: [] }; s['daily_settings/profile'] = { ...(s['daily_settings/profile'] || {}), acento: 'mariano' }; localStorage.setItem(K, JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(1500);
+  a = await acc(); ok(a[2].toUpperCase() === '#8DB4F2', 'un color ganado se aplica (azul mariano): ' + a.join(' '));
+  await p.evaluate(() => window.DAILY.ACC.gEjemplo()); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => window.DAILY.get().view === 'grupo' && document.querySelector('#sheet').hidden), 'al entrar al grupo se ve la pantalla Grupo, no el chat');
+  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(600); await p.click('#app .grupoc'); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => window.DAILY.get().view === 'grupo' && document.querySelector('#sheet').hidden), 'la tarjeta del grupo en Hoy lleva a la pantalla Grupo, no al chat');
+  await p.evaluate(() => window.DAILY.ACC.grupoEn('muro')); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => !document.querySelector('#sheet').hidden), 'el chat se abre desde su fila');
+  await p.evaluate(() => { window.DAILY.ACC.cerrar(); window.DAILY.ir('hoy'); }); await p.waitForTimeout(700);
+  const f = await p.evaluate(() => { const i = document.querySelector('.hero2 img.bg'), h = i.closest('.hero2').getBoundingClientRect(), r = i.getBoundingClientRect(), b2 = document.querySelector('.hero2 .bg2'); return { cubre: Math.abs(r.height - h.height) < 3 && Math.abs(r.width - h.width) < 3, fit: getComputedStyle(i).objectFit, cielo: b2 ? getComputedStyle(b2).display : 'none' }; });
+  ok(f.cubre && f.fit === 'cover' && f.cielo === 'none', 'el fondo llena la tarjeta, sin cielo estirado: ' + JSON.stringify(f));
+  if (errs.length) fails.push(...errs); await b.close(); if (fails.length) { console.log('T62 ' + fails.join(' | ')); process.exit(1); } console.log('T62 OK'); })();

@@ -40,7 +40,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await ir('mas'); ok(await p.$('#app [data-a="sobrioSet"][aria-checked="true"]') && !(await p.$('#app [data-a="rankOff"]')) && !(await p.$('#app .juegop')), 'Ajustes: modo sobrio prendido (sin el interruptor del ranking ni el juego)');
 
   // 3) el grupo en sobrio: intenciones, chat, encuentros y cantos; círculo con la inicial
-  await A('grupo'); await A('gEjemplo', null, 1500);
+  await A('grupo'); await A('gEjemplo', null, 1500); await A('grupoEn', 'muro', 600);
   ok(await p.$('#sheet .chathd') && !/Desafío/.test(await SH()), '2.14: abre en el chat, sin el desafío arriba en sobrio');
   await A('gTab', 'miembros', 500); t = await SH();
   const tabs = await p.$$eval('#sheet .gtabs button', L => L.map(x => x.dataset.p));

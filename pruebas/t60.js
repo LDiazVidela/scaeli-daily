@@ -24,5 +24,5 @@ const { chromium } = require('playwright');
   await p.evaluate(() => { const K = 'scaeli-daily-local', s = JSON.parse(localStorage.getItem(K)); localStorage.setItem('daily_plus_prueba', '1'); localStorage.setItem(K, JSON.stringify(s)); }); await p.reload(); await p.waitForTimeout(1500);
   await A('fondoSet', 'plus_pesebre', 600); await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(900);
   const r = await p.evaluate(() => { const i = document.querySelector('.hero2 img.bg'); const c = i.getBoundingClientRect(), h = i.closest('.hero2').getBoundingClientRect(); return { w: c.width, hh: c.height, hw: h.width, ar: c.width / c.height, nat: i.naturalWidth / i.naturalHeight }; });
-  ok(Math.abs(r.w - r.hw) < 4 && Math.abs(r.ar - r.nat) < 0.05, 'el fondo se ve entero a todo el ancho: ' + JSON.stringify(r));
+  ok(Math.abs(r.w - r.hw) < 4, 'el fondo va a todo el ancho de la tarjeta (2.31: la llena, con un leve recorte de los costados): ' + JSON.stringify(r));
   if (errs.length) fails.push(...errs); await b.close(); if (fails.length) { console.log('T60 ' + fails.join(' | ')); process.exit(1); } console.log('T60 OK'); })();
