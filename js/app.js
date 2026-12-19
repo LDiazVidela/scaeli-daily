@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.28";
+export const VERSION="2.29";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -386,26 +386,28 @@ function tCard(k,B){ const [t,id]=k.split(":"), pr=(t==="ros"?TIENDA_ROS:TIENDA_
    (si?'<span class="ttuyo">'+(lk?"Tuyo · con Scaeli+":"Tuyo")+'</span>':'<button class="buy'+(ok?'':' no')+'" data-a="tiendaComprar" data-p="'+k+'"'+(ok?'':' aria-disabled="true"')+'>'+(lk?ic("lock")+' ':'')+monedaHTML(pr)+'</button>')+'</div>'; }
 function ropaCards(){ const P=PJ.normal(profile||{}), L=(PJ.PRENDAS[P.sx]||[]).filter(x=>PJ.PLUS_ROPA.includes(x[0]));
   return L.map(x=>'<div class="tcard plus"><canvas class="pj" data-pj="south" data-tam="104" width="128" height="128" data-pjp="'+esc(JSON.stringify({...(profile||{}),prenda:x[0]}))+'" aria-label="'+esc(x[1])+'"></canvas><b>'+esc(x[1].replace(/ \(Scaeli\+\)/,""))+'</b><small>Ropa · <em class="plusb">Scaeli+</em></small><button class="buy" data-a="pjSet" data-p="prenda|'+x[0]+'">'+(esPlus()?"Usar":ic("lock")+" Probar")+'</button></div>').join(""); }
-const TIENDA_TABS=[["pj","Personaje"],["fon","Fondos"],["rez","Rezar"],["vida","Corazones"],["prem","Premios"]];
+const TIENDA_TABS=[["pj","Personaje","user"],["fon","Fondos","image"],["rez","Rezar","rosary"],["vida","Corazones","heart"],["prem","Premios","star"]];
 function fonCard(F,B){ const pl=F[2]&&F[2][0]==="plus", libre=fondoLibre(F,nivelDe(),logros()), pr=TIENDA_FON[F[0]], ok=B.monedas>=pr, usando=fondoActual()===F[0];
   const img='<span class="tvit fon"><img src="'+ilu(F[0])+'" alt="" loading="lazy"></span>';
   const btn=libre?'<button class="buy'+(usando?' on':'')+'" data-a="fondoSet" data-p="'+F[0]+'">'+(usando?"En uso":"Usar")+'</button>':pl?'<button class="buy" data-a="fondoSet" data-p="'+F[0]+'">'+ic("lock")+' Conocer</button>':'<button class="buy'+(ok?'':' no')+'" data-a="tiendaComprar" data-p="fon:'+F[0]+'"'+(ok?'':' aria-disabled="true"')+'>'+monedaHTML(pr)+'</button>';
   return '<div class="tcard'+(pl?' plus':'')+'">'+img+'<b>'+esc(F[1])+'</b><small>'+(pl?'Fondo · <em class="plusb">Scaeli+</em>':libre?'Fondo':'Fondo · o '+esc(F[2][2]))+'</small>'+btn+'</div>'; }
 function shTienda(){ const B=bolsa(), P=premList(), lleno=B.c>=B.max&&!B.cero, tab=(sheet&&sheet.tab)||"pj";
-  const grid=h=>'<div class="tgrid">'+h+'</div>', plusNota=esPlus()?'':'<p class="hint" style="margin:0 0 4px">Con Scaeli+ los usás y ganás el doble de monedas.</p><button class="ghost g" data-a="plus" style="margin-bottom:8px">Conocer Scaeli+</button>';
+  /* 2.29 (Lorenzo: «organizaría la tienda de una mejor manera»): cada pestaña en secciones con título y una línea, sin tarjetas dentro de tarjetas */
+  const grid=h=>'<div class="tgrid">'+h+'</div>', sec=(t,s,h,cls)=>'<section class="tsec'+(cls?" "+cls:"")+'"><div class="tsech"><h4>'+t+'</h4>'+(s?'<p>'+s+'</p>':'')+'</div>'+h+'</section>',
+    plusNota=esPlus()?'':'<button class="tplus" data-a="plus"><span class="n"><b>Con Scaeli+</b><small>Usás la ropa y los acompañantes, y ganás el doble de monedas</small></span>'+ic("right")+'</button>';
   let cuerpo="";
-  if(tab==="pj") cuerpo='<div class="card pad plusx"><div class="eyebrow">Ropa · Scaeli+</div>'+plusNota+grid(ropaCards())+'</div><div class="card pad plusx"><div class="eyebrow">Acompañantes · Scaeli+</div><p class="hint" style="margin:4px 0 8px">Caminan con vos, al lado de tu personaje.</p><div class="tfilas">'+acompCards()+'</div></div>';
-  else if(tab==="fon") cuerpo='<div class="card pad"><div class="eyebrow">Fondos para tu personaje</div><p class="hint" style="margin:4px 0 0">Se desbloquean con nivel y logros, o los comprás acá con monedas.</p>'+grid(FONDOS.filter(F=>F[2]).sort((a,b)=>(a[2][0]==="plus")-(b[2][0]==="plus")).map(F=>fonCard(F,B)).join(""))+'</div>';
-  else if(tab==="rez") cuerpo='<div class="card pad"><div class="eyebrow">Rosarios</div>'+grid(Object.keys(TIENDA_ROS).map(id=>tCard("ros:"+id,B)).join(""))+'</div><div class="card pad"><div class="eyebrow">Colores de la app</div>'+grid(Object.keys(TIENDA_AC).map(id=>tCard("ac:"+id,B)).join(""))+'</div>';
-  else if(tab==="vida") cuerpo='<div class="card pad"><div class="eyebrow">Corazones</div>'+TIENDA_POC.map(x=>tItem("poc",x[1],x[2],x[3],"tiendaComprar","poc:"+x[0],B.monedas>=x[3]&&!lleno,"")).join("")+'</div>';
-  else cuerpo='<div class="card pad"><div class="eyebrow">Mis premios</div>'+
+  if(tab==="pj") cuerpo=plusNota+sec("Ropa","Para tu personaje",grid(ropaCards()),"plusx")+sec("Acompañantes","Caminan con vos, al lado de tu personaje",'<div class="tfilas">'+acompCards()+'</div>',"plusx");
+  else if(tab==="fon"){ const Fs=FONDOS.filter(F=>F[2]); cuerpo=sec("Fondos","Se desbloquean con nivel y logros, o los comprás con monedas",grid(Fs.filter(F=>F[2][0]!=="plus").map(F=>fonCard(F,B)).join("")))+sec("Especiales","Con Scaeli+",grid(Fs.filter(F=>F[2][0]==="plus").map(F=>fonCard(F,B)).join(""))); }
+  else if(tab==="rez") cuerpo=sec("Rosarios","Las cuentas con que rezás el Rosario en la app",grid(Object.keys(TIENDA_ROS).map(id=>tCard("ros:"+id,B)).join("")))+sec("Colores de la app","El detalle de color de botones y marcas",grid(Object.keys(TIENDA_AC).map(id=>tCard("ac:"+id,B)).join("")));
+  else if(tab==="vida") cuerpo=sec("Corazones","Para recuperarte después de una caída",'<div class="card pad tlista">'+TIENDA_POC.map(x=>tItem("poc",x[1],x[2],x[3],"tiendaComprar","poc:"+x[0],B.monedas>=x[3]&&!lleno,"")).join("")+'</div>');
+  else cuerpo='<section class="tsec"><div class="tsech"><h4>Mis premios</h4><p>Vos elegís el premio y cuánto cuesta</p></div><div class="card pad tlista">'+
    (P.length?P.map(x=>'<div class="titem"><span class="n"><b>'+esc(x.t)+'</b></span><button class="buy'+(B.monedas>=x.c?'':' no')+'" data-a="tiendaComprar" data-p="prem:'+x.id+'"'+(B.monedas>=x.c?'':' aria-disabled="true"')+'>'+monedaHTML(x.c)+'</button><button class="tx" data-a="premQuitar" data-p="'+x.id+'" aria-label="Quitar «'+esc(x.t)+'»">'+ic("x")+'</button></div>').join(""):'<p class="hint" style="margin:6px 0 10px">Ponete un premio por cada cosa difícil. Vos elegís cuánto cuesta, y lo canjeás con tus monedas.</p>')+
    '<div class="vprop"><input id="premT" type="text" maxlength="40" placeholder="Un premio para vos" aria-label="Premio"><input id="premC" type="number" inputmode="numeric" min="5" max="5000" value="30" aria-label="Precio en monedas" style="max-width:76px"><button class="ghost" data-a="premAdd">Agregar</button></div>'+
-   '<div class="eyebrow" style="margin-top:14px">Ideas</div><div class="chips">'+PREM_IDEAS.map((x,n)=>'<button data-a="premIdea" data-p="'+n+'">'+esc(x[0])+' · '+x[1]+'</button>').join("")+'</div></div>';
-  return shTop("Tienda","Lo que ganás, lo gastás en lo que te hace bien")+'<div class="scroll">'+
-   '<div class="card pad tbolsa">'+vidasHTML(B.c,B.max)+'<div class="tmon">'+monedaHTML(B.monedas)+'<small>monedas'+(B.doble?' · doble con Scaeli+':'')+'</small></div></div>'+
+   '<div class="eyebrow" style="margin-top:14px">Ideas</div><div class="chips">'+PREM_IDEAS.map((x,n)=>'<button data-a="premIdea" data-p="'+n+'">'+esc(x[0])+' · '+x[1]+'</button>').join("")+'</div></div></section>';
+  return shTop("Tienda","Lo que ganás, lo gastás en lo que te hace bien")+'<div class="scroll tienda">'+
+   '<div class="card pad tbolsa"><div class="tmon">'+monedaHTML(B.monedas)+'<small>monedas'+(B.doble?' · el doble con Scaeli+':'')+'</small></div><div class="tvid">'+vidasHTML(B.c,B.max)+'<small>'+B.c+' de '+B.max+' corazones</small></div></div>'+
    (B.cero?'<div class="card pad"><p class="texto chico" style="margin:0"><b>Te quedaste sin corazones.</b> Hoy no sumás monedas, pero no perdés nada más. Podés confesarte, comprar una vela o agua bendita, o esperar a mañana: volvés con '+VIDA_MISE+'.</p></div>':'')+
-   '<div class="ttabs" role="tablist">'+TIENDA_TABS.map(x=>'<button role="tab" data-a="tiendaTab" data-p="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+cuerpo+
+   '<div class="ttabs" role="tablist">'+TIENDA_TABS.map(x=>'<button role="tab" data-a="tiendaTab" data-p="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+ic(x[2])+'<span>'+x[1]+'</span></button>').join("")+'</div>'+cuerpo+
    '<p class="hint">Ganás 1 moneda por cada punto de experiencia: rezar, tus hábitos, resistir en Mi lucha. Cada caída te saca un corazón; cada día con Dios te devuelve uno.</p></div>'; }
 async function perfilSet(patch){ const pr={...(profile||{}),...patch}; profile=pr; await backend.setDoc("daily_settings/profile",pr); }
 /* 2.17 (Lorenzo: «más evidente y claro el crecimiento del personaje con las tareas»): cinco puntitos que se llenan con los días con Dios,
@@ -500,14 +502,15 @@ function renderHoy(){ cargarEvangelio(); const d=dayOf(hoy()), nom=(profile&&pro
   const mes=MISIONES_MES[new Date().getMonth()], nv=novenaEnCurso();
   // 2.0.2: ninguna ilustración dos veces en la pantalla (el fondo de arriba puede ser la noche, un misterio, el Evangelio…)
   const sob=sobrio(), heroImg=(sob?null:fondoActual())||mo, usa=new Set([heroImg]), im=(...c)=>{ const k=c.find(x=>!usa.has(x))||c[0]; usa.add(k); return k; };
-  return cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo()+(nom?',<br>'+esc(nom):''),tiendaChip()+rachaChip())+
+  const W=hoyW();   /* 2.29: lo que se saca en «Personalizar Hoy» no vuelve por otro lado (las monedas de arriba van con «Corazones y monedas»; las novedades del grupo, con «Tu grupo») */
+  return cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo()+(nom?',<br>'+esc(nom):''),(W.includes("vida")?tiendaChip():'')+rachaChip())+
    /* 2.10: en modo sobrio, el inicio sin personaje (la ilustración del momento del día y la oración que toca) y sin nivel */
    '<div class="hero2'+(sob?' sob':'')+'">'+(sob?'':'<i class="bg2" style="background-image:url(\''+ilu(heroImg)+'\')"></i>')+'<img class="bg" src="'+ilu(heroImg)+'" alt=""><span class="sh"></span>'+(sob?'':'<button class="pjbtn'+(mascota()?' conmasc':'')+'" data-a="pjIr" aria-label="Personalizar tu personaje">'+personajeHTML("vivo","south",256)+mascotaHTML(128)+'</button><button class="pjedit" data-a="pjIr" aria-label="Editar tu personaje">'+ic("edit")+'</button>')+
      heroTexto(mo,d,ev)+'</div>'+(sob||hoyNo("rango")?'':progresoHTML())+
    /* lo que está en curso aparece solo: el camino del tiempo litúrgico, el camino de oración, la novena; y lo nuevo del grupo */
-   (hoyNo("camino")?'':caminoHoyHTML())+(hoyNo("retiro")?'':retiroHoyHTML())+(nv&&!hoyW().includes("novenas")&&!hoyNo("novena")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+actBanner()+
+   (hoyNo("camino")?'':caminoHoyHTML())+(hoyNo("retiro")?'':retiroHoyHTML())+(nv&&!W.includes("novenas")&&!hoyNo("novena")?'<div class="covers">'+cov("novena",im("novenas","santo"),"Novena",esc(nv.n.n)+" · día "+nv.D.dia,nv.D.hoyYa,"w",nv.n.id)+'</div>':'')+(W.includes("grupo")?actBanner():'')+
    /* 2.14 (Lorenzo: «que Hoy sea de widgets que la gente pone o saca»): lo fijado, en el orden elegido */
-   hoyW().map(k=>widgetHTML(k,{d,ev,im,lh,LHn,lhOk,santo,mm,mes,sob})).join("")+
+   W.map(k=>widgetHTML(k,{d,ev,im,lh,LHn,lhOk,santo,mm,mes,sob})).join("")+
    '<button class="ghost g hoyedit" data-a="hoyEditar">'+ic("edit")+' Personalizar Hoy</button>'; }
 /* 2.14 · los widgets de Hoy: los de Rezar, más la Liturgia de ahora, el santo del día, el álbum, los hábitos, el grupo y la semana.
    Se guardan en profile.hoyW (la lista, en orden). Sin elegir nada, HOY_DEF. */
@@ -536,14 +539,17 @@ function albumHoyHTML(){ const e=sobreEstado(), n=Object.keys(albGrupo()).length
   const sub=e.k==="listo"?"¡Tu sobre semanal está listo!":e.k==="hecho"?"Ya abriste el de esta semana · el próximo, el lunes":e.k==="grupo"?"Sumate a un grupo y abrí tu sobre semanal":"Te "+(falta===1?"falta 1 día":"faltan "+falta+" días")+" con Dios para abrir el sobre de la semana";
   return '<button class="card albhoy'+(e.k==="listo"?" listo":"")+'" data-a="'+(e.k==="listo"?"sobreAbrir":"album")+'"><span class="sbmini">'+sobreHTML()+'</span><span class="n"><span class="eyebrow">Álbum de santos · '+n+' de '+CARTAS.length+'</span><b>'+esc(sub)+'</b>'+(e.k==="dias"?'<span class="pips5">'+Array.from({length:SOBRE_DIAS},(_,i)=>'<i'+(i<e.d?' class="on"':'')+'></i>').join("")+'</span>':'')+'</span>'+ic("right")+'</button>'; }
 /* «Personalizar Hoy»: prender o apagar cada widget y cambiarles el orden */
+/* 2.29 (Lorenzo: «hay cosas que destildás que siguen apareciendo»): todo con su tilde, en tres grupos; lo que aparece solo en curso
+   (rango, camino, retiro, novena) se lista siempre que esté por aparecer, con o sin Scaeli+ */
 function shHoyEdit(){ const W=hoyW(), C=hoyCatalogo(), cam=caminoActivo(), ret=retiroActual(), nv0=novenaEnCurso(),
-    arr=[sobrio()?null:["rango","Tu rango y nivel"],cam?["camino","Camino de "+cam[1].n]:null,ret&&esPlus()?["retiro",RETIROS[ret].n]:null,nv0?["novena","Novena: "+nv0.n.n]:null].filter(Boolean), nom=k=>(C.find(c=>c[0]===k)||[k,k])[1];
-  return shTop("Personalizar Hoy","Elegí qué ver en el inicio y en qué orden")+'<div class="scroll">'+
-   (W.length?'<div class="eyebrow" style="margin:4px 0 8px">En Hoy</div><div class="list hoyw">'+W.map((k,i)=>'<div class="row"><div class="n"><b>'+esc(nom(k))+'</b></div>'+
+    arr=[sobrio()?null:["rango","Tu rango"],cam?["camino","Camino de "+cam[1].n]:null,ret&&retiroHoyHTML()?["retiro",RETIROS[ret].n]:null,nv0&&!W.includes("novenas")?["novena","Novena: "+nv0.n.n]:null].filter(Boolean), nom=k=>(C.find(c=>c[0]===k)||[k,k])[1],
+    sw=(on,a,p,lbl)=>'<button class="hsw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" data-a="'+a+'" data-p="'+p+'" aria-label="'+lbl+'"><i></i></button>';
+  return shTop("Personalizar Hoy","Tildá lo que querés ver en el inicio")+'<div class="scroll hoyed">'+
+   '<div class="eyebrow">En Hoy, en este orden</div>'+(W.length?'<div class="list hoyw">'+W.map((k,i)=>'<div class="row"><div class="n"><b>'+esc(nom(k))+'</b></div>'+
      '<button class="iconbtn ghost g" data-a="hoyMover" data-p="'+k+'|-1" aria-label="Subir"'+(i?'':' disabled')+'>'+ic("up")+'</button><button class="iconbtn ghost g" data-a="hoyMover" data-p="'+k+'|1" aria-label="Bajar"'+(i<W.length-1?'':' disabled')+'>'+ic("down")+'</button>'+
-     '<button class="iconbtn ghost g" data-a="hoyQuitar" data-p="'+k+'" aria-label="Sacar de Hoy">'+ic("x")+'</button></div>').join("")+'</div>':'<p class="hint">Hoy está vacío: sumá lo que quieras ver.</p>')+
-   (arr.length?'<div class="eyebrow" style="margin:16px 0 8px">Arriba, en curso</div><div class="list hoyw">'+arr.map(a=>'<div class="row"><div class="n"><b>'+esc(a[1])+'</b></div><button class="iconbtn ghost g" data-a="hoyAuto" data-p="'+a[0]+'" aria-label="'+(hoyNo(a[0])?'Poner en Hoy':'Sacar de Hoy')+'">'+ic(hoyNo(a[0])?"plus":"x")+'</button></div>').join("")+'</div>':'')+
-   '<div class="eyebrow" style="margin:16px 0 8px">Para sumar</div><div class="list hoyw">'+C.filter(c=>!W.includes(c[0])).map(c=>'<button class="row" data-a="hoyFijar" data-p="'+c[0]+'"><span class="n"><b>'+esc(c[1])+'</b>'+(c[2]==="De Rezar"?'':'<small>'+esc(c[2])+'</small>')+'</span>'+ic("plus")+'</button>').join("")+'</div>'+
+     sw(true,"hoyQuitar",k,"Sacar de Hoy")+'</div>').join("")+'</div>':'<p class="hint">Hoy está vacío: tildá abajo lo que quieras ver.</p>')+
+   (arr.length?'<div class="eyebrow">Aparece solo, mientras está en curso</div><div class="list hoyw">'+arr.map(a=>'<div class="row"><div class="n"><b>'+esc(a[1])+'</b></div>'+sw(!hoyNo(a[0]),"hoyAuto",a[0],hoyNo(a[0])?'Poner en Hoy':'Sacar de Hoy')+'</div>').join("")+'</div>':'')+
+   '<div class="eyebrow">Para sumar</div><div class="list hoyw">'+C.filter(c=>!W.includes(c[0])).map(c=>'<div class="row"><span class="n"><b>'+esc(c[1])+'</b>'+(c[2]==="De Rezar"?'':'<small>'+esc(c[2])+'</small>')+'</span>'+sw(false,"hoyFijar",c[0],"Poner en Hoy")+'</div>').join("")+'</div>'+
    '</div>'+fullPie(null,"cerrar","Listo",1); }
 
 /* 2.14: el catálogo de Rezar (lo comparten la pantalla Rezar y los widgets que se fijan en Hoy). Cada uno: [acción, ilustración, título, subtítulo, ancho, parámetro, hecho hoy] */
@@ -1199,7 +1205,7 @@ function misionesHTML(R,u){ const M=misDia(hoy()), ya=(R||[]).filter(x=>x.mh&&x.
 
 /* ── Premios de la semana: rosarios y colores exclusivos ── */
 const ROSARIOS=[["clasico","Clásico","El de siempre"],["madera","Madera de olivo","Cuentas de madera, como las de Tierra Santa"],["nacar","Nácar","Cuentas de nácar, blancas y suaves"],["plata","Plata","Cuentas de plata"],["cristal","Cristal azul","Cuentas de cristal, azul mariano"],["rubi","Rubí","Cuentas rojas, por los mártires"],["oro","Oro","Cuentas de oro, el más difícil"],["ebano","Ébano y plata","Cuentas de ébano con brillo de plata"],["amatista","Amatista","Cuentas violetas, el color de la penitencia"],["coral","Coral","Cuentas de coral, rojo suave"],["jade","Jade","Cuentas de jade, verde profundo"],["lapis","Lapislázuli","Cuentas de lapislázuli, azul intenso"]];
-const ACENTOS=[["ambar","Crema","#FFF4D2","#8A2638"],["oro","Oro viejo","#E3C26E","#A7841F"],["mariano","Azul mariano","#8DB4F2","#2F63B8"],["rubi","Rubí","#EE7D8C","#B5293F"],["plata","Plata","#CBD4E0","#5D6B7E"],["lila","Lila de Adviento","#BBA2EE","#6E4BB8"],["purpura","Púrpura real","#C58BE8","#7B3FA0"],["esmeralda","Verde esperanza","#7FD1A0","#2E7D55"],["rosa","Rosa mariana","#F4A8C4","#B03A6B"]];
+const ACENTOS=[["ambar","Ámbar","#F2B544","#8A2638"],["oro","Oro viejo","#E3C26E","#A7841F"],["mariano","Azul mariano","#8DB4F2","#2F63B8"],["rubi","Rubí","#EE7D8C","#B5293F"],["plata","Plata","#CBD4E0","#5D6B7E"],["lila","Lila de Adviento","#BBA2EE","#6E4BB8"],["purpura","Púrpura real","#C58BE8","#7B3FA0"],["esmeralda","Verde esperanza","#7FD1A0","#2E7D55"],["rosa","Rosa mariana","#F4A8C4","#B03A6B"]];
 const PREMIOS=["ros:madera","ac:oro","ros:nacar","ac:mariano","ros:plata","ac:rubi","ros:cristal","ac:plata","ros:rubi","ac:lila","ros:oro"];
 let premios={items:[],vis:[]};
 const premioDe=lun=>PREMIOS[((nSemana(lun)%PREMIOS.length)+PREMIOS.length)%PREMIOS.length];
@@ -2551,6 +2557,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.29",["Nuevos colores: negro o blanco según el tema que elijas, con los detalles en ámbar y bordó de Scaeli. Y la misma letra en toda la app.","Íconos nuevos en la barra de abajo y una Tienda más ordenada, con las cinco pestañas a la vista.","Personalizar Hoy ahora tiene un interruptor para cada cosa, y lo que sacás ya no vuelve a aparecer."]],
   ["2.28",["Scaeli Daily se renovó: letras más elegantes para los títulos y las oraciones, tarjetas más cuidadas y una barra de abajo nueva.","Rezar ahora tiene una tarjeta destacada y secciones para deslizar: Para hoy, Rezar y Para ir más hondo."]],
   ["2.27",["Nueva Adoración eucarística en Rezar: unrecorrido para adorar, dar gracias, escuchar y pedir, con un lugar para escribir lo que le decís a Jesús. Lo que escribas queda guardado solo para vos, con su historial.","Los fondos de Hoy ya no se ven con zoom: se muestra la escena entera."]],
   ["2.26",["Tienda: los acompañantes ahora se ven grandes, uno por tarjeta, con su descripción debajo. Y en Hoy van un poco más separados de tu personaje."]],

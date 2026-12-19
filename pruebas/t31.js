@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   let t = await p.evaluate(() => document.querySelector('.login').innerText);
   ok(/Tu fe, a otro nivel/.test(t) && /Scaeli\s*Daily/.test(t), 'entrada con el lema y la marca: ' + t.slice(0, 80).replace(/\n/g, ' | '));
   ok(await p.evaluate(() => { const i = document.querySelector('.login .marca img'); return !!i && /icons\/icon-512\.png$/.test(i.src) && i.naturalWidth === 512; }), 'ícono Puerta de luz en la entrada');
-  ok(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(17, 7, 10)', 'fondo bordó oscuro');
+  ok(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(11, 11, 13)', 'fondo negro');
   ok(await p.evaluate(() => /^-apple-system/.test(getComputedStyle(document.body).fontFamily)), 'tipografía del sistema');
   ok(await p.evaluate(() => Math.round(document.querySelector('#invitado').getBoundingClientRect().height)) === 54, 'botones de la entrada de 54');
   await p.click('#invitado'); await p.waitForTimeout(1100);
@@ -48,11 +48,11 @@ const { chromium } = require('playwright');
   await A('oracion', 1); t = await p.evaluate(() => document.querySelector('#sheet').innerText); ok(/Pater noster/i.test(t), 'el Padrenuestro en latín: ' + t.slice(0, 60).replace(/\n/g, ' | '));
   await A('oraLat', 0); t = await p.evaluate(() => document.querySelector('#sheet').innerText); ok(/Padre nuestro/i.test(t), 'se puede volver al español ahí mismo');
   await p.evaluate(() => window.DAILY.closeSheet()); await p.waitForTimeout(200);
-  await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light' && await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(250, 244, 234)', 'modo claro en crema');
+  await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light' && await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(255, 255, 255)', 'modo claro en blanco');
   await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(400);
   // Lo que se instala
   const sw = await p.evaluate(() => fetch('sw.js').then(r => r.text())); ok(/scaeli-daily-v(3[4-9]|[4-9][0-9])/.test(sw) && /data\/retiros\.js/.test(sw) && /js\/audio\.js/.test(sw) && /assets\/cartas\//.test(sw) && /css\/v2\.css/.test(sw) && /assets\/rangos\//.test(sw) && /"biblioteca","donar","grupo","camino"/.test(sw), 'el service worker guarda lo nuevo');
-  const mf = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json())); ok(mf.theme_color === '#170A0D' && mf.background_color === '#170A0D', 'manifest en bordó');
+  const mf = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json())); ok(mf.theme_color === '#0B0B0D' && mf.background_color === '#0B0B0D', 'manifest en negro');
   { const vf = (require('fs').readFileSync(__dirname + '/../js/app.js', 'utf8').match(/VERSION="([\d.]+)"/) || [])[1];
     ok(vf && await p.evaluate(() => import('./js/app.js').then(m => m.VERSION)) === vf, 'versión ' + vf); }
   console.log('T31', errs.concat(fails).join('\n') || 'OK'); await b.close(); })();

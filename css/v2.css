@@ -5,16 +5,16 @@
    barra inferior flotante de vidrio, tarjetas de radio 22, botón principal de 54 y de fila de 44.
    Se carga DESPUÉS de app.css y solo pisa lo visual: no cambia estructura ni datos. */
 :root{
-  --bg:#170A0D; --surface:#241116; --inset:#301820; --track:#3B2129; --ink:#FBF3E4; --ink2:#DCCFC4; --muted:#A8958F; --rosa:#E6CFC8;
+  --bg:#0B0B0D; --surface:#151518; --inset:#1D1D21; --track:#26262B; --ink:#F4F2ED; --ink2:#D6D3CC; --muted:#8E8B86; --rosa:#E8E2D8;
   --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
-  --accent:#FFF4D2; --accent-ink:#170A0D; --accent-dim:rgba(255,244,210,.09); --accent-line:rgba(255,244,210,.36);
-  --ok:#FFF4D2; --brand:#8A2638; --brand2:#A32B41; --rojo:#C8414F; --naranja:#E9A07A;
-  --vidrio:rgba(52,26,34,.8); --vidrio-on:rgba(255,255,255,.12); --seg-on:#6A2A38;
+  --accent:#F2B544; --accent-ink:#0B0B0D; --accent-dim:rgba(242,181,68,.09); --accent-line:rgba(242,181,68,.36);
+  --ok:#F2B544; --brand:#8A2638; --brand2:#A32B41; --rojo:#C8414F; --naranja:#E9A07A;
+  --vidrio:rgba(21,21,24,.84); --vidrio-on:rgba(255,255,255,.12); --seg-on:#6A2A38;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --bg:#FAF4EA; --surface:#FFFFFF; --inset:#F3E9DC; --track:#E7DACB; --ink:#2A1216; --ink2:#4B3136; --muted:#7D6862; --rosa:#8A2638;
-  --line:rgba(70,20,28,.08); --line2:rgba(70,20,28,.16);
+  --bg:#FFFFFF; --surface:#FFFFFF; --inset:#EFEDE9; --track:#E3E0DA; --ink:#17171A; --ink2:#3A3A40; --muted:#6E6E76; --rosa:#8A2638;
+  --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.16);
   --accent:#8A2638; --accent-ink:#FFFFFF; --accent-dim:rgba(138,38,56,.08); --accent-line:rgba(138,38,56,.38);
   --ok:#8A2638; --vidrio:rgba(255,255,255,.82); --vidrio-on:rgba(138,38,56,.1); --seg-on:#FFFFFF; color-scheme:light;
 }
@@ -32,8 +32,8 @@ h2,.h2{font-weight:700;letter-spacing:-.02em}
 .card{border-radius:22px;border-color:var(--line)}
 .cov{border-radius:20px}
 .hero2{border-radius:26px}
-.hero2 .sh{background:linear-gradient(0deg,rgba(23,10,13,.96) 0%,rgba(23,10,13,.8) 36%,rgba(23,10,13,0) 72%)}
-.cov .g{background:linear-gradient(0deg,rgba(23,10,13,.94) 0%,rgba(23,10,13,.3) 55%,rgba(23,10,13,0))}
+.hero2 .sh{background:linear-gradient(0deg,rgba(11,11,13,.96) 0%,rgba(11,11,13,.8) 36%,rgba(11,11,13,0) 72%)}
+.cov .g{background:linear-gradient(0deg,rgba(11,11,13,.94) 0%,rgba(11,11,13,.3) 55%,rgba(11,11,13,0))}
 .cov small{color:#E6DACE}
 .sbanner{border-radius:20px}
 
@@ -61,7 +61,7 @@ input[type=text],input[type=number],input[type=search],input[type=url],textarea{
 .nav button span{display:inline}
 .nav button svg.i{width:22px;height:22px}
 .nav button[aria-current="page"]{background:var(--vidrio-on);color:var(--ink);width:auto;padding:0;font-weight:600}
-:root[data-theme="light"] .nav .in{box-shadow:inset 0 0 0 1px var(--line2),0 10px 28px rgba(70,20,28,.16)}
+:root[data-theme="light"] .nav .in{box-shadow:inset 0 0 0 1px var(--line2),0 10px 28px rgba(0,0,0,.16)}
 :root[data-theme="light"] .nav button[aria-current="page"]{color:var(--accent)}
 .toast{bottom:calc(96px + var(--sab))}
 
@@ -73,7 +73,7 @@ input[type=text],input[type=number],input[type=search],input[type=url],textarea{
 
 /* entrada */
 .login{gap:0;justify-content:space-between;min-height:calc(100vh - 40px - var(--sat) - var(--sab));min-height:calc(100dvh - 40px - var(--sat) - var(--sab));position:relative}
-.login::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 22%,rgba(163,43,65,.5) 0%,rgba(23,10,13,0) 70%)}
+.login::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 22%,rgba(163,43,65,.5) 0%,rgba(11,11,13,0) 70%)}
 :root[data-theme="light"] .login::before{background:radial-gradient(90% 46% at 50% 22%,rgba(163,43,65,.16) 0%,rgba(250,244,234,0) 70%)}
 .login .marca{display:flex;flex-direction:column;align-items:center;gap:22px;margin-top:14vh}
 .login .marca img{width:124px;height:124px;border-radius:22.5%;box-shadow:0 18px 50px rgba(0,0,0,.5)}
@@ -83,7 +83,7 @@ input[type=text],input[type=number],input[type=search],input[type=url],textarea{
 .login .pie h1{margin:0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
 .login .pie .hint{margin:0 0 12px;font-size:15px;line-height:21px;color:var(--ink2);text-wrap:balance}
 .login .apple{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-:root[data-theme="light"] .login .apple{background:#1B0D10;color:#fff;border-color:#1B0D10}
+:root[data-theme="light"] .login .apple{background:#111113;color:#fff;border-color:#111113}
 
 /* rango de perseverancia (2.0): insignia de PixelLab, tres puntitos de subnivel y escalera de ocho */
 img.escudo{image-rendering:pixelated;display:block;flex:none}
@@ -93,7 +93,7 @@ img.escudo{image-rendering:pixelated;display:block;flex:none}
 .rgd i.on{background:var(--accent)}
 .rgi.ch .rgd i{width:4px;height:4px}
 .rangoc{background:linear-gradient(160deg,rgba(163,43,65,.34) 0%,var(--surface) 70%)}
-:root[data-theme="light"] .rangoc{background:linear-gradient(160deg,rgba(163,43,65,.1) 0%,var(--surface) 70%)}
+:root[data-theme="light"] .rangoc{background:linear-gradient(160deg,rgba(163,43,65,.05) 0%,var(--surface) 70%)}
 .rangoc .rgtop{gap:12px}
 .rangoc .rgtop .n b{font-size:22px;line-height:28px;font-weight:700}
 .rangoc .rgtop .pt{flex:none;text-align:right}
@@ -103,7 +103,7 @@ img.escudo{image-rendering:pixelated;display:block;flex:none}
 .rgesc span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;line-height:14px;color:var(--muted)}
 .rgesc span.falta img{opacity:.5}
 .rgesc span.yo{color:var(--ink);font-weight:600}
-.rgesc span.yo img{filter:drop-shadow(0 0 7px rgba(255,244,210,.55))}
+.rgesc span.yo img{filter:drop-shadow(0 0 7px rgba(242,181,68,.55))}
 .rangoc .rgdes{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* interruptor estilo iOS (Más) */
@@ -112,26 +112,26 @@ img.escudo{image-rendering:pixelated;display:block;flex:none}
 .swt::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .15s}
 .swt[aria-checked="true"]{background:var(--rojo)}
 .swt[aria-checked="true"]::after{transform:translateX(20px)}
-:root[data-theme="light"] .swt{background:rgba(70,20,28,.18)}
+:root[data-theme="light"] .swt{background:rgba(0,0,0,.18)}
 :root[data-theme="light"] .swt[aria-checked="true"]{background:var(--brand)}
 .recl{margin-top:6px}
 .grow .rgk{width:34px}
 
 /* Tu año con Dios: cada historia conserva su color y termina en el bordó de la app */
-.story{color:var(--ink,#FBF3E4)}
-.story::before{background:radial-gradient(90% 60% at 50% 0%,rgba(255,244,210,.16),transparent 60%)}
-.story.bg-portada,.story.bg-final{background:linear-gradient(180deg,#7A2233,#3A1620 60%,#170A0D)}
-.story.bg-dias{background:linear-gradient(180deg,#1B2A4A,#150F1E 60%,#170A0D)}
-.story.bg-racha{background:linear-gradient(180deg,#5A2A0E,#2A1408 60%,#170A0D)}
-.story.bg-rosario{background:linear-gradient(180deg,#2A1A4A,#1A0E24 60%,#170A0D)}
-.story.bg-evangelio{background:linear-gradient(180deg,#143A34,#13191A 60%,#170A0D)}
-.story.bg-examen{background:linear-gradient(180deg,#3A2A14,#1E140C 60%,#170A0D)}
-.story.bg-oracion{background:linear-gradient(180deg,#4A1E3A,#26101E 60%,#170A0D)}
-.story.bg-momento{background:linear-gradient(180deg,#2E3E66,#19182A 60%,#170A0D)}
-.story.bg-mes{background:linear-gradient(180deg,#1E4A2A,#132016 60%,#170A0D)}
-.story.bg-habitos,.story.bg-virtud{background:linear-gradient(180deg,#8A2638,#3A1018 60%,#170A0D)}
-.story.bg-novenas{background:linear-gradient(180deg,#4A3A0E,#241A0A 60%,#170A0D)}
-.story.bg-medallas{background:linear-gradient(180deg,#3A3A42,#1E181C 60%,#170A0D)}
+.story{color:var(--ink,#F4F2ED)}
+.story::before{background:radial-gradient(90% 60% at 50% 0%,rgba(242,181,68,.16),transparent 60%)}
+.story.bg-portada,.story.bg-final{background:linear-gradient(180deg,#7A2233,#3A1620 60%,#0B0B0D)}
+.story.bg-dias{background:linear-gradient(180deg,#1B2A4A,#150F1E 60%,#0B0B0D)}
+.story.bg-racha{background:linear-gradient(180deg,#5A2A0E,#2A1408 60%,#0B0B0D)}
+.story.bg-rosario{background:linear-gradient(180deg,#2A1A4A,#1A0E24 60%,#0B0B0D)}
+.story.bg-evangelio{background:linear-gradient(180deg,#143A34,#13191A 60%,#0B0B0D)}
+.story.bg-examen{background:linear-gradient(180deg,#3A2A14,#1E140C 60%,#0B0B0D)}
+.story.bg-oracion{background:linear-gradient(180deg,#4A1E3A,#26101E 60%,#0B0B0D)}
+.story.bg-momento{background:linear-gradient(180deg,#2E3E66,#19182A 60%,#0B0B0D)}
+.story.bg-mes{background:linear-gradient(180deg,#1E4A2A,#132016 60%,#0B0B0D)}
+.story.bg-habitos,.story.bg-virtud{background:linear-gradient(180deg,#8A2638,#3A1018 60%,#0B0B0D)}
+.story.bg-novenas{background:linear-gradient(180deg,#4A3A0E,#241A0A 60%,#0B0B0D)}
+.story.bg-medallas{background:linear-gradient(180deg,#3A3A42,#1E181C 60%,#0B0B0D)}
 
 /* medidas de botones 2.0 en todos los rincones (pisan las fijas de app.css) */
 .ghost,.iconbtn,.mini{height:44px!important}
@@ -142,17 +142,17 @@ img.escudo{image-rendering:pixelated;display:block;flex:none}
 .bibq input,.bibq .primary{height:54px!important}
 form.add2 .tadd{height:44px!important}
 .gbot button{height:54px!important}
-.story .sbody .eyebrow{color:#E6CFC8}
+.story .sbody .eyebrow{color:#E8E2D8}
 .story .sbody h2{font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.01em;max-width:14ch}
-.story .sbody .num{font-size:112px;font-weight:700;letter-spacing:-.03em;color:#FFF4D2;text-shadow:0 0 40px rgba(255,244,210,.3)}
-.story .sbody .big{font-size:76px;font-weight:700;letter-spacing:-.02em;color:#FFF4D2;background:none;border:0;box-shadow:none;padding:0}
+.story .sbody .num{font-size:112px;font-weight:700;letter-spacing:-.03em;color:#F2B544;text-shadow:0 0 40px rgba(242,181,68,.3)}
+.story .sbody .big{font-size:76px;font-weight:700;letter-spacing:-.02em;color:#F2B544;background:none;border:0;box-shadow:none;padding:0}
 .story .sbody .sub{font-weight:400}
-.card.anioc{background:linear-gradient(135deg,rgba(163,43,65,.3),var(--surface) 70%)}
+.card.anioc{background:linear-gradient(135deg,rgba(163,43,65,.14),var(--surface) 70%)}
 .card.gali{background:linear-gradient(135deg,rgba(163,43,65,.26),var(--surface))}
-.card.grupoc.port .eyebrow,.card.grupoc .mnue{color:#FFF4D2!important}
-.ins.eq{background:linear-gradient(160deg,#8A2638,#5A1524);border-color:#A32B41;color:#FFF4D2}
-.big{background:radial-gradient(circle at 50% 42%,rgba(163,43,65,.3) 0%,var(--surface) 64%)}
-:root[data-theme="light"] .big{background:radial-gradient(circle at 50% 42%,rgba(163,43,65,.1) 0%,var(--surface) 64%)}
+.card.grupoc.port .eyebrow,.card.grupoc .mnue{color:#F2B544!important}
+.ins.eq{background:linear-gradient(160deg,#8A2638,#5A1524);border-color:#A32B41;color:#F2B544}
+.big{background:radial-gradient(circle at 50% 42%,rgba(163,43,65,.14) 0%,var(--surface) 64%)}
+:root[data-theme="light"] .big{background:radial-gradient(circle at 50% 42%,rgba(163,43,65,.05) 0%,var(--surface) 64%)}
 .novmas{display:flex;justify-content:center;align-items:center;gap:8px;height:48px;margin-top:18px;text-decoration:none}
 a.libro{text-decoration:none}
 
@@ -220,7 +220,7 @@ a.libro{text-decoration:none}
 .hero2 .tx.hecho .eyebrow{display:flex;align-items:center;gap:6px;color:var(--oro)}.hero2 .tx.hecho .eyebrow svg.i{width:15px;height:15px}
 .hab .hajuste,.hab .hvirt{padding-left:0}
 /* 2.3 · lo ya rezado hoy: tilde dorado en la esquina de la portada */
-.cov .covok{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:999px;background:var(--oro);color:#170A0D;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.cov .covok{position:absolute;top:10px;right:10px;z-index:2;width:28px;height:28px;border-radius:999px;background:var(--oro);color:#0B0B0D;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .cov .covok svg.i{width:16px;height:16px;stroke-width:2.6}
 .card.lhnow .ck.on{width:32px;height:32px;border-radius:999px;flex:none}
 /* 2.3 · Liturgia de las Horas: qué es y para qué sirve */
@@ -228,9 +228,9 @@ a.libro{text-decoration:none}
 .lhque summary b{flex:1;font-weight:600}.lhque[open] summary .muted svg{transform:rotate(180deg)}
 .lhque p{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink)}
 /* 2.3 · avisos de actualización */
-.aviso-nueva{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--surface,#241116);border:1px solid var(--oro-line);box-shadow:0 10px 30px rgba(0,0,0,.45);color:var(--ink);font-size:14px}
+.aviso-nueva{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--surface,#151518);border:1px solid var(--oro-line);box-shadow:0 10px 30px rgba(0,0,0,.45);color:var(--ink);font-size:14px}
 .aviso-nueva span{flex:1;display:flex;align-items:center;gap:8px}.aviso-nueva svg.i{color:var(--oro);width:18px;height:18px}
-.aviso-nueva button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;background:var(--accent);color:#170A0D;cursor:pointer}
+.aviso-nueva button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:13.5px;background:var(--accent);color:#0B0B0D;cursor:pointer}
 .nov-lista .card{margin-bottom:12px}.nov-lista ul{margin:8px 0 0;padding-left:18px}.nov-lista li{margin:6px 0;line-height:1.45}
 /* 2.3 · edades del personaje: cuatro botones en una fila */
 .seg.edad button{font-size:13.5px;padding-left:4px;padding-right:4px}
