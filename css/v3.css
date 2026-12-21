@@ -187,3 +187,16 @@ body.sobrio .cov.mini b{font-size:15.5px}
 :root[data-theme="light"][data-acento="liturgico"][data-lit="r"]{--accent:#B0302C;--accent-dim:rgba(176,48,44,.1);--accent-line:rgba(176,48,44,.45);--ok:#B0302C}
 :root[data-acento="liturgico"][data-lit="p"]{--accent:#F2A9C4;--accent-dim:rgba(242,169,196,.12);--accent-line:rgba(242,169,196,.45);--ok:#F2A9C4}
 :root[data-theme="light"][data-acento="liturgico"][data-lit="p"]{--accent:#B03A6B;--accent-dim:rgba(176,58,107,.1);--accent-line:rgba(176,58,107,.45);--ok:#B03A6B}
+
+/* 2.32 (una usuaria: «pasar el compañero a otro lado porque tapa el fondo»): el acompañante va abajo a la izquierda, en la esquina,
+   y el personaje apenas a la derecha del centro; así queda libre el medio y la derecha de la escena (en Hoy y en Yo) */
+.hero2:not(.sob){container-type:inline-size}
+.hero2:not(.sob) .pjbtn.conmasc{transform:translateX(-98px)}
+.hero2:not(.sob) .pjbtn .masc{left:calc(102px - 50cqw)!important;bottom:-2px;width:128px;height:128px}
+.hero2:not(.sob) .pjbtn.conmasc::before{width:120px;left:50%}
+#pjsec.yohero.conmasc canvas.pj{left:calc(50% - 98px)}
+#pjsec.yohero .masc{left:4px;right:auto}
+#pjsec.yohero.conmasc::after{margin-left:-28px}
+
+/* 2.32 · los avisos (toasts) de más de una línea: caja con esquinas suaves, no una píldora que se come las letras */
+.toast{border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.35;text-align:left;width:max-content;max-width:min(360px,calc(100vw - 40px))}
