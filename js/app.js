@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.32";
+export const VERSION="2.33";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -244,7 +244,7 @@ function navTab(v){ try{ const st=navEstado(); if(st.hoja) return;
 function navHojaAbre(){ try{ if(!navEstado().hoja) history.pushState({hoja:1,tab:navEstado().tab||null},""); }catch(e){} }
 function navHojaCierra(){ try{ if(navEstado().hoja){ navMudo++; history.back(); } }catch(e){} }
 window.addEventListener("popstate",e=>{ if(navMudo>0){ navMudo--; return; } const st=e.state||{};
-  if(sheet){ closeSheet(true); return; }
+  if(sheet){ if(!rosEnCurso()&&hojaAtras()){ navHojaAbre(); return; } closeSheet(true); return; }
   if(document.querySelector(".dlg,.consent")) return;
   const v=st.tab||"hoy"; if(ready&&v!==view) irA(v,true); });
 try{ if("scrollRestoration" in history) history.scrollRestoration="manual"; if(history.state) history.replaceState(null,""); }catch(e){}
@@ -571,12 +571,13 @@ function rezarItems(){ const d=dayOf(hoy()); const nv=novenaEnCurso(); const lh=
    ["cancionero","cancionero","Cancionero","Cantos con acordes"+(esPlus()?"":" · Scaeli+")],
    ["confesion","confesion","Confesión","Los pasos y el examen"],
    ["misa","misa","La Misa de hoy","Guía del celebrante y lecturas"],
-   ["santoral","santo","Santoral","Todos los santos del año"]].filter(Boolean);
+   ["santoral","santo","Santoral","Todos los santos del año"],
+   ["notas","diario","Mis notas",notasL().length?notasL().length+(notasL().length===1?" nota":" notas")+" · tu libro de oración":"Tu libro de oración: lo que no querés olvidar"]].filter(Boolean);
   const hecho={rosario:d.r,evangelio:d.e,examen:d.x,palabra:palHecha(d),horas:Object.values(d.h||{}).some(Boolean)}; T.forEach(x=>{ x[6]=!!hecho[x[0]]; }); return T; }
 function renderRezar(){ const T=rezarItems(), by={}; T.forEach(x=>{ by[x[0]]=x; });
   // 2.28: como Hallow: una tarjeta destacada y, debajo, secciones con carrusel (el dibujo arriba, el título abajo)
   const dest=by.camino||by.rosario, usados=new Set([dest[0]]);
-  const G=[["Para hoy",["evangelio","palabra","horas","examen","misa"]],["Rezar",["rosario","oraciones","novenas","adoracion","musica","confesion"]],["Para ir más hondo",["retiros","biblia","libros","cancionero","santoral"]]];
+  const G=[["Para hoy",["evangelio","palabra","horas","examen","misa"]],["Rezar",["rosario","oraciones","novenas","adoracion","musica","confesion"]],["Para ir más hondo",["retiros","notas","biblia","libros","cancionero","santoral"]]];
   G.forEach(g=>g[1].forEach(k=>{ if(by[k]&&!usados.has(k)) usados.add(k); }));
   const resto=T.filter(x=>!usados.has(x[0])).map(x=>x[0]); if(resto.length) G[2][1]=G[2][1].concat(resto);
   const sec=(t,ks)=>{ const L=ks.map(k=>by[k]).filter(x=>x&&x!==dest); return L.length?'<section class="rsec"><h2 class="rsect">'+t+'</h2><div class="carr">'+L.map(x=>cov(x[0],x[1],x[2],x[3],x[6],"mini",x[5])).join("")+'</div></section>':""; };
@@ -1728,18 +1729,22 @@ function shDonar(){ const nat=esNativo(), D=sheet.dons;
    '</div><button class="primary ink" data-a="cerrar">Volver</button>'; }
 
 /* ── el panel inferior: las oraciones, el rosario, las horas, el examen… ── */
+let sheetPila=[];
+function hojaAtras(){ if(!sheetPila.length) return false; if(sheet&&sheet.timer) clearTimeout(sheet.timer); sheet=sheetPila.pop(); htmlHoja=null; renderSheet(); return true; }
 function openSheet(s){ if(s&&s.view==="grupo"&&!s.gt&&!s.m&&enGrupo()){ if(sheet) closeSheet(); irA("grupo"); return; }   /* 2.31 (Lorenzo: «entrar al chat directamente es raro»): con grupo, se entra a la pantalla Grupo; el chat se abre desde ahí */
-  if(!sheet){ lugarPrevio=Math.round(window.scrollY); navHojaAbre(); } sheet=s; htmlHoja=null; $("#scrim").hidden=false; $("#sheet").hidden=false; document.body.classList.add("conhoja"); renderSheet(); }
+  if(!sheet){ lugarPrevio=Math.round(window.scrollY); navHojaAbre(); }
+  else if(s&&s.view!==sheet.view){ sheetPila.push(sheet); if(sheetPila.length>8) sheetPila.shift(); }   /* 2.33 (Lorenzo: «que en todas las pantallas se pueda volver para atrás»): la hoja de antes queda guardada y «‹» vuelve a ella */
+  sheet=s; htmlHoja=null; $("#scrim").hidden=false; $("#sheet").hidden=false; document.body.classList.add("conhoja"); renderSheet(); }
 function closeSheet(deAtras){ if(sheet&&sheet.timer) clearTimeout(sheet.timer); if(deAtras!==true) navHojaCierra(); document.body.classList.remove("conhoja");
   if(sheet){ const yPrev=lugarPrevio, vPrev=view; requestAnimationFrame(()=>{ if(!sheet&&view===vPrev&&Math.abs(window.scrollY-yPrev)>2) window.scrollTo(0,yPrev); }); }
-  sheet=null; htmlHoja=null; rosVozSeguir(); if(musicaEstado()) musChip(); $("#scrim").hidden=true; $("#sheet").hidden=true; $("#sheet").classList.remove("full"); document.body.classList.remove("enfoque"); render(); }
+  sheet=null; sheetPila=[]; htmlHoja=null; rosVozSeguir(); if(musicaEstado()) musChip(); $("#scrim").hidden=true; $("#sheet").hidden=true; $("#sheet").classList.remove("full"); document.body.classList.remove("enfoque"); render(); }
 function renderSheet(){ if(!sheet) return; if(sheet.view==="grupo"&&!sheet.gt&&!sheet.m&&enGrupo()){ closeSheet(); irA("grupo"); return; }   /* 2.31: al quedar adentro de un grupo, a la pantalla Grupo (no al chat) */
-  const S={tienda:shTienda,lucha:shLucha,vicsos:shVicSos,fondo:shFondo,comofunciona:shComoFunciona,hoyEdit:shHoyEdit,palabra:shPalabra,album:shAlbum,sobre:shSobre,figu:shFigu,diploma:shDiploma,hora:shHora,evangelio:shEvangelio,rosario:shRosario,horas:shHoras,hora_lh:shHoraLH,oraciones:shOraciones,oracion:shOracion,novenas:shNovenas,novena:shNovena,examen:shExamen,confesion:shConfesion,misa:shMisa,santo:shSanto,santoral:shSantoral,lectio:shLectio,adoracion:shAdoracion,adoraciones:shAdoraciones,lectioGuia:shLectioGuia,creditos:shCreditos,novedades:shNovedades,modo:shModo,exConf:shExConf,biblia:shBiblia,progreso:shProgreso,camino:shCamino,anio:shAnio,retiros:shRetiros,retiro:shRetiro,diario:shDiario,musica:shMusica,grupo:shGrupo,biblioteca:shBiblioteca,libros:shLibros,libro:shLibro,catecismo:shCatecismo,encuentro:shEncuentro,cancionero:CANC.shCancionero,canto:CANC.shCanto,cantoEd:CANC.shCantoEd,orar:shOrar,misOraciones:shMisOraciones,plus:shPlus,donar:shDonar,borrar:shBorrar}[sheet.view];
+  const S={tienda:shTienda,lucha:shLucha,vicsos:shVicSos,fondo:shFondo,comofunciona:shComoFunciona,hoyEdit:shHoyEdit,palabra:shPalabra,album:shAlbum,sobre:shSobre,figu:shFigu,diploma:shDiploma,hora:shHora,evangelio:shEvangelio,rosario:shRosario,horas:shHoras,hora_lh:shHoraLH,oraciones:shOraciones,oracion:shOracion,novenas:shNovenas,novena:shNovena,examen:shExamen,confesion:shConfesion,misa:shMisa,santo:shSanto,santoral:shSantoral,lectio:shLectio,adoracion:shAdoracion,adoraciones:shAdoraciones,notas:shNotas,nota:shNota,lectioGuia:shLectioGuia,creditos:shCreditos,novedades:shNovedades,modo:shModo,exConf:shExConf,biblia:shBiblia,progreso:shProgreso,camino:shCamino,anio:shAnio,retiros:shRetiros,retiro:shRetiro,diario:shDiario,musica:shMusica,grupo:shGrupo,biblioteca:shBiblioteca,libros:shLibros,libro:shLibro,catecismo:shCatecismo,encuentro:shEncuentro,cancionero:CANC.shCancionero,canto:CANC.shCanto,cantoEd:CANC.shCantoEd,orar:shOrar,misOraciones:shMisOraciones,plus:shPlus,donar:shDonar,borrar:shBorrar}[sheet.view];
   const hh=S?S():""; if(quietoAhora&&hh===htmlHoja) return;   // 2.4: si la hoja no cambió, no se toca (sin parpadeo ni saltos)
   htmlHoja=hh; $("#sheetIn").innerHTML=hh; pintarPersonajes(); cartasAjustar(); $("#sheet").classList.toggle("short",!!sheet.short); $("#sheet").classList.toggle("full",!!sheet.full); document.body.classList.toggle("enfoque",!!sheet.full); const sc=$("#sheet .scroll"); if(sc&&sheet.top!==false) sc.scrollTop=0; rosVozSeguir(); if(musicaEstado()) musChip(); }
 let quietoAhora=false, htmlHoja=null;
 function renderSheetQuieto(){ const sc=$("#sheet .scroll"), y=sc?sc.scrollTop:0; quietoAhora=true; try{ renderSheet(); }finally{ quietoAhora=false; } const s2=$("#sheet .scroll"); if(s2&&s2!==sc) s2.scrollTop=y; }
-const shTop=(t,sub)=>'<h3><span>'+t+(sub?'<small class="muted" style="display:block;font-size:12px;font-weight:400;letter-spacing:0">'+sub+'</small>':'')+'</span><button class="iconbtn ghost" data-a="cerrar" aria-label="Cerrar">'+ic("x")+'</button></h3>';
+const shTop=(t,sub)=>'<h3><span>'+t+(sub?'<small class="muted" style="display:block;font-size:12px;font-weight:400;letter-spacing:0">'+sub+'</small>':'')+'</span>'+(sheetPila.length?'<button class="iconbtn ghost shback" data-a="atras" aria-label="Volver">'+ic("left")+'</button>':'')+'<button class="iconbtn ghost" data-a="cerrar" aria-label="Cerrar">'+ic("x")+'</button></h3>';
 const intHTML=()=>intents.length?'<p class="hint">'+ic("heart")+' Tus intenciones: '+intents.map(esc).join(" · ")+'</p>':'';
 
 const amen='<button class="primary" data-a="AOK">Amén</button>';
@@ -1829,7 +1834,7 @@ function shBorrar(){ const cuenta=sheet.p==="cuenta", local=backend&&backend.mod
   return shTop(t,"Pensalo un momento")+'<div class="scroll"><p class="texto">'+esc(txt)+'</p>'+(sheet.err?'<p class="hint" style="color:var(--rojo,#d66)">'+esc(sheet.err)+'</p>':'')+'</div>'+
    '<div class="grid2"><button class="ghost g" data-a="cerrar">Cancelar</button><button class="primary peligro" data-a="borrarOk"'+(sheet.busy?' disabled':'')+'>'+(sheet.busy?"Borrando…":"Borrar")+'</button></div>'; }
 /* pantalla completa (Lectio, Examen, hoja de confesión): una cosa por pantalla, sin menús */
-const fullTop=(i,n,t)=>'<div class="ftop"><button class="iconbtn ghost g" data-a="cerrar" aria-label="Salir">'+ic("x")+'</button><div class="fprog">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?"ya":k===i?"on":"")+'"></i>').join("")+'</div><span class="ft">'+esc(t||"")+'</span></div>';
+const fullTop=(i,n,t)=>'<div class="ftop">'+(sheetPila.length?'<button class="iconbtn ghost g" data-a="atras" aria-label="Volver">'+ic("left")+'</button>':'<button class="iconbtn ghost g" data-a="cerrar" aria-label="Salir">'+ic("x")+'</button>')+'<div class="fprog">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?"ya":k===i?"on":"")+'"></i>').join("")+'</div><span class="ft">'+esc(t||"")+'</span></div>';
 const fullPie=(atras,sigA,sigTxt,sigP)=>'<div class="fpie">'+(atras?'<button class="lnk" '+atras+'>'+ic("left")+' Atrás</button>':'<span></span>')+'<button class="primary" data-a="'+sigA+'"'+(sigP!=null?' data-p="'+sigP+'"':'')+'>'+sigTxt+'</button></div>';
 function shLectio(){ const ev=evHoy, p=sheet.lp||0, d=dayOf(hoy()), cita=ev?citaCorta(ev.evangelio.cita):"", txt=ev?ev.evangelio.texto:"";
   const N=5, nom=["Antes de empezar","Leer","Meditar","Rezar","Contemplar"][p];
@@ -1852,12 +1857,42 @@ const ADO_PASOS=[
  ["Pedir","Presentale a Jesús lo que llevás: tu familia, tus amigos, tus enfermos, los que sufren, tu propia lucha. Él ya lo sabe; igual le gusta que se lo cuentes."],
  ["Despedirte","Antes de irte, ofrecele lo que escribiste y lo que viviste. Jesús, quedate en mi corazón, y que yo te lleve a los demás. Amén."]];
 const ADO_PLACE=["","Lo que quiero decirle a Jesús, o lo que siento…","Gracias, Jesús, por…","Lo que me va diciendo en el silencio…","Le pido por…","Lo que me llevo de este rato…"];
+/* 2.33 (Lorenzo: «cuando salís de la adoración y escribiste pero querés ir a leer el Evangelio, se borra todo»): lo escrito y el paso
+   quedan guardados en este teléfono como borrador del día, y al volver a entrar seguís donde estabas; «Amén» lo guarda y lo borra */
+const adoBorrador=()=>{ try{ const B=JSON.parse(localStorage.getItem("daily_ado_borrador")||"null"); return B&&B.f===hoy()&&(String(B.atxt||"").trim()||B.ap)?B:null; }catch(e){ return null; } };
+function adoBorradorGuardar(){ try{ if(sheet&&sheet.view==="adoracion") localStorage.setItem("daily_ado_borrador",JSON.stringify({f:hoy(),ap:sheet.ap||0,atxt:sheet.atxt||""})); }catch(e){} }
+function adoBorradorBorrar(){ try{ localStorage.removeItem("daily_ado_borrador"); }catch(e){} }
+document.addEventListener("input",e=>{ const t=e.target; if(!t||!sheet) return;
+  if(t.id==="adoTxt"&&sheet.view==="adoracion"){ sheet.atxt=t.value; adoBorradorGuardar(); }
+  else if(sheet.view==="nota"&&(t.id==="notaTi"||t.id==="notaTx")){ sheet[t.id==="notaTi"?"ti":"tx"]=t.value; sheet.cambio=1; }
+  else if(t.id==="notaQ"&&sheet.view==="notas"){ sheet.q=t.value; renderSheetQuieto(); const q=$("#notaQ"); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } } });
+
+/* 2.33 (Lorenzo: «agregar la opción de libro de oración o notas»): Mis notas, un cuaderno propio (frases, propósitos, lo que te dijo
+   un sacerdote, una oración tuya). Se guarda en el perfil (profile.notas = [{id, ti, tx, f}]), que ya se sincroniza entre dispositivos. */
+const notasL=()=>Array.isArray(profile&&profile.notas)?profile.notas.filter(x=>x&&x.id):[];
+async function notasGuardar(L){ await backend.setDoc("daily_settings/profile",{...(profile||{}),notas:L.slice(0,300)}); }
+async function notaAuto(){ if(!sheet||sheet.view!=="nota"||!sheet.cambio) return; const ti=String(sheet.ti||"").trim().slice(0,80), tx=String(sheet.tx||"").trim().slice(0,6000); sheet.cambio=0;
+  if(!ti&&!tx) return; const L=notasL(), i=L.findIndex(x=>x.id===sheet.id), n={id:sheet.id||Date.now().toString(36),ti,tx,f:Date.now()};
+  if(i>=0) L[i]=n; else L.unshift(n); sheet.id=n.id; await notasGuardar(L); }
+function shNotas(){ const L=notasL().sort((a,b)=>b.f-a.f), q=sinTilde(sheet.q||"").trim(), V=q?L.filter(x=>sinTilde(x.ti+" "+x.tx).includes(q)):L;
+  return shTop("Mis notas","Tu libro de oración: lo que querés guardar")+'<div class="scroll notas">'+
+   '<button class="primary" data-a="notaNueva">'+ic("plus")+' Nueva nota</button>'+
+   (L.length>4?'<input type="search" id="notaQ" placeholder="Buscar en tus notas…" value="'+esc(sheet.q||"")+'">':'')+
+   (V.length?'<div class="list notal">'+V.map(x=>'<button class="row" data-a="notaAbrir" data-p="'+esc(x.id)+'"><span class="n"><b>'+esc(x.ti||String(x.tx).split("\n")[0].slice(0,60)||"Sin título")+'</b><small>'+esc(fLarga(new Date(x.f).toISOString().slice(0,10)))+(x.tx&&x.ti?' · '+esc(String(x.tx).replace(/\s+/g," ").slice(0,70)):'')+'</small></span>'+ic("right")+'</button>').join("")+'</div>'
+    :(L.length?'<p class="hint">No hay notas con esa palabra.</p>':'<p class="hint">Escribí lo que no querés olvidar: una frase del Evangelio, un propósito, lo que te dijo un sacerdote, una oración tuya. Queda solo para vos.</p>'))+'</div>'; }
+function shNota(){ const n=notasL().find(x=>x.id===sheet.id);
+  if(sheet.ti==null){ sheet.ti=n?n.ti:""; sheet.tx=n?n.tx:""; }
+  return shTop(n?"Tu nota":"Nueva nota",n?"Escrita el "+esc(fLarga(new Date(n.f).toISOString().slice(0,10))):"Se guarda sola al volver")+'<div class="scroll nota">'+
+   '<input type="text" id="notaTi" maxlength="80" placeholder="Título" value="'+esc(sheet.ti||"")+'">'+
+   '<textarea id="notaTx" placeholder="Escribí acá…">'+esc(sheet.tx||"")+'</textarea>'+
+   (n?'<button class="lnk notaborrar" data-a="notaBorrar" data-p="'+esc(n.id)+'">'+ic("trash")+' Borrar esta nota</button>':'')+
+   '</div><button class="primary" data-a="notaListo">Guardar</button>'; }
 const adoLista=d=>Array.isArray(d&&d.ado)?d.ado.filter(x=>x&&String(x.t||"").trim()):[];
 function adoHoyN(){ return adoLista(dayOf(hoy())).length; }
 function adoTodas(){ const out=[]; Object.keys(days).filter(f=>/^\d{4}-\d\d-\d\d$/.test(f)).forEach(f=>adoLista(days[f]).forEach((x,i)=>out.push({f,i,h:x.h||"",t:String(x.t).trim()}))); return out.sort((a,b)=>a.f===b.f?String(b.h).localeCompare(String(a.h)):(a.f<b.f?1:-1)); }
 function shAdoracion(){ const p=sheet.ap||0, N=ADO_PASOS.length, P=ADO_PASOS[p]; let c="";
   if(p===0) c='<div class="fcen"><div class="fla">Adoración eucarística</div><p class="fq">Jesús, aquí estoy.</p><p class="fhint">'+esc(P[1])+'</p>'+(adoTodas().length?'<button class="lnk" data-a="adoHist">'+ic("book")+' Mis adoraciones · '+adoTodas().length+'</button>':'')+'</div>';
-  else { c='<div class="fla">'+p+' · '+esc(P[0])+'</div><p class="'+(p===1||p===5?'ftexto':'fhint')+'">'+esc(P[1])+'</p>'+(p===3?'<div class="respira" aria-hidden="true"></div>':'')+
+  else { c='<div class="fla">'+p+' · '+esc(P[0])+'</div><p class="'+(p===1||p===5?'ftexto':'fhint')+'">'+esc(P[1])+'</p>'+(p===3?'<div class="respira" aria-hidden="true"></div>':'')+(p===3||p===2?'<button class="lnk adoev" data-a="evangelio">'+ic("book")+' Leer el Evangelio de hoy</button>':'')+
     '<textarea class="fta" id="adoTxt" placeholder="'+esc(ADO_PLACE[p])+'">'+esc(sheet.atxt||"")+'</textarea><p class="fhint" style="margin-top:6px">Lo que escribas queda solo para vos.</p>'; }
   return fullTop(p,N,P[0])+'<div class="scroll fcuerpo">'+c+'</div>'+fullPie(p>0?'data-a="adoPaso" data-p="-1"':'data-a="cerrar"',p<N-1?"adoPaso":"adoOk",p===0?"Empezar":p<N-1?"Seguir":"Amén",p<N-1?1:null); }
 function shAdoraciones(){ const L=adoTodas(); let mes="", h=shTop("Mis adoraciones","Lo que le dijiste a Jesús y lo que te dijo")+'<div class="scroll">';
@@ -2250,9 +2285,14 @@ const ACC={ ...CANC.ACC,
   lectio(){ let vista=false; try{ vista=localStorage.getItem("daily_lecguia")==="1"; localStorage.setItem("daily_lecguia","1"); }catch(e){}
     openSheet(vista?{view:"lectio",lp:0,full:1}:{view:"lectioGuia",desde:1}); },
   yoTab(p){ if(YO_TABS.some(x=>x[0]===p)){ yoTabSel=p; render(); } },
-  adoracion(){ openSheet({view:"adoracion",ap:0,atxt:"",full:1}); }, adoHist(){ openSheet({view:"adoraciones"}); },
-  adoPaso(p){ const t=$("#adoTxt"); if(t) sheet.atxt=t.value; sheet.ap=Math.max(0,Math.min(ADO_PASOS.length-1,(sheet.ap||0)+(+p))); renderSheet(); },
-  async adoOk(){ const t=(($("#adoTxt")||{}).value||sheet.atxt||"").trim(); if(t){ const L=adoLista(dayOf(hoy())).slice(), n=new Date(); L.push({h:String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),t}); await setDay(hoy(),{ado:L,t:Date.now()}); } closeSheet(); toast(t?"Guardado. Que Jesús te acompañe":"Que Jesús te acompañe"); },
+  adoracion(){ const B=adoBorrador(); openSheet({view:"adoracion",ap:B?Math.min(B.ap||0,ADO_PASOS.length-1):0,atxt:B?B.atxt||"":"",full:1}); if(B&&String(B.atxt||"").trim()) toast("Seguís donde estabas"); },
+  notas(){ openSheet({view:"notas"}); },
+  notaNueva(){ openSheet({view:"nota",id:null}); },
+  notaAbrir(p){ openSheet({view:"nota",id:p}); },
+  async notaListo(){ const a=$("#notaTi"), b=$("#notaTx"); if(a) sheet.ti=a.value; if(b) sheet.tx=b.value; sheet.cambio=1; const hay=String(sheet.ti||"").trim()||String(sheet.tx||"").trim(); await notaAuto(); if(!hojaAtras()) closeSheet(); if(hay) toast("Nota guardada"); },
+  async notaBorrar(p){ if(!(await confirmar("¿Borrar esta nota?","No se puede recuperar.","Borrar"))) return; sheet.cambio=0; await notasGuardar(notasL().filter(x=>x.id!==p)); if(!hojaAtras()) closeSheet(); toast("Nota borrada"); }, adoHist(){ openSheet({view:"adoraciones"}); },
+  adoPaso(p){ const t=$("#adoTxt"); if(t) sheet.atxt=t.value; sheet.ap=Math.max(0,Math.min(ADO_PASOS.length-1,(sheet.ap||0)+(+p))); adoBorradorGuardar(); renderSheet(); },
+  async adoOk(){ const t=(($("#adoTxt")||{}).value||sheet.atxt||"").trim(); if(t){ const L=adoLista(dayOf(hoy())).slice(), n=new Date(); L.push({h:String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0"),t}); await setDay(hoy(),{ado:L,t:Date.now()}); } adoBorradorBorrar(); closeSheet(); toast(t?"Guardado. Que Jesús te acompañe":"Que Jesús te acompañe"); },
   async adoBorrar(p){ const [f,i]=String(p).split("|"); const L=adoLista(days[f]).slice(); L.splice(+i,1); await setDay(f,{ado:L,t:Date.now()}); renderSheet(); },
   lecGuia(){ openSheet({view:"lectioGuia"}); }, creditos(){ openSheet({view:"creditos"}); }, lectioYa(){ openSheet({view:"lectio",lp:0,full:1}); }, lecPaso(p){ const t=$("#lecTxt"); if(t) sheet.ltxt=t.value; sheet.lp=Math.max(0,Math.min(4,(sheet.lp||0)+(+p))); renderSheet(); },
   async lecOk(){ const t=($("#lecTxt")||{}).value||sheet.ltxt||""; await setDay(hoy(),{e:1,lec:{t:t.trim()},t:Date.now()}); closeSheet(); amenToast("e"); },
@@ -2397,7 +2437,9 @@ const ACC={ ...CANC.ACC,
   hojaQ(p){ hojaNotas(); const k=exLista()[sheet.p-1].n, i=+p, m=sheet.h.m[k]||(sheet.h.m[k]=[]); const j=m.indexOf(i); if(j>=0) m.splice(j,1); else m.push(i); m.sort((a,b)=>a-b); hojaGuardar(sheet.h); renderSheet(); },
   async hojaBorrar(){ try{ localStorage.removeItem(HOJA_K); }catch(e){} sheet.h={m:{},n:{},u:""}; sheet.p=0; if(await confirmar("¿Ya te confesaste?",sobrio()?"Si hoy te confesaste, lo marcamos en tu día.":"Si hoy te confesaste, lo marcamos y el ánimo vuelve a 100.","Sí, me confesé","Solo borrar")) await marcar("cj"); renderSheet(); toast("Hoja borrada"); }, confNinos(p){ sheet.ninos=p==="1"; renderSheet(); },
   misa(){ openSheet({view:"misa"}); }, async misaOk(){ await marcar("misa"); closeSheet(); amenToast("misa"); },
-  cerrar(){ if(rosEnCurso()) ACC.rosSalir(); else closeSheet(); },
+  cerrar(){ if(rosEnCurso()) ACC.rosSalir(); else { notaAuto(); closeSheet(); } },
+  atras(){ if(rosEnCurso()){ ACC.rosSalir(); return; } notaAuto(); if(!hojaAtras()) closeSheet(); },
+  cerrarTodo(){ if(rosEnCurso()){ ACC.rosSalir(); return; } notaAuto(); closeSheet(); },
   async rosSalir(){ const P=PJ.normal(profile||{}), r=rosario, M=r&&MISTERIOS[r.set], q=P.sx==="f"?"¿Estás segura?":"¿Estás seguro?";
     const donde=r&&r.fase==="decena"&&M?"en el "+["primer","segundo","tercer","cuarto","quinto"][r.mis]+" misterio":"donde lo dejaste";
     if(await confirmar(q,"Tu Rosario queda guardado "+donde+" y podés seguir hoy desde ahí.","Salir","Seguir rezando")) closeSheet(); },
@@ -2574,6 +2616,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.33",["Nuevo: Mis notas, tu libro de oración. Guardá frases, propósitos u oraciones tuyas (en Rezar, «Para ir más hondo»).","Ahora siempre podés volver atrás: si abriste una pantalla desde otra, la flecha «‹» te lleva a la anterior.","Si salís de la Adoración a leer el Evangelio, lo que escribiste te espera al volver.","Mi lucha, más prolija; el chat del grupo se abre como las demás pantallas; y con un color de la app elegido ya no queda nada en bordó."]],
   ["2.32",["Los avisos largos ahora se leen enteros, en una caja prolija.","Tu acompañante va abajo a la izquierda, así se ve mejor el fondo."]],
   ["2.31",["Con Scaeli+, nuevo color de la app «Litúrgico»: cambia solo con el tiempo de la Iglesia (morado en Adviento y Cuaresma, blanco en Navidad y Pascua, verde en el Tiempo Ordinario, rojo en Pentecostés y rosa en Gaudete y Laetare). Lo elegís en Yo, en Color de la app.","Los fondos de tu personaje se ven enteros y nítidos, como una escena.","Al entrar a tu grupo ves primero la pantalla del grupo; el chat se abre desde ahí.","Los colores de la app que ganaste vuelven a aplicarse."]],
   ["2.30",["Tu personaje ahora está parado en su escena, en Hoy y en Yo, y la oración del momento va en su propia tarjeta.","En Yo, el personaje se arma por pestañas: Cuerpo, Pelo, Ropa y Compañía.","Íconos nuevos abajo, que se rellenan al tocarlos, y títulos con letra clásica en toda la app."]],
