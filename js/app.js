@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.35";
+export const VERSION="2.36";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -2631,6 +2631,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.36",["Acomodá a tu personaje: en Yo, tocá «Acomodar» y movelo con el dedo, junto con tu acompañante, y agrandalo o achicalo. Cada fondo recuerda su lugar.","Probátelo: la ropa, los fondos y los acompañantes de Scaeli+ se pueden probar antes de tenerlos.","El pastorcito ya no se ve cortado y la Virgen del Valle quedó centrada."]],
   ["2.35",["Navidad: si leés el Evangelio el 24 o el 25 de diciembre, recibís al Niño Jesús de acompañante, tuyo para siempre (con o sin Scaeli+).","Nuevo fondo de Scaeli+: Noche de Belén.","Ropa nueva de Scaeli+: pastorcito y pastorcita de Belén.","Scaeli+ ahora incluye el acceso anticipado a Scaeli, el juego."]],
   ["2.34",["Ropa nueva para tu personaje: uniforme de colegio y monaguillo/a (gratis) y gaucho/paisana (Scaeli+).","Catorce fondos nuevos para tu personaje: la Basílica de Luján, una capilla en la Quebrada, la pampa, las Misiones jesuíticas, Fátima, Emaús, el Tabor, Roma, Asís y más.","Ocho acompañantes nuevos con Scaeli+: el Cura Brochero, Mama Antula, Ceferino Namuncurá, San Francisco, el Padre Pío, Santa Rosa de Lima, San Juan Pablo II y la Madre Teresa.","Ropa nueva con Scaeli+: abrigo, peregrino, verano y campamento.","El examen de conciencia ya no te deja el propósito anterior: el nuevo lo reemplaza."]],
   ["2.33",["Nuevo: Mis notas, tu libro de oración. Guardá frases, propósitos u oraciones tuyas (en Rezar, «Para ir más hondo»).","Ahora siempre podés volver atrás: si abriste una pantalla desde otra, la flecha «‹» te lleva a la anterior.","Si salís de la Adoración a leer el Evangelio, lo que escribiste te espera al volver.","Mi lucha, más prolija; el chat del grupo se abre como las demás pantallas; y con un color de la app elegido ya no queda nada en bordó."]],
@@ -2716,5 +2717,57 @@ async function ninoRegalar(){ if(!profile||ninoTiene()||!NINO_DIAS.includes(hoy(
     if(!ninoTiene()||!profile) return; const pr={...profile,acomp:profile.acomp==="nino"?null:"nino"}; profile=pr; try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} render(); }; }
 { const renderHoy0=renderHoy; renderHoy=function(){ const h=renderHoy0(); if(!profile||ninoTiene()||!NINO_DIAS.includes(hoy())) return h;
     return '<button class="nino-aviso" data-a="evangelio"><img src="assets/acompanantes/nino.png" width="64" height="64" alt=""><span><b>Leé el Evangelio de hoy y recibí al Niño Jesús</b><small>Un regalo de Navidad que es tuyo para siempre. Solo el 24 y el 25.</small></span>'+ic("right")+'</button>'+h; }; }
+/* 2.36 · ACOMODAR (Lorenzo: «que el usuario mueva el personaje y el acompañante a su gusto, incluso achicarlo… me puse la Basílica de Luján
+   y la tapo toda»). profile.acomodo = {claveDelFondo: {x,y,s,mx,my,ms}}: x/y en fracción del ancho/alto del recuadro, s = escala; m* el acompañante.
+   Cada fondo recuerda el suyo; ACOMODO_DEF es el de entrada, pensado para que se vea lo importante de cada escena. Es gratis. */
+const ACOMODO_DEF={fon_lujan:{x:.2},fon_belen:{x:-.16,s:.9},fon_roma:{x:-.2},fon_nieve:{x:-.16},fon_jardin:{x:.18},plus_escalera:{x:.2},plus_pesebre:{x:.2},plus_catedral:{x:.2}};
+const ACO_LIM={x:[-.45,.45],y:[-.3,.2],s:[.6,1.4]};
+let aco=null;   // mientras se acomoda: {key, sel:"pj"|"masc", v}
+const fondoClave=box=>{ const i=box&&box.querySelector("img.bg"); const m=i&&String(i.getAttribute("src")||"").match(/daily_([a-z0-9_]+)\.png/); return m?m[1]:"mediodia"; };
+const acoDe=k=>({x:0,y:0,s:1,mx:0,my:0,ms:1,...(ACOMODO_DEF[k]||{}),...(((profile||{}).acomodo||{})[k]||{})});
+function acoAplicar(box,v){ if(!box) return; const r=box.getBoundingClientRect(); if(!r.width) return; const cv=box.querySelector("canvas.pj"), m=box.querySelector("img.masc");
+  if(cv){ cv.style.translate=(v.x*r.width).toFixed(1)+"px "+(v.y*r.height).toFixed(1)+"px"; cv.style.scale=String(v.s); cv.style.transformOrigin="50% 100%"; }
+  if(m){ m.style.translate=(v.mx*r.width).toFixed(1)+"px "+(v.my*r.height).toFixed(1)+"px"; m.style.scale=String(v.ms); m.style.transformOrigin="50% 100%"; } }
+function acoTodo(){ if(sobrio()) return; document.querySelectorAll(".hero2,#pjsec").forEach(box=>{ const k=fondoClave(box); acoAplicar(box,aco&&box.id==="pjsec"&&aco.key===k?aco.v:acoDe(k)); });
+  const y=document.getElementById("pjsec"); if(y&&!y.querySelector(".acolap")){ const b=document.createElement("button"); b.className="acolap"; b.setAttribute("data-a","acomodar"); b.setAttribute("aria-label","Acomodar el personaje"); b.innerHTML=ic("edit")+'<span>Acomodar</span>'; y.appendChild(b); } }
+{ const rn0=renderNow; renderNow=function(){ rn0(); try{ acoTodo(); }catch(e){} }; window.addEventListener("resize",()=>{ try{ acoTodo(); }catch(e){} }); }
+ACC.acomodar=()=>{ const box=document.getElementById("pjsec"); if(!box||aco) return; const k=fondoClave(box); aco={key:k,sel:"pj",v:acoDe(k)}; box.classList.add("acomodando");
+  const hayM=!!box.querySelector("img.masc"), bar=document.createElement("div"); bar.className="acobar"; bar.id="acobar";
+  bar.innerHTML=(hayM?'<div class="seg" role="group" aria-label="Qué mover"><button type="button" data-s="pj" aria-pressed="true">Personaje</button><button type="button" data-s="masc" aria-pressed="false">Acompañante</button></div>':'')+
+   '<label class="acotam"><span>Tamaño</span><input type="range" min="60" max="140" step="1" value="'+Math.round(aco.v.s*100)+'" aria-label="Tamaño"></label><p class="hint">Arrastralo con el dedo adonde quieras. Este fondo lo recuerda.</p>'+
+   '<div class="acobtns"><button type="button" class="ghost" data-x="reset">Volver a como estaba</button><button type="button" class="btn" data-x="listo">Listo</button></div>';
+  box.insertAdjacentElement("afterend",bar);
+  const rng=bar.querySelector("input"), cl=(n,[a,b])=>Math.max(a,Math.min(b,n)), K=()=>aco.sel==="pj"?["x","y","s"]:["mx","my","ms"];
+  const pinta=()=>acoAplicar(box,aco.v);
+  bar.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ aco.sel=b.dataset.s; bar.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); rng.value=Math.round(aco.v[K()[2]]*100); });
+  rng.oninput=()=>{ aco.v[K()[2]]=cl(rng.value/100,ACO_LIM.s); pinta(); };
+  let ini=null; box.onpointerdown=e=>{ if(e.target.closest("button")) return; const r=box.getBoundingClientRect(), [kx,ky]=K(); ini={px:e.clientX,py:e.clientY,x:aco.v[kx],y:aco.v[ky],w:r.width,h:r.height}; try{ box.setPointerCapture(e.pointerId); }catch(_){} e.preventDefault(); };
+  box.onpointermove=e=>{ if(!ini) return; const [kx,ky]=K(); aco.v[kx]=cl(ini.x+(e.clientX-ini.px)/ini.w,ACO_LIM.x); aco.v[ky]=cl(ini.y+(e.clientY-ini.py)/ini.h,ACO_LIM.y); pinta(); };
+  box.onpointerup=box.onpointercancel=()=>{ ini=null; };
+  const fin=async guardar=>{ const k=aco.key, v=aco.v; aco=null; box.classList.remove("acomodando"); box.onpointerdown=box.onpointermove=box.onpointerup=box.onpointercancel=null; bar.remove();
+    if(guardar!==undefined&&profile){ const ac={...(profile.acomodo||{})}; if(guardar) ac[k]={x:+v.x.toFixed(3),y:+v.y.toFixed(3),s:+v.s.toFixed(2),mx:+v.mx.toFixed(3),my:+v.my.toFixed(3),ms:+v.ms.toFixed(2)}; else delete ac[k];
+      const pr={...profile,acomodo:ac}; profile=pr; try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} }
+    acoTodo(); if(guardar===false) toast("Volvió a como estaba"); };
+  bar.querySelector('[data-x="listo"]').onclick=()=>fin(true); bar.querySelector('[data-x="reset"]').onclick=()=>fin(false); };
+
+/* 2.36 · PROBÁTELO (Lorenzo: «que la persona que no tiene Scaeli+ pueda apretarlo y ver cómo le quedaría»): sin Scaeli+, la ropa, los colores,
+   los fondos y los acompañantes de Scaeli+ se muestran puestos en tu personaje en una ventana aparte; no se guarda nada. */
+function probar(c,v,nombre){ document.getElementById("probar")?.remove(); if(!profile) return;
+  const P={...(pjVisible(profile)||{})}; if(["prenda","cpelo","pant"].includes(c)) P[c]=v;
+  const bgK=c==="fondo"?v:fondoClave(document.querySelector("#pjsec,.hero2")), mk=c==="acomp"?v:mascota();
+  const d=document.createElement("div"); d.id="probar"; d.className="probar"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Probátelo");
+  d.innerHTML='<div class="pcard"><div class="pvis"><img class="bg" src="'+ilu(bgK)+'" alt=""><canvas class="pj" width="128" height="128"></canvas>'+(mk?'<img class="masc" src="assets/acompanantes/'+mk+'.png" width="112" height="112" alt="">':'')+'</div>'+
+   '<div class="ptx"><span class="eyebrow">Probátelo</span><b>Así te queda'+(nombre?': '+esc(nombre):'')+'</b><small>Es de Scaeli+. Con Scaeli+ te lo quedás, junto con todo lo demás.</small></div>'+
+   '<button type="button" class="btn" data-x="plus">Quedátelo con Scaeli+</button><button type="button" class="ghost g" data-x="no">Ahora no</button></div>';
+  document.body.appendChild(d); const cv=d.querySelector("canvas"); try{ PJ.pintar(cv,P,"south",256); }catch(e){}
+  const cerrarP=()=>d.remove(); d.onclick=e=>{ if(e.target===d) cerrarP(); };
+  d.querySelector('[data-x="no"]').onclick=cerrarP; d.querySelector('[data-x="plus"]').onclick=()=>{ cerrarP(); if(ACC.plus) ACC.plus(); else openSheet({view:"plus"}); }; }
+{ const pj0=ACC.pjSet; ACC.pjSet=async function(p,...a){ const [c,v]=String(p).split("|");
+    const esP=(c==="cpelo"||c==="pant")&&v!=="base"||c==="prenda"&&PJ.PLUS_ROPA.includes(String(v).split(":")[0]);
+    if(esP&&!esPlus()&&!sobrio()){ const L=(PJ.PRENDAS&&PJ.PRENDAS[(PJ.normal(profile||{}).sx)||"m"])||[]; const n=(L.find(x=>x[0]===String(v).split(":")[0])||[])[1]; probar(c,v,c==="prenda"&&n?n.replace(/ \(Scaeli\+\)/,""):""); return; }
+    return pj0.apply(this,[p,...a]); };
+  const ac0=ACC.acompSet; ACC.acompSet=async function(p,...a){ const x=ACOMPS.find(m=>m[0]===p); if(x&&!esPlus()&&!sobrio()){ probar("acomp",p,x[1]); return; } return ac0.apply(this,[p,...a]); };
+  const fs0=ACC.fondoSet; if(fs0) ACC.fondoSet=async function(p,...a){ const bt=document.querySelector('.fondo.plus[data-p="'+String(p).replace(/"/g,"")+'"]');
+    if(bt&&!esPlus()&&!sobrio()){ probar("fondo",p,(bt.querySelector("b")||{}).textContent||""); return; } return fs0.apply(this,[p,...a]); }; }
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};

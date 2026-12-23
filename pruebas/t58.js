@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   const entrar = async (p, plus) => { await p.goto(R); await p.evaluate(pl => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); if (pl) localStorage.setItem('daily_plus_prueba', '1'); }, plus); await p.reload(); await p.waitForTimeout(2200); };
   // 1) sin Plus: candado, no se guarda, abre Scaeli+
   let p = await nueva(); await entrar(p, false);
-  await A(p, 'acompSet', 'miguel', 700); ok(!(await PF(p)).acomp, 'sin Scaeli+ no se guarda el acompañante'); ok(await p.$('#sheet') !== null, 'sin Scaeli+ abre la hoja de Scaeli+');
+  await A(p, 'acompSet', 'miguel', 700); ok(!(await PF(p)).acomp, 'sin Scaeli+ no se guarda el acompañante'); ok(!!(await p.$('#probar img.masc[src*="miguel"]')), 'sin Scaeli+ se lo prueba (2.36)'); await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); ok(await p.$('#sheet') !== null, 'y «Quedátelo» abre la hoja de Scaeli+');
   await p.close();
   // 2) con Plus: elegir, verse en Hoy y en Yo, quitar
   p = await nueva(); await entrar(p, true);

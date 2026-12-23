@@ -20,8 +20,8 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 8, 'los colores nuevos con candado');
   ok(/Campera \(Scaeli\+\)/.test(t) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');
   const base = await dibujo(p);
-  await A(p, 'pjSet', 'cpelo|rubio'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus' && !(await LS(p))['daily_settings/profile'], 'sin Scaeli+, el pelo rubio abre la invitación y no se guarda');
-  await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|moderna'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, la campera abre la invitación');
+  await A(p, 'pjSet', 'cpelo|rubio');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus' && !(await LS(p))['daily_settings/profile'], 'sin Scaeli+, el pelo rubio abre la invitación y no se guarda');
+  await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|moderna');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, la campera abre la invitación');
   await A(p, 'cerrar'); await p.close();
 
   // 2) con Scaeli+: se tiñe el pelo y el pantalón, y se viste la ropa nueva; sin Scaeli+ no se ve (queda guardado)

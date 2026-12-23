@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   const ir = async (p, v) => { await p.evaluate(v => window.DAILY.ir(v), v); await p.waitForTimeout(900); };
   // 1) ropas nuevas de Scaeli+: Elegante y Navideña, para él y para ella
   let p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false); await ir(p, 'yo');
-  await A(p, 'pjSet', 'prenda|elegante'); ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, Elegante abre la invitación');
+  await A(p, 'pjSet', 'prenda|elegante');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, Elegante abre la invitación');
   await p.close();
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true); await ir(p, 'yo');
   const dib = () => p.evaluate(() => document.querySelector('#pjsec canvas').toDataURL());
