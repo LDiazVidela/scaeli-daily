@@ -19,8 +19,8 @@ const { chromium } = require('playwright');
   await A(p, 'tiendaTab', 'vida', 500); ok(/Vela votiva/.test(await SH(p)), 'Corazones: velas y agua bendita');
   await A(p, 'tiendaTab', 'prem', 500); await A(p, 'premIdea', '0', 600); ok((((await LS(p))['daily_settings/profile'] || {}).prem || []).length === 1, 'una idea de premio se agrega con un toque');
   // 3) comprar un fondo con monedas
-  await A(p, 'tiendaComprar', 'fon:horas', 700); const it = ((await LS(p))['daily_settings/premios'] || {}).items || []; ok(it.includes('fon:horas'), 'el fondo se compra con monedas');
-  await A(p, 'fondoSet', 'horas', 600); ok(((await LS(p))['daily_settings/profile'] || {}).fondo === 'horas', 'y se puede usar sin tener el nivel');
+  await A(p, 'tiendaComprar', 'fon:fon_jardin', 700); const it = ((await LS(p))['daily_settings/premios'] || {}).items || []; ok(it.includes('fon:fon_jardin'), 'el fondo se compra con monedas');
+  await A(p, 'fondoSet', 'fon_jardin', 600); if (process.env.V) console.log('DBG', JSON.stringify(((await LS(p))['daily_settings/profile'] || {}).fondo), await p.evaluate(() => document.getElementById('toast').innerText), JSON.stringify(((await LS(p))['daily_settings/premios'] || {}).items)); ok(((await LS(p))['daily_settings/profile'] || {}).fondo === 'fon_jardin', 'y se puede usar sin tener el nivel');
   await A(p, 'tiendaComprar', 'ros:coral', 700); ok(((await LS(p))['daily_settings/premios'] || {}).items.includes('ros:coral'), 'rosario nuevo comprable');
   await A(p, 'cerrar'); 
   // 4) sin álbum en Hoy ni en Yo

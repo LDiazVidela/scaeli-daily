@@ -35,4 +35,11 @@ const { chromium } = require('playwright');
   // 3) con Scaeli+ se pone directo y hay posición de entrada en Luján
   p = await nueva(); await entrar(p, true); await A(p, 'pjSet', 'prenda|gaucho', 700); ok(!(await p.$('#probar')) && (await PF(p)).prenda === 'gaucho', 'con Scaeli+ se pone directo');
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(600); await A(p, 'fondoSet', 'plus_escalera', 900); t = await tr(p, '#pjsec canvas.pj'); ok(t && !/^-/.test(t[0]) && !/^0(\.0)?px/.test(t[0]), 'en la escalera al cielo el personaje va a un costado (posición de entrada) ' + t);
+  await p.context().close();
+  // 4) 2.37: los fondos que son portada salen del personaje; quien tenía uno pasa a su reemplazo (también lo comprado con monedas)
+  p = await nueva(); await p.goto(R); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('scaeli-daily-local', JSON.stringify({ 'daily_settings/profile': { sx: 'm', fondo: 'evangelio' }, 'daily_settings/premios': { items: ['fon:horas', 'ros:coral'] } })); }); await p.reload(); await p.waitForTimeout(2500);
+  pf = await PF(p); ok(pf.fondo === 'fon_quebrada', 'La Palabra pasa a la Capilla de la Quebrada ' + pf.fondo);
+  const it = ((await p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-local'))))['daily_settings/premios'] || {}).items || []; ok(it.includes('fon:fon_jardin') && it.includes('ros:coral') && !it.includes('fon:horas'), 'el claustro comprado pasa al claustro con fuente');
+  await A(p, 'fondoElegir', null, 800); const ks = await p.$$eval('#sheet .fondo', l => l.map(e => e.dataset.p));
+  ok(!['horas', 'luminosos', 'gloriosos', 'gozosos', 'evangelio', 'dolorosos', 'santo', 'misa', 'oraciones'].some(k => ks.includes(k)) && ks.includes('fon_jardin') && ks.includes('manana'), 'ya no están los fondos que son portada');
   await b.close(); const all = [...fails, ...errs]; if (all.length) { console.log('T65 ' + all.join(' | ')); process.exit(1); } console.log('T65 OK'); })();

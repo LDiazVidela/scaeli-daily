@@ -1,6 +1,6 @@
 {
   "name": "Scaeli Daily",
-  "short_name": "Daily",
+  "short_name": "Scaeli",
   "description": "Rezar todos los días: el Evangelio, el Rosario, las Horas, el examen del día y tu semana con Dios.",
   "start_url": "./",
   "scope": "./",

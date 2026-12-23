@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.36";
+export const VERSION="2.37";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -2631,6 +2631,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.37",["Grupo con fogón: la portada de tu grupo es una noche junto al fuego, con los personajes de todos alrededor. El que ya rezó hoy tiene su velita encendida.","El chat del grupo se abre con una entrada más suave.","Si agregás la app a la pantalla de inicio del iPhone, ahora se llama Scaeli.","Los fondos de tu personaje ya no repiten las portadas de la app. Si tenías uno de esos, te pusimos uno nuevo que se gana con lo mismo, y lo que compraste con monedas pasó al fondo nuevo."]],
   ["2.36",["Acomodá a tu personaje: en Yo, tocá «Acomodar» y movelo con el dedo, junto con tu acompañante, y agrandalo o achicalo. Cada fondo recuerda su lugar.","Probátelo: la ropa, los fondos y los acompañantes de Scaeli+ se pueden probar antes de tenerlos.","El pastorcito ya no se ve cortado y la Virgen del Valle quedó centrada."]],
   ["2.35",["Navidad: si leés el Evangelio el 24 o el 25 de diciembre, recibís al Niño Jesús de acompañante, tuyo para siempre (con o sin Scaeli+).","Nuevo fondo de Scaeli+: Noche de Belén.","Ropa nueva de Scaeli+: pastorcito y pastorcita de Belén.","Scaeli+ ahora incluye el acceso anticipado a Scaeli, el juego."]],
   ["2.34",["Ropa nueva para tu personaje: uniforme de colegio y monaguillo/a (gratis) y gaucho/paisana (Scaeli+).","Catorce fondos nuevos para tu personaje: la Basílica de Luján, una capilla en la Quebrada, la pampa, las Misiones jesuíticas, Fátima, Emaús, el Tabor, Roma, Asís y más.","Ocho acompañantes nuevos con Scaeli+: el Cura Brochero, Mama Antula, Ceferino Namuncurá, San Francisco, el Padre Pío, Santa Rosa de Lima, San Juan Pablo II y la Madre Teresa.","Ropa nueva con Scaeli+: abrigo, peregrino, verano y campamento.","El examen de conciencia ya no te deja el propósito anterior: el nuevo lo reemplaza."]],
@@ -2769,5 +2770,47 @@ function probar(c,v,nombre){ document.getElementById("probar")?.remove(); if(!pr
   const ac0=ACC.acompSet; ACC.acompSet=async function(p,...a){ const x=ACOMPS.find(m=>m[0]===p); if(x&&!esPlus()&&!sobrio()){ probar("acomp",p,x[1]); return; } return ac0.apply(this,[p,...a]); };
   const fs0=ACC.fondoSet; if(fs0) ACC.fondoSet=async function(p,...a){ const bt=document.querySelector('.fondo.plus[data-p="'+String(p).replace(/"/g,"")+'"]');
     if(bt&&!esPlus()&&!sobrio()){ probar("fondo",p,(bt.querySelector("b")||{}).textContent||""); return; } return fs0.apply(this,[p,...a]); }; }
+/* 2.37 (Lorenzo: «todos los fondos que usás para portadas de alguna sección, no los pongas como fondo del personaje»): salen del personaje
+   los nueve que también son portada (horas, misterios del Rosario, evangelio, santo, misa, oraciones). Sus niveles y logros pasan a los
+   fondos nuevos, y a quien tenía puesto uno de ellos se le pone su reemplazo (FONDO_REEMPLAZO), que desbloqueó con lo mismo. */
+const FONDO_SALE=["horas","luminosos","gloriosos","gozosos","evangelio","dolorosos","santo","misa","oraciones"];
+const FONDO_REEMPLAZO={horas:"fon_jardin",luminosos:"fon_emaus",gloriosos:"fon_lujan",gozosos:"fon_fatima",evangelio:"fon_quebrada",dolorosos:"fon_misiones",santo:"fon_pampa",oraciones:"fon_pampa",misa:"mediodia"};
+try{ const nuevo={fon_jardin:["nivel",3,"Nivel 3"],fon_lujan:["nivel",5,"Nivel 5"],fon_emaus:["logro","r7","7 días seguidos"],fon_pampa:["nivel",10,"Nivel 10"],fon_quebrada:["logro","ev10","10 Evangelios"],fon_misiones:["logro","nov1","Una novena completa"],fon_fatima:["logro","ros30","30 Rosarios"]};
+  const L=FONDOS.filter(f=>!FONDO_SALE.includes(f[0])).map(f=>nuevo[f[0]]?[f[0],f[1],nuevo[f[0]]]:f);
+  const orden=f=>!f[2]?0:f[2][0]==="plus"?2:1, rk=f=>f[2]&&f[2][0]==="nivel"?f[2][1]:f[2]&&f[2][0]==="logro"?50:0;
+  L.sort((a,b)=>orden(a)-orden(b)||(orden(a)===1?rk(a)-rk(b):0)); FONDOS.splice(0,FONDOS.length,...L); }catch(e){}
+try{ FONDO_SALE.forEach(k=>{ delete TIENDA_FON[k]; }); Object.assign(TIENDA_FON,{fon_jardin:150,fon_lujan:150,fon_emaus:150,fon_quebrada:200,fon_misiones:200,fon_pampa:250,fon_fatima:300}); }catch(e){}   // los fondos que se compran con monedas
+let fondoMigrado=false, premMigrado=false;
+function fondoMigrar(){
+  try{ if(!premMigrado&&typeof premios!=="undefined"&&premios&&Array.isArray(premios.items)&&premios.items.some(x=>FONDO_REEMPLAZO[String(x).replace(/^fon:/,"")]&&/^fon:/.test(x))){ premMigrado=true;   // los fondos comprados con monedas pasan a su reemplazo
+      const it=[...new Set(premios.items.map(x=>/^fon:/.test(x)&&FONDO_REEMPLAZO[x.slice(4)]?"fon:"+FONDO_REEMPLAZO[x.slice(4)]:x))]; premios={...premios,items:it}; backend.setDoc("daily_settings/premios",premios); } }catch(e){}
+  if(fondoMigrado||!profile) return; const r=FONDO_REEMPLAZO[profile.fondo]; if(!r) return; fondoMigrado=true;
+  const pr={...profile,fondo:r}; profile=pr; try{ backend.setDoc("daily_settings/profile",pr); }catch(e){} }
+{ const rn1=renderNow; renderNow=function(){ try{ fondoMigrar(); }catch(e){} rn1(); }; }
+/* 2.37 · EL FOGÓN DEL GRUPO (Lorenzo eligió la idea 2: «es muy abrupto entrar a grupo e ir directamente al chat»). La portada de Grupo es
+   una escena de noche con un fogón y los personajes de todos los del grupo alrededor, cada uno con su ropa (y su acompañante, si lo comparte);
+   el que ya rezó hoy tiene su velita encendida. El chat entra con una animación suave. */
+const FOGON_POS=[[.25,.97],[.75,.97],[.37,.82],[.63,.82],[.08,.9],[.92,.9],[.2,.78],[.8,.78]];
+const inicioHoy=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+let fogYo=null;   // la uid propia dentro del grupo: la del miembro que coincide con mi ficha
+function esYoMiembro(m){ if(!m) return false; if(m.uid==="local"||m.uid===fogYo) return true; if(fogYo) return false;
+  try{ const f=miFicha(); if(f&&f.n===m.n&&JSON.stringify(f.av||{})===JSON.stringify(m.av||{})){ fogYo=m.uid; return true; } }catch(e){} return false; }
+function rezoHoyMiembro(m){ if(!m) return false; if(esYoMiembro(m)) return rezoAlgo(dayOf(hoy()));
+  const t0=inicioHoy(); return Array.isArray(m.act)&&m.act.some(a=>Array.isArray(a)&&+a[3]>=t0); }
+function fogonPintar(){ if(view!=="grupo"||sobrio()) return; const ban=document.querySelector("#app .sbanner.gban"); if(!ban||!grupo||!Array.isArray(grupo.L)||!grupo.L.length) return;
+  const L=grupo.L.slice(0,FOGON_POS.length), firma=L.map(m=>m.uid+":"+JSON.stringify(m.av||{})+":"+(m.ac||"")+":"+rezoHoyMiembro(m)).join("|");
+  if(ban.dataset.fog===firma) return; ban.dataset.fog=firma; ban.classList.add("fog");
+  const img=ban.querySelector("img"); if(img) img.setAttribute("src","assets/ilus/daily_fogon.png");
+  ban.querySelector(".fogon")?.remove(); const f=document.createElement("span"); f.className="fogon"; f.setAttribute("aria-hidden","true");
+  L.forEach((m,i)=>{ const [x,y]=FOGON_POS[i], tam=i<2?128:i<4?112:104, yo=esYoMiembro(m), av=yo?pjVisible(profile):(m.av||{});
+    const s=document.createElement("span"); s.className="fm"+(rezoHoyMiembro(m)?" rezo":""); s.style.left=(x*100)+"%"; s.style.top=(y*100)+"%"; s.style.zIndex=String(Math.round(y*100));
+    s.innerHTML='<canvas width="128" height="128"></canvas>'+((yo?mascota():m.ac)&&ACOMPS.concat([NINO]).some(a=>a[0]===(yo?mascota():m.ac))?'<img class="fma" src="assets/acompanantes/'+(yo?mascota():m.ac)+'.png" width="40" height="40" alt="">':'')+'<i class="fv"></i><em>'+esc(String(m.n||"").split(" ")[0])+'</em>';
+    f.appendChild(s); try{ PJ.pintar(s.querySelector("canvas"),av,"south",tam); }catch(e){} });
+  ban.appendChild(f); }
+{ const rn2=renderNow; renderNow=function(){ rn2(); try{ fogonPintar(); }catch(e){} }; window.addEventListener("pj-mascaras",()=>{ try{ const b=document.querySelector("#app .sbanner.gban"); if(b) delete b.dataset.fog; fogonPintar(); }catch(e){} }); }
+/* en la ficha del grupo va también el acompañante elegido (para verlo en el fogón) */
+{ const mf0=miFicha; miFicha=function(...a){ const r=mf0.apply(this,a); try{ if(r&&typeof r==="object"){ const k=mascota(); if(k) r.ac=k; else delete r.ac; } }catch(e){} return r; }; }
+{ const ge0=ACC.grupoEn; if(ge0) ACC.grupoEn=async function(p,...a){ const r=await ge0.apply(this,[p,...a]);
+    try{ if(p==="muro"){ const s=document.getElementById("sheet"); if(s&&s.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches) s.animate([{transform:"translateY(40px)",opacity:0},{transform:"none",opacity:1}],{duration:360,easing:"cubic-bezier(.2,.8,.2,1)"}); } }catch(e){} return r; }; }
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};

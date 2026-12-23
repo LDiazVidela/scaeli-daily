@@ -1,0 +1,21 @@
+// t66 · Daily 2.37: el fogón del grupo (los personajes de todos alrededor del fuego, velita si rezó hoy) y el chat que entra suave.
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const errs = [], fails = []; const ok = (c, m) => { if (process.env.V) console.log((c ? '  ok ' : '  XX ') + m); if (!c) fails.push('FALLA ' + m); };
+  const R = 'http://localhost:8765/index.html';
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await ctx.newPage();
+  p.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push('CONSOLE ' + m.text()); });
+  await p.route('https://liturgiadelashoras.github.io/**', r => r.abort());
+  const A = async (a, q, ms = 600) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
+  await p.goto(R); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('daily_plus_prueba', '1'); }); await p.reload(); await p.waitForTimeout(2200);
+  await A('acompSet', 'brochero', 400); await A('gEjemplo', null, 1500); if (await p.evaluate(() => !!window.DAILY.ACC.cerrarTodo)) await A('cerrarTodo', null, 400);
+  await p.evaluate(() => window.DAILY.ir('grupo')); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => /daily_fogon\.png/.test(document.querySelector('.sbanner.gban img').getAttribute('src'))), 'la portada del grupo es el fogón');
+  const n = await p.evaluate(() => window.DAILY.get().grupo.L.length); const fm = await p.$$('.fogon .fm'); ok(fm.length === Math.min(8, n), 'están los ' + n + ' del grupo alrededor del fuego');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.fogon .fm canvas')].every(c => { const d = c.getContext('2d').getImageData(0, 0, 128, 128).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; })), 'cada uno con su personaje dibujado');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.fogon .fm')].some(e => /Juan/.test(e.innerText) && e.classList.contains('rezo'))), 'el que rezó hoy tiene la velita');
+  ok(!!(await p.$('.fogon .fma[src*="brochero"]')), 'se ve mi acompañante');
+  ok(await p.evaluate(() => { try { return window.DAILY.miFicha().ac === 'brochero'; } catch (e) { return false; } }), 'mi ficha del grupo lleva el acompañante');
+  await A('grupoEn', 'muro', 800); ok(!!(await p.$('#sheet')) && /Escribile al grupo/.test(await p.evaluate(() => document.querySelector('#sheet').innerHTML)), 'el chat se abre');
+  const tapa = await p.evaluate(() => { const g = document.querySelector('.sbanner.gban .gt'), s = document.getElementById('sheet'); if (!g || !s) return true; const r = g.getBoundingClientRect(); const e = document.elementFromPoint(r.left + 8, r.top + 8); return !!(e && s.contains(e)); });
+  ok(tapa, 'el chat tapa la portada (el nombre del grupo no queda encima)');
+  await b.close(); const all = [...fails, ...errs]; if (all.length) { console.log('T66 ' + all.join(' | ')); process.exit(1); } console.log('T66 OK'); })();
