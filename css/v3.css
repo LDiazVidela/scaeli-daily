@@ -248,3 +248,10 @@ body.sobrio .cov.mini b{font-size:15.5px}
 .notal .row b{font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .notal .row small{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .notal .row svg.i{color:var(--muted);flex:0 0 auto}
+/* 2.35 · aviso de Navidad (Niño Jesús) y su tarjeta en la Tienda */
+.nino-aviso{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 14px;padding:12px 14px;border-radius:18px;border:1px solid rgba(242,181,68,.45);background:linear-gradient(135deg,rgba(242,181,68,.16),rgba(242,181,68,.04));color:inherit;text-align:left;font:inherit;cursor:pointer}
+.nino-aviso img{image-rendering:pixelated;flex:none}
+.nino-aviso span{flex:1;display:flex;flex-direction:column;gap:3px}
+.nino-aviso b{font-size:15px;line-height:1.25}
+.nino-aviso small{font-size:12.5px;opacity:.75;line-height:1.3}
+.tfila.regalo .plusb{background:rgba(242,181,68,.18)}
