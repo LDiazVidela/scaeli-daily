@@ -39,6 +39,32 @@ def pelo(F, piel, corte=.19, crecer=True):
         if (n == m).all(): break
         m = n
     return m
+def cara_protegida(F, piel, G, d=(0, 0)):
+    """2.39 (Lorenzo: «cuando cambio el color de pelo, un píxel del ojo izquierdo también cambia… que ningún píxel de ojos, cejas
+    o cara cambie»): la máscara del pelo, al crecer por los puntos castaños, se metía en las cejas y el contorno de los ojos.
+    Se protege la cara: dentro del ancho de la cara (la piel de la cabeza, con unas filas de margen arriba y abajo), los puntos
+    que no son piel y son iguales al dibujo de referencia del mismo personaje (base|base, corrido lo que se corre la cara) son
+    ojos, cejas, nariz o boca. Un flequillo no es igual a la referencia: ese sí se tiñe."""
+    a = F[..., 3] > 0; top, bot = caja(F); H = bot - top; y1 = int(top + H * .25)
+    cab = np.zeros_like(a); cab[top:y1] = True
+    car = piel & cab; lab, k = ndimage.label(car)
+    prot = np.zeros_like(a)
+    if not k: return prot
+    sz = ndimage.sum(car, lab, range(1, k + 1)); car = lab == (np.argmax(sz) + 1)
+    car = ndimage.binary_fill_holes(ndimage.binary_closing(car, iterations=2)) | car
+    ys = np.nonzero(car.any(1))[0]; c0, c1 = ys.min(), ys.max()
+    dx, dy = d; Gs = np.zeros_like(G)
+    sy0, sy1 = max(0, dy), min(128, 128 + dy); sx0, sx1 = max(0, dx), min(128, 128 + dx)
+    Gs[sy0:sy1, sx0:sx1] = G[sy0 - dy:sy1 - dy, sx0 - dx:sx1 - dx]
+    igual = (np.abs(F[..., :3].astype(int) - Gs[..., :3].astype(int)).sum(-1) <= 18) & (Gs[..., 3] > 0)
+    for y in range(max(0, c0 - 3), min(128, c1 + 2)):
+        filas = [r for r in range(y - 4, y + 5) if c0 <= r <= c1 and car[r].any()]
+        if not filas: continue
+        x0 = min(np.nonzero(car[r])[0].min() for r in filas); x1 = max(np.nonzero(car[r])[0].max() for r in filas)
+        prot[y, x0:x1 + 1] = (a & ~piel & igual)[y, x0:x1 + 1]
+    # solo lo que está dentro de la cara o pegado a sus huecos (ojos, cejas, boca): el pelo de la frente del mismo dibujo se tiñe
+    hueco = car & ~piel
+    return prot & (ndimage.binary_dilation(hueco, iterations=2) | car)
 def pant(F, desde=None):
     a = F[..., 3] > 0; h, s, v = hsv(F); top, bot = caja(F); H = bot - top
     azul = a & (h > 190) & (h < 285) & (s > .12) & (v < .8)
@@ -79,9 +105,15 @@ if __name__ == '__main__':
                 if rf and rf['fila'] != i:
                     G = Hj[rf['fila']*128:(rf['fila']+1)*128]
                     mr = pelo(G, Pi[rf['fila']*128:(rf['fila']+1)*128]); m = mr & (np.abs(F.astype(int) - G.astype(int)).sum(-1) <= 24)
-                    if m.sum() < .6 * mr.sum(): m = pelo(F, Pi[i*128:(i+1)*128], crecer=prenda[i] != 'buzo')   # dibujo distinto: se calcula en el mismo
+                    if m.sum() < .9 * mr.sum(): m = pelo(F, Pi[i*128:(i+1)*128], crecer=prenda[i] != 'buzo')   # dibujo distinto: se calcula en el mismo
                 else:
                     m = pelo(F, Pi[i*128:(i+1)*128])
+                # 2.39: ningún punto de la cara (ojos, cejas, nariz, boca) entra en la máscara del pelo
+                rb = pj[sx]['combos'].get('base|base') or pj[sx]['combos'].get(combo_de[i])
+                cr = pj[sx]['combos'][combo_de[i]].get('cara', [0, 0]); c0 = rb.get('cara', [0, 0])
+                G = Hj[rb['fila']*128:(rb['fila']+1)*128]
+                m = m & ~cara_protegida(F, Pi[i*128:(i+1)*128], G, (cr[0] - c0[0], cr[1] - c0[1]))
+                if sx.startswith('m') and prenda[i] == 'buzo': m[23:] = False   # 2.39: el borde de la capucha, a la altura de la mandíbula, no es pelo
                 if m.sum() >= 40: MP[i*128:(i+1)*128] = m; fp.append(i)
             if prenda[i] not in SIN_PANT and True:
                 k = combo_de[i].split('|'); t = k[0].split(':')[0]

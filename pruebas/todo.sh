@@ -6,7 +6,7 @@ RAIZ="$(cd "$(dirname "$0")/.." && pwd)"; cd "$RAIZ"
 python3 -m http.server 8765 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 mkdir -p pruebas/salida/shots19; cd pruebas/salida
 FALLAS=0
-for t in t11 t13 t14 t15 t16 t17 t18 t19 t20 t21 t22 t23 t24 t25 t26 t27 t28 t29 t30 t31 t32 t33 t34 t35 t36 t37 t38 t39 t40 t41 t42 t43 t44 t45 t46 t47 t48 t50 t51 t52 t53 t54 t55 t56 t57 t58 t59 t60 t61 t62 t63 t64 t65 t66 t67; do
+for t in t11 t13 t14 t15 t16 t17 t18 t19 t20 t21 t22 t23 t24 t25 t26 t27 t28 t29 t30 t31 t32 t33 t34 t35 t36 t37 t38 t39 t40 t41 t42 t43 t44 t45 t46 t47 t48 t50 t51 t52 t53 t54 t55 t56 t57 t58 t59 t60 t61 t62 t63 t64 t65 t66 t67 t68; do
   RAW=$(node "../$t.js" 2>&1); RC=$?
   OUT=$(echo "$RAW" | grep -v "Failed to load resource\|^S[0-9]*$\|^novenas mes\|^HOY")
   echo "$OUT" | tail -3
@@ -15,5 +15,7 @@ for t in t11 t13 t14 t15 t16 t17 t18 t19 t20 t21 t22 t23 t24 t25 t26 t27 t28 t29
 done
 # 2.11: el servidor de avisos (avisos/worker.js), sin red
 AV=$(node --experimental-sqlite "$RAIZ/avisos/prueba.mjs" 2>&1 | grep -v "ExperimentalWarning\|trace-warnings"); echo "$AV" | tail -1; echo "$AV" | grep -q "AVISOS OK" || { FALLAS=$((FALLAS+1)); echo "  ✗ avisos"; }
+# 2.39: el tinte del pelo no toca ningún punto de la cara (todos los peinados, los dos sexos y todas las edades con color de pelo)
+PV=$(python3 "$RAIZ/herramientas/pelo_verificar.py" 2>&1); echo "$PV" | tail -1; echo "$PV" | grep -q "TOTAL 0" || { FALLAS=$((FALLAS+1)); echo "  ✗ pelo_verificar"; }
 echo "— barrido estético (360/390, oscuro y claro) —"; B=$(node ../barrido.js barrido 2>&1 | tail -30); echo "$B" | tail -5; echo "$B" | grep -q "BARRIDO OK" || FALLAS=$((FALLAS+1))
 echo; [ $FALLAS -eq 0 ] && echo "TODO VERDE" || echo "HAY $FALLAS PRUEBAS CON FALLAS"
