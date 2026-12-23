@@ -19,8 +19,8 @@ const { chromium } = require('playwright');
   ok(await p.$('.hero2 .pjbtn img.masc[src*="acompanantes/lujan"]') !== null, 'se ve junto al personaje en Hoy');
   const ld = await p.$eval('.hero2 .pjbtn img.masc', e => e.complete && e.naturalWidth === 64); ok(ld, "la imagen carga (128 px)");
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(900);
-  ok(await p.$('#pjsec img.masc') !== null, 'se ve en Yo'); ok((await p.$$('.chips.mascs button')).length === 8, 'Yo ofrece Ninguno + 7');
+  ok(await p.$('#pjsec img.masc') !== null, 'se ve en Yo'); ok((await p.$$('.chips.mascs button')).length === 16, 'Yo ofrece Ninguno + 15');
   await A(p, 'acompSet', 'lujan', 600); ok(!(await PF(p)).acomp, 'tocarlo de nuevo lo quita');
   // 3) Tienda
-  await A(p, 'tienda', null, 700); ok((await p.$$('#sheet .tfila img.acimg')).length === 7, 'la Tienda muestra los 7 acompañantes');
+  await A(p, 'tienda', null, 700); ok((await p.$$('#sheet .tfila img.acimg')).length === 15, 'la Tienda muestra los 15 acompañantes');
   await b.close(); const todo = errs.concat(fails); if (todo.length) { console.log(todo.join('\n')); process.exit(1); } console.log('t58 OK'); })();

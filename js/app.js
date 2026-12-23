@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.33";
+export const VERSION="2.34";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -208,7 +208,10 @@ function personajeHTML(cls,v,tam){ return '<canvas class="pj '+(cls||"")+'" data
 /* 2.14: las mascotas de 2.12 se sacaron (no seguían la proporción ni el estilo del personaje). profile.masc puede quedar guardado: se ignora. */
 /* 2.21 · Scaeli+: el acompañante que va al lado del personaje (dibujos de PixelLab 64 × 64 en assets/acompanantes/, todos con la misma proporción chibi).
    Se guarda en la cuenta (profile.acomp); sin Scaeli+ o en modo sobrio no se ve, y si vuelve Scaeli+ vuelve el mismo. (Los nombres internos siguen siendo «mascota».) */
-const ACOMPS=[["miguel","San Miguel Arcángel","Príncipe de los ángeles. Te defiende en la lucha."],["guarda","Ángel de la guarda","Tu custodio. Nunca te deja solo."],["lujan","Virgen de Luján","Patrona de la Argentina. Madre de los que caminan."],["valle","Virgen del Valle","Madre de Catamarca. Te lleva a Jesús."],["teresita","Santa Teresita","Su pequeño camino: amar en lo de todos los días."],["jose","San José","Custodio del Redentor. Silencio y trabajo."],["carlo","San Carlo Acutis","Un joven de hoy, enamorado de la Eucaristía."]];
+const ACOMPS=[["miguel","San Miguel Arcángel","Príncipe de los ángeles. Te defiende en la lucha."],["guarda","Ángel de la guarda","Tu custodio. Nunca te deja solo."],["lujan","Virgen de Luján","Patrona de la Argentina. Madre de los que caminan."],["valle","Virgen del Valle","Madre de Catamarca. Te lleva a Jesús."],["teresita","Santa Teresita","Su pequeño camino: amar en lo de todos los días."],["jose","San José","Custodio del Redentor. Silencio y trabajo."],["carlo","San Carlo Acutis","Un joven de hoy, enamorado de la Eucaristía."],
+  /* 2.34: más acompañantes (PixelLab Pro, 64 × 64, con San José como imagen de estilo) */
+  ["brochero","Santo Cura Brochero","El cura gaucho. A lomo de mula, buscando a cada alma."],["antula","Santa Mama Antula","Caminó descalza para que todos hicieran los Ejercicios."],["ceferino","Beato Ceferino Namuncurá","Lirio de la Patagonia. Quería ser sacerdote para su pueblo."],
+  ["francisco","San Francisco de Asís","Pobre y alegre. Hermano de todas las criaturas."],["pio","San Pío de Pietrelcina","Horas de confesionario y de Rosario. «Rezá, esperá y no te preocupes»."],["rosa","Santa Rosa de Lima","Primera santa de América. Amor escondido y sacrificio."],["jpii","San Juan Pablo II","«¡No tengan miedo! Abran las puertas a Cristo»."],["teresa","Santa Teresa de Calcuta","Ver a Jesús en el más pobre."]];
 const mascota=()=>{ const k=profile&&profile.acomp; return k&&!sobrio()&&esPlus()&&ACOMPS.some(m=>m[0]===k)?k:null; };
 function mascotaHTML(tam){ const k=mascota(); if(!k) return ""; const n=(ACOMPS.find(m=>m[0]===k)||[])[1]; return '<img class="masc" src="assets/acompanantes/'+k+'.png" width="'+tam+'" height="'+tam+'" alt="Tu acompañante: '+esc(n)+'">'; }
 function acompCards(){ return ACOMPS.map(x=>'<div class="tfila'+(mascota()===x[0]?' en':'')+'"><span class="tvit"><img class="acimg" src="assets/acompanantes/'+x[0]+'.png" width="128" height="128" alt="'+esc(x[1])+'"></span><div class="ti"><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small><em class="plusb">Scaeli+</em><button class="buy" data-a="acompSet" data-p="'+x[0]+'">'+(esPlus()?(mascota()===x[0]?"Quitar":"Elegir"):ic("lock")+" Conocer")+'</button></div></div>').join(""); }
@@ -438,7 +441,12 @@ const FONDOS=[["manana","Mañana",null],["mediodia","La parroquia",null],["tarde
   ["horas","El claustro",["nivel",3,"Nivel 3"]],["luminosos","El Jordán",["logro","r7","7 días seguidos"]],["gloriosos","La Resurrección",["nivel",5,"Nivel 5"]],["gozosos","Belén",["logro","ros30","30 Rosarios"]],
   ["evangelio","La Palabra",["logro","ev10","10 Evangelios"]],["dolorosos","El Huerto",["logro","nov1","Una novena completa"]],["santo","Los santos",["nivel",10,"Nivel 10"]],["misa","El altar",["logro","conf1","Una confesión"]],["oraciones","Manos en oración",["nivel",20,"Nivel 20"]],
   /* 2.7: fondos especiales de Scaeli+ (Gemini Pro; originales en herramientas/gemini/fondos_plus/) */
-  ["plus_pesebre","El pesebre",["plus",0,"Scaeli+"]],["plus_catedral","La catedral",["plus",0,"Scaeli+"]],["plus_escalera","La escalera al cielo",["plus",0,"Scaeli+"]],["plus_galilea","Noche en Galilea",["plus",0,"Scaeli+"]],["plus_monte","La cruz del monte",["plus",0,"Scaeli+"]]];
+  ["plus_pesebre","El pesebre",["plus",0,"Scaeli+"]],["plus_catedral","La catedral",["plus",0,"Scaeli+"]],["plus_escalera","La escalera al cielo",["plus",0,"Scaeli+"]],["plus_galilea","Noche en Galilea",["plus",0,"Scaeli+"]],["plus_monte","La cruz del monte",["plus",0,"Scaeli+"]],
+  /* 2.34: catorce fondos nuevos (PixelLab Pro, con «Noche en Galilea» como imagen de estilo; recortados de 344×192 a 320×184) */
+  ["fon_lujan","Basílica de Luján",["nivel",4,"Nivel 4"]],["fon_quebrada","Capilla de la Quebrada",["nivel",7,"Nivel 7"]],["fon_pampa","La pampa",["nivel",12,"Nivel 12"]],["fon_misiones","Misiones jesuíticas",["nivel",15,"Nivel 15"]],
+  ["fon_jardin","El claustro con fuente",["nivel",25,"Nivel 25"]],["fon_emaus","Camino de Emaús",["nivel",30,"Nivel 30"]],["fon_fatima","Fátima",["nivel",40,"Nivel 40"]],
+  ["fon_tabor","El Tabor",["plus",0,"Scaeli+"]],["fon_roma","Plaza San Pedro",["plus",0,"Scaeli+"]],["fon_asis","Asís",["plus",0,"Scaeli+"]],["fon_lago","El lago de Galilea",["plus",0,"Scaeli+"]],
+  ["fon_desierto","Noche en el desierto",["plus",0,"Scaeli+"]],["fon_nieve","Capilla en la nieve",["plus",0,"Scaeli+"]],["fon_catacumbas","Las catacumbas",["plus",0,"Scaeli+"]]];
 function fondoLibre(F,N,L){ if(!F[2]) return true; if(tengo("fon:"+F[0])) return true; const [t,v]=F[2]; return t==="plus"?esPlus():t==="nivel"?N.nivel>=v:!!(L.find(x=>x.k===v)||{}).ok; }
 function fondoActual(){ let k=(profile||{}).fondo; if(k==="plus_adviento") k="plus_pesebre";   /* 2.14: la corona como fondo se cambió por el pesebre */ const N=nivelDe(), L=logros(); const F=FONDOS.find(x=>x[0]===k); return F&&fondoLibre(F,N,L)?F[0]:null; }
 function shFondo(){ return shTop("Fondo","Se desbloquean con tu nivel y tus logros. El elegido va también al inicio de Hoy.")+'<div class="scroll">'+fondosHTML()+'</div>'; }
@@ -559,7 +567,7 @@ function rezarItems(){ const d=dayOf(hoy()); const nv=novenaEnCurso(); const lh=
    ["rosario","rosario","Santo Rosario",dayOf(hoy()).r&&dayOf(hoy()).src==="fit"?"Rezado hoy en Scaeli Fit":MISTERIOS[misteriosHoy()].n+" · 20 min",1],
    ["retiros","retiros","Caminos de oración",(retiroActual()?esc(RETIROS[retiroActual()].n)+" · día "+(retiroHechos(retiroActual())+1):"Consagración a María, Ejercicios, un retiro…")+(esPlus()?"":" · Scaeli+"),1],
    ["evangelio","evangelio","Evangelio del día","5 min"],
-   ["palabra","manana","Palabra del día",palHecha(d)?"Ya la rezaste hoy":"Un pasaje y lo que te dice · 5 min"],
+   ["palabra","palabra","Palabra del día",palHecha(d)?"Ya la rezaste hoy":"Un pasaje para hoy · 5 min"],
    ["horas","horas","Liturgia de las Horas","Ahora: "+esc(LHn[1])],
    ["oraciones","oraciones","Oraciones","Las de siempre"],
    ["novenas","novenas","Novenas",nv?esc(nv.n.n)+" · día "+nv.D.dia:"Nueve días con un santo"],
@@ -571,8 +579,8 @@ function rezarItems(){ const d=dayOf(hoy()); const nv=novenaEnCurso(); const lh=
    ["cancionero","cancionero","Cancionero","Cantos con acordes"+(esPlus()?"":" · Scaeli+")],
    ["confesion","confesion","Confesión","Los pasos y el examen"],
    ["misa","misa","La Misa de hoy","Guía del celebrante y lecturas"],
-   ["santoral","santo","Santoral","Todos los santos del año"],
-   ["notas","diario","Mis notas",notasL().length?notasL().length+(notasL().length===1?" nota":" notas")+" · tu libro de oración":"Tu libro de oración: lo que no querés olvidar"]].filter(Boolean);
+   ["santoral","santoral","Santoral","Todos los santos del año"],
+   ["notas","notas","Mis notas",notasL().length?notasL().length+(notasL().length===1?" nota":" notas")+" · tu libro de oración":"Tu libro de oración: lo que no querés olvidar"]].filter(Boolean);
   const hecho={rosario:d.r,evangelio:d.e,examen:d.x,palabra:palHecha(d),horas:Object.values(d.h||{}).some(Boolean)}; T.forEach(x=>{ x[6]=!!hecho[x[0]]; }); return T; }
 function renderRezar(){ const T=rezarItems(), by={}; T.forEach(x=>{ by[x[0]]=x; });
   // 2.28: como Hallow: una tarjeta destacada y, debajo, secciones con carrusel (el dibujo arriba, el título abajo)
@@ -2321,7 +2329,10 @@ const ACC={ ...CANC.ACC,
   async novEmpezar(id){ await backend.setDoc("daily_novenas/"+id,{ini:hoy(),dias:[],libre:1,t:Date.now()}); const N=NOVENAS.find(x=>x.id===id)||{}; toast(N.d===30?"Empezaste la treintena: treinta días":N.d===10?"Empezaste el decenario: diez días":"Empezaste la novena: nueve días"); },
   examen(){ openSheet({view:"examen",ex:{p:0,no:[],prop:"",gracias:""},full:1}); }, exPaso(p){ sheet.ex.p=Math.max(0,Math.min(4,sheet.ex.p+(+p))); renderSheet(); },
   exNo(p){ const i=sheet.ex.no.indexOf(p); if(i>=0) sheet.ex.no.splice(i,1); else sheet.ex.no.push(p); renderSheet(); },
-  async exOk(){ const ex=sheet.ex; await setDay(hoy(),{x:1,ex:{no:ex.no,prop:ex.prop,gracias:ex.gracias},t:Date.now()}); if(ex.prop){ propositos.push({id:newId("p"),t:ex.prop,f:addDays(hoy(),1),d:hoy()}); await backend.setDoc("daily_settings/propositos",{list:propositos}); } closeSheet(); amenToast("x"); },
+  async exOk(){ const ex=sheet.ex; await setDay(hoy(),{x:1,ex:{no:ex.no,prop:ex.prop,gracias:ex.gracias},t:Date.now()}); if(ex.prop){ /* 2.34 (Lorenzo: «cuando completás el examen te queda registrado el anterior y tenés que andar borrándolo»): el propósito
+      de un examen nuevo reemplaza a los de exámenes anteriores (los que tienen src "ex", y los viejos sin marca que eran «para mañana») */
+    propositos=propositos.filter(q=>!(q.src==="ex"||(!q.src&&q.f&&q.d&&q.f===addDays(q.d,1)&&!q.ok)));
+    propositos.push({id:newId("p"),t:ex.prop,f:addDays(hoy(),1),d:hoy(),src:"ex"}); await backend.setDoc("daily_settings/propositos",{list:propositos}); } closeSheet(); amenToast("x"); },
   confesion(){ openSheet({view:"confesion"}); }, async confHoy(){ await marcar("cj"); try{ localStorage.removeItem(HOJA_K); }catch(e){} toast("Bienvenido a casa: recuperaste todos los corazones",()=>desmarcar("cj")); renderSheetQuieto(); },
   plus(){ openSheet({view:"plus"}); }, progreso(){ openSheet({view:"progreso"}); }, camino(p){ openSheet({view:"camino",p:p||"adviento"}); }, donarVer(){ openSheet({view:"donar"}); },
   async plusComprar(p){ const P=sheet.planes||{}, pk=P[p]; if(!pk) return; try{ const D=await comprar(pk); if(D&&D.activo){ plusTienda=true; lsSet("daily_plus_tienda","1"); await plusEscribir({active:true,source:"store",plan:D.plan||p,since:hoy(),until:D.until||null}); toast("¡Bienvenido a Scaeli+! Vale también en Scaeli Fit."); renderSheet(); render(); } }catch(e){ if(!(e&&(e.userCancelled||/cancel/i.test(String(e.message||e))))) toast("No se pudo completar la compra."); } },
@@ -2616,6 +2627,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.34",["Ropa nueva para tu personaje: uniforme de colegio y monaguillo/a (gratis) y gaucho/paisana (Scaeli+).","Catorce fondos nuevos para tu personaje: la Basílica de Luján, una capilla en la Quebrada, la pampa, las Misiones jesuíticas, Fátima, Emaús, el Tabor, Roma, Asís y más.","Ocho acompañantes nuevos con Scaeli+: el Cura Brochero, Mama Antula, Ceferino Namuncurá, San Francisco, el Padre Pío, Santa Rosa de Lima, San Juan Pablo II y la Madre Teresa.","Ropa nueva con Scaeli+: abrigo, peregrino, verano y campamento.","El examen de conciencia ya no te deja el propósito anterior: el nuevo lo reemplaza."]],
   ["2.33",["Nuevo: Mis notas, tu libro de oración. Guardá frases, propósitos u oraciones tuyas (en Rezar, «Para ir más hondo»).","Ahora siempre podés volver atrás: si abriste una pantalla desde otra, la flecha «‹» te lleva a la anterior.","Si salís de la Adoración a leer el Evangelio, lo que escribiste te espera al volver.","Mi lucha, más prolija; el chat del grupo se abre como las demás pantallas; y con un color de la app elegido ya no queda nada en bordó."]],
   ["2.32",["Los avisos largos ahora se leen enteros, en una caja prolija.","Tu acompañante va abajo a la izquierda, así se ve mejor el fondo."]],
   ["2.31",["Con Scaeli+, nuevo color de la app «Litúrgico»: cambia solo con el tiempo de la Iglesia (morado en Adviento y Cuaresma, blanco en Navidad y Pascua, verde en el Tiempo Ordinario, rojo en Pentecostés y rosa en Gaudete y Laetare). Lo elegís en Yo, en Color de la app.","Los fondos de tu personaje se ven enteros y nítidos, como una escena.","Al entrar a tu grupo ves primero la pantalla del grupo; el chat se abre desde ahí.","Los colores de la app que ganaste vuelven a aplicarse."]],
