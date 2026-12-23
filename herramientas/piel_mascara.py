@@ -61,7 +61,7 @@ def mascara_hoja(sx):
     Image.fromarray(((M | M2) * 255).astype(np.uint8), 'L').convert('1').save(R + sx + '_piel.png', optimize=True)
     return H, M, pal
 if __name__ == '__main__':
-    hojas = ['m', 'f'] + [f'{sx}_{e}' for e in ('nino', 'adulto', 'mayor') for sx in 'mf' if os.path.exists(R + f'{sx}_{e}.png')]
+    hojas = ['m', 'f'] + [f'{sx}_{e}' for e in ('nino', 'jadulto', 'adulto', 'mayor') for sx in 'mf' if os.path.exists(R + f'{sx}_{e}.png')]
     import json
     pj = json.load(open(R + 'pj.json'))
     for sx in hojas:

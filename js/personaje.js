@@ -35,9 +35,23 @@ const RAMPAS_CALZ={negro:["5E6068","45474F","33353C","24252B","15161A"],marron:[
   gris:["B9BCC3","9A9EA6","7C8088","5E626A","40434A"],bordo:["C76A7C","A84A5C","8A3346","6A2235","4A1524"],azul:["8EA6D8","6C86BE","516CA2","3C5283","293A5E"]};
 export const CALZ=[["base","Original","#7A5036"],["negro","Negro","#33353C"],["marron","Marrón","#7A5036"],["blanco","Blanco","#E6E6E9"],["gris","Gris","#7C8088"],["bordo","Bordó","#8A3346"],["azul","Azul","#516CA2"]];
 const CONJUNTO=["sotana","clergyman","monaguillo","peregrino","pastor","navidena","guardapolvo","jardinero","rayada","vestido","consagrada","caridad","dominica","carmelita"];
-const HOJAS_PZ=["m","f","m_adulto","f_adulto","m_mayor","f_mayor"];
+const HOJAS_PZ=["m","f","m_jadulto","f_jadulto","m_adulto","f_adulto","m_mayor","f_mayor"];
 export const piezasHay=sx=>!!(META&&META.piezas&&META.piezas[sx]&&PZ[sx]);
 export const esConjunto=(sx,t)=>CONJUNTO.includes(t)||(sx==="f"&&(t==="elegante"||t==="verano"));
+
+/* 2.40 (Lorenzo: «una miniatura de la prenda que voy a elegir… está todo muy juntito»): el dibujito de cada pieza para la pestaña
+   Ropa, recortado a lo que ocupa, y el del conjunto entero (de la hoja de esa edad). Se arman una vez y se guardan. */
+const MINI=new Map();
+function aURL(d,W,x0,y0,w,h){ if(typeof document==="undefined") return ""; const c=document.createElement("canvas"), L=Math.max(w,h); c.width=L; c.height=L; const x=c.getContext("2d"), im=x.createImageData(w,h);
+  for(let y=0;y<h;y++) for(let xx=0;xx<w;xx++){ const s=((y0+y)*W+x0+xx)*4, t=(y*w+xx)*4; for(let q=0;q<4;q++) im.data[t+q]=d[s+q]; }
+  x.putImageData(im,Math.floor((L-w)/2),Math.floor((L-h)/2)); return c.toDataURL(); }
+function caja(d,W,y0,y1){ let a=W,b=-1,c=1e9,e=-1; for(let y=y0;y<y1;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3]){ if(x<a)a=x; if(x>b)b=x; if(y<c)c=y; if(y>e)e=y; } return b<0?null:[a,c,b-a+1,e-c+1]; }
+export function miniPieza(sx,tipo,key){ const Z=META&&META.piezas&&META.piezas[sx], D=PZ[sx]; if(!Z||!D) return ""; const k=tipo+"|"+sx+"|"+key; if(MINI.has(k)) return MINI.get(k);
+  const f=Z[tipo][key]; if(f==null) return ""; const b=caja(D.d,128,f*128,(f+1)*128); const u=b?aURL(D.d,128,b[0],b[1],b[2],b[3]):""; MINI.set(k,u); return u; }
+export function miniConjunto(hoja,prenda){ const C=META&&META[hoja], im=HOJA[hoja]; if(!C||!im||typeof document==="undefined") return ""; const k="c|"+hoja+"|"+prenda; if(MINI.has(k)) return MINI.get(k);
+  const c=C.combos[prenda+"|base"]||Object.entries(C.combos).find(([q])=>q.split("|")[0]===prenda)?.[1]; if(!c) return "";
+  const cv=document.createElement("canvas"); cv.width=128; cv.height=128; const x=cv.getContext("2d"); x.drawImage(im,0,c.fila*128,128,128,0,0,128,128);
+  const d=x.getImageData(0,0,128,128).data, b=caja(d,128,0,128), u=b?aURL(d,128,b[0],b[1],b[2],b[3]):""; MINI.set(k,u); return u; }
 export const esPiezaPlus=k=>PLUS_ROPA.includes(String(k||"").split(":")[0]);
 export const ALTURAS=[["baja","Baja"],["media","Media"],["alta","Alta"]];
 /* Tonos de piel. 2.3.1: cada tono es una rampa de 5 colores (luz → sombra) y cada píxel de piel ({hoja}_piel.png,
@@ -54,9 +68,9 @@ export const PEINADOS={m:[["base","Medio"],["corto","Corto"],["ondulado","Ondula
 /* 2.3.1: edades, todas de PixelLab (herramientas/edades_pixellab.py). Adulto y mayor: la cabeza de la edad (PixelLab editó el
    dibujo del joven) sobre toda la ropa laica del joven; niño y niña: dibujo propio, más bajo, con base, buzo, remera, deportiva
    y pollera. La mayor tiene dos peinados (anteojos y rodete). 2.6: consagrados también adultos y mayores (herramientas/consagrados_edades.py). */
-export const EDADES=[["nino","Niño"],["joven","Joven"],["adulto","Adulto"],["mayor","Mayor"]];
-export const EDADES_F={nino:"Niña",joven:"Joven",adulto:"Adulta",mayor:"Mayor"};
-const HOJAS=["m","f","m_nino","f_nino","m_adulto","f_adulto","m_mayor","f_mayor"];
+export const EDADES=[["nino","Niño"],["joven","Joven"],["jadulto","Joven adulto"],["adulto","Adulto"],["mayor","Mayor"]];   // 2.40: «joven adulto» (Lorenzo: «el adulto es muy adulto… tenemos que poner joven adulto y adulto»)
+export const EDADES_F={nino:"Niña",joven:"Joven",jadulto:"Joven adulta",adulto:"Adulta",mayor:"Mayor"};
+const HOJAS=["m","f","m_nino","f_nino","m_jadulto","f_jadulto","m_adulto","f_adulto","m_mayor","f_mayor"];
 /* 2.6: barbas (él) y caras (él y ella) del joven. Son capas de PixelLab sobre la cara de siempre (herramientas/caras_barbas.py →
    extras.png y «extras» en pj.json): solo lo que cambia. La piel de la capa toma el tono elegido; la barba, las cejas y los anteojos no. */
 export const BARBAS=[["no","Sin barba"],["corta","Corta"],["candado","Candado"],["bigote","Bigote"],["completa","Larga"]];
@@ -64,7 +78,7 @@ export const CARAS={m:[["base","Clásica"],["anteojos","Anteojos"],["pecas","Pec
 let EXTRA=null;
 const capa=(h,tipo,v)=>{ const e=META&&META.extras&&EXTRA&&(h==="m"||h==="f")&&META.extras[h]; return e&&e[tipo]&&e[tipo][v]!=null?e[tipo][v]:null; };
 /* las edades que se ofrecen (2.3.1: se ocultaron las de Gemini y volvieron rehechas en PixelLab) */
-export const EDADES_LISTAS=["nino","joven","adulto","mayor"];
+export const EDADES_LISTAS=["nino","joven","jadulto","adulto","mayor"];
 const hojaDe=(sx,edad)=>edad&&edad!=="joven"?sx+"_"+edad:sx;
 let META=null; const HOJA={}, PIEL={}; let listo=null;
 function cargarImg(src){ return new Promise((ok,mal)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=mal; im.src=src; }); }
@@ -127,12 +141,12 @@ export function piezasOpc(P){ const Z=META&&META.piezas&&META.piezas[P.sx]; if(!
 const tiene=(P,n)=>{ const C=META&&META[P.hoja]; if(!C||!C[n]) return false; const k=combo(P); return C[n].includes(k.fila); };
 /* tiñe con una rampa los puntos de una máscara (pelo o pantalón) */
 function filaMasc(M,fila){ const mc=document.createElement("canvas"); mc.width=128; mc.height=128; const mx=mc.getContext("2d"); mx.drawImage(M,0,fila*128,128,128,0,0,128,128); return mx.getImageData(0,0,128,128).data; }
-function tenirMasc(x, P, fila, M, R, luz, mArr){ if((!M&&!mArr)||!R) return; const RP=R.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))), [L0,L1]=luz||[10,110], n=RP.length-1;
+function tenirMasc(x, P, fila, M, R, luz, mArr, rel){ if((!M&&!mArr)||!R) return; const RP=R.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))), [L0,L1]=luz||[10,110], n=RP.length-1;
   const m=mArr||filaMasc(M,fila), im=x.getImageData(0,0,128,128), d=im.data;   // 2.39: o una máscara ya armada (la ropa por piezas)
   /* 2.14: el contorno (los puntos casi negros) queda oscuro, como en el dibujo: si no, el pelo claro del varón quedaba sin borde */
-  const B=Math.max(L0,24), OS=RP[n].map(v=>Math.round(v*.42));
+  const B=rel?L0+(L1-L0)*.07:Math.max(L0,24), OS=RP[n].map(v=>Math.round(v*.42));
   for(let i=0;i<d.length;i+=4){ if(m[i]<128||!d[i+3]) continue; const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-    if(L<B&&luz!==undefined&&B>L0){ for(let c=0;c<3;c++) d[i+c]=OS[c]; continue; }
+    if(L<B&&luz!==undefined&&B>L0){ /* 2.40: piezas → contorno relativo (en la bombacha negra casi todo quedaba «contorno») */ for(let c=0;c<3;c++) d[i+c]=OS[c]; continue; }
     const t=Math.min(1,Math.max(0,(L1-L)/Math.max(1,L1-B)))*n, a=Math.floor(t), b=Math.min(a+1,n), f=t-a;
     for(let c=0;c<3;c++) d[i+c]=Math.round(RP[a][c]*(1-f)+RP[b][c]*f); }
   x.putImageData(im,0,0); }
@@ -171,8 +185,8 @@ export function pintar(cv, perfil, vista, cssObjetivo){
   if(P.piezas){ const A=armarPiezas(x,P,k), Z=META.piezas[P.sx];   // 2.39: la ropa por piezas
     tenir(x,P,k.fila,capas(x,P,k,A.piel),A.piel);
     if(P.pelo!=="base"&&PELO_M[P.hoja]&&RAMPAS_PELO[P.pelo]) tenirMasc(x,P,k.fila,null,RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo,A.pelo);
-    if(P.pant!=="base"&&RAMPAS_PANT[P.pant]) tenirMasc(x,P,k.fila,null,RAMPAS_PANT[P.pant],Z.luz["abajo|"+P.abajo],A.abajo);
-    if(P.ccalzado!=="base"&&RAMPAS_CALZ[P.ccalzado]) tenirMasc(x,P,k.fila,null,RAMPAS_CALZ[P.ccalzado],Z.luz["calzado|"+P.calzado],A.calzado); }
+    if(P.pant!=="base"&&RAMPAS_PANT[P.pant]) tenirMasc(x,P,k.fila,null,RAMPAS_PANT[P.pant],Z.luz["abajo|"+P.abajo],A.abajo,1);
+    if(P.ccalzado!=="base"&&RAMPAS_CALZ[P.ccalzado]) tenirMasc(x,P,k.fila,null,RAMPAS_CALZ[P.ccalzado],Z.luz["calzado|"+P.calzado],A.calzado,1); }
   else{
   x.drawImage(HOJA[P.hoja],v*128,k.fila*128,128,128,0,0,128,128);
   tenir(x,P,k.fila,capas(x,P,k));

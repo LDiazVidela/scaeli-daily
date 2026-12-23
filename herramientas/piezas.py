@@ -24,7 +24,7 @@ MED = {'m': {'base': (68, 69, 116), 'remera': (70, 71, 113), 'buzo': (72, 73, 11
              'colegio': (70, 71, 116), 'campo': (67, 68, 119), 'alpargatas': (68, 69, 118), 'zuecos': (71, 72, 114), 'abrigo': (103, None, 116)},
        'f': {'base': (61, 62, 116), 'remera': (61, 62, 116), 'buzo': (73, 74, 116), 'pollera': (58, 59, 119), 'deportiva': (62, 63, 109),
              'moderna': (61, 62, 116), 'scout': (66, 67, 110), 'gaucho': (58, 59, 114), 'colegio': (67, 68, 100), 'campo': (62, 63, 120),
-             'alpargatas': (60, 61, 118), 'zuecos': (66, 67, 114), 'abrigo': (102, None, 116)}}
+             'alpargatas': (60, 61, 118), 'zuecos': (66, 67, 112), 'abrigo': (102, None, 116)}}
 LARGOS = ('abrigo',)
 ARRIBA = {'m': ['base', 'remera', 'buzo', 'camisa', 'deportiva', 'moderna', 'elegante', 'verano', 'scout', 'gaucho', 'colegio', 'campo', 'alpargatas', 'zuecos', 'abrigo'],
           'f': ['base', 'remera', 'buzo', 'deportiva', 'moderna', 'scout', 'gaucho', 'colegio', 'campo', 'alpargatas', 'zuecos', 'abrigo']}
@@ -86,6 +86,9 @@ def contorno_piel(F):
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
     s = d / (mx + 1e-9); return (h < 30) & (s > .3) & (s < .8)
+def tono(c):
+    r, g, b = [float(v) / 255 for v in c[:3]]; mx = max(r, g, b); mn = min(r, g, b); d = mx - mn + 1e-9
+    h = ((g - b) / d) % 6 if mx == r else ((b - r) / d + 2 if mx == g else (r - g) / d + 4); return h * 60
 def fila_de(pj, sx, k):
     C = pj[sx]['combos']; c = C.get(k + '|base') or C.get(k + ':gris|base'); return c['fila'] if c else None
 
@@ -123,8 +126,31 @@ if __name__ == '__main__':
             sel = np.zeros((128, 128), bool); sel[w:zt] = F[w:zt, :, 3] > 0
             for y in range(w, BRAZO_Y): sel[y] &= ~brazos(F, B, y)
             px = np.where(sel[..., None], F, 0).astype(np.uint8); pi = sel & Pi
-            for y in range(w - 1, hmin, -1):          # hacia arriba, hasta la prenda de arriba más corta
-                v = px[y, :, 3] == 0; px[y][v] = px[w][v]; pi[y][v] = pi[w][v]; sel[y][v] = sel[w][v]
+            # 2.40 (Lorenzo: «en los pantalones hay errores en píxeles, los colores no son los correctos»): en las primeras filas
+            # del pantalón asoma a los costados el ruedo de la prenda de arriba de ese conjunto (la campera, la camisa scout): los
+            # puntos que no tienen ningún color del pantalón (sacado de más abajo) se reemplazan por el de la fila de abajo.
+            tela = sel & ~pi; ref = px[w + 10:zt][tela[w + 10:zt]][:, :3].astype(int)
+            if len(ref):
+                tmed = float(np.median([tono(c) for c in ref])); ref = np.unique(ref, axis=0)
+                for y in range(w + 12, w - 1, -1):
+                    for xx in np.nonzero(tela[y])[0]:
+                        q = px[y, xx, :3].astype(int); verde = q[1] >= q[0] - 6 and q[1] > q[2] + 10 and (ref[:, 0] > ref[:, 1] + 10).mean() > .5   # el verde de la campera scout
+                        # 2.40: solo lo que es de otro tono (el ruedo de otra tela); la bragueta y los pliegues son del mismo tono y quedan
+                        dt = abs(tono(q) - tmed); dt = min(dt, 360 - dt)
+                        otro = not (dt < 15 and q.max() - q.min() > 12)
+                        if (np.abs(ref - q).sum(1).min() > 40 and otro) or verde:
+                            if px[y + 1, xx, 3]: px[y, xx] = px[y + 1, xx]
+                            else: px[y, xx] = 0; tela[y, xx] = False; sel[y, xx] = False   # el ruedo que sobresale del pantalón
+            # y la sombra que la campera o el saco tiran sobre el pantalón (más oscura que la misma columna más abajo): con otra
+            # prenda arriba quedaban manchones oscuros en la cadera. Se toma el punto de la fila de abajo (los pliegues son verticales).
+            Lm = lambda q: .299 * q[..., 0].astype(float) + .587 * q[..., 1] + .114 * q[..., 2]
+            for y in range(w + 8, w - 1, -1):
+                abajo = px[y + 7]; ok = tela[y] & (abajo[:, 3] > 0) & (px[y + 1, :, 3] > 0) & (Lm(px[y]) < Lm(abajo) - 14)
+                px[y][ok] = px[y + 1][ok]
+            Lf = lambda y: (px[y, :, 3] > 0).sum() * 1000 + float(Lm(px[y][px[y, :, 3] > 0]).mean() if (px[y, :, 3] > 0).any() else 0)
+            fu = max([y for y in range(w, min(w + 6, zt)) if (px[y, :, 3] > 0).sum() >= (px[w, :, 3] > 0).sum()] or [w], key=Lf)   # 2.40: se repite una fila de tela (la de la cintura tiene la sombra de la prenda de arriba)
+            for y in range(w - 1, hmin, -1):        # hacia arriba, hasta la prenda de arriba más corta
+                v = (px[y, :, 3] == 0) & (px[fu, :, 3] > 0); px[y][v] = px[fu][v]; pi[y][v] = pi[fu][v]; sel[y][v] = sel[fu][v]
             for y in range(zt, zmax):                  # hacia abajo, hasta el calzado más bajo
                 v = px[y, :, 3] == 0; px[y][v] = px[zt - 1][v]; pi[y][v] = pi[zt - 1][v]; sel[y][v] = sel[zt - 1][v]
             agregar(px, pi, sel & ~pi & ~(contorno_piel(px) & ndimage.binary_dilation(pi)), 'abajo', k)

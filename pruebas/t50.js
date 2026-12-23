@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   let t = await p.evaluate((()=>{const H=[...document.querySelectorAll('.yopan[hidden]')];H.forEach(e=>e.hidden=false);const t=document.querySelector('#app').innerText;H.forEach(e=>e.hidden=true);return t;}));
   ok(!/Pelo · Scaeli\+/i.test(t) && /(Pantalón|Color de abajo) · Scaeli\+/i.test(t), 'Yo: el Pantalón marcado como Scaeli+ y el pelo, libre (2.38)');
   ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 4 && !(await p.$('#app [data-p^="cpelo|"].lock')), 'los colores de pantalón con candado; los de pelo, libres (2.38)');
-  ok(/Campera (bomber|de jean) \(Scaeli\+\)/.test(t) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');
+  ok(!!(await p.$('#app .pzt[aria-label^="Campera"][aria-label$="(Scaeli+)"] img')) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');
   const base = await dibujo(p);
   await A(p, 'pjSet', 'cpelo|rubio');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok(((await LS(p))['daily_settings/profile'] || {}).cpelo === 'rubio', 'sin Scaeli+, el pelo rubio se guarda (2.38: gratis)'); await A(p, 'pjSet', 'cpelo|base');
   await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|moderna');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, la campera abre la invitación');

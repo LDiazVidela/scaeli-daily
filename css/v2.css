@@ -595,3 +595,12 @@ body.sobrio .stcam .stat .v{font-size:30px}
 /* 2.27 · fondos del inicio sin zoom: la escena entera a todo el ancho (arriba) y, debajo, su propio color desenfocado */
 .hero2:not(.sob) .bg2{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);background-size:cover;background-position:50% 40%;filter:blur(16px) brightness(.62) saturate(1.1)}
 .hero2:not(.sob) .bg{inset:0 0 auto 0;height:auto;aspect-ratio:320/184;object-fit:fill;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%)}
+/* 2.40 · la ropa con miniaturas (Yo → Ropa): una grilla de tarjetas con el dibujito de cada pieza y su nombre */
+.pzgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.pzt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 9px;border-radius:16px;border:1px solid var(--line2,rgba(255,255,255,.12));background:rgba(255,255,255,.03);color:var(--muted);font:inherit;font-size:12px;line-height:1.2;min-height:112px;cursor:pointer}
+.pzt img{width:64px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;object-fit:contain;pointer-events:none}
+.pzt span{display:block;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+.pzt[aria-pressed="true"]{border-color:var(--accent-line,var(--accent));background:var(--accent-dim,rgba(255,255,255,.08));color:var(--accent,inherit)}
+.pzt .pzl,.pzt .pzp{position:absolute;top:6px;right:7px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.35);color:var(--oro,#E8C77A)}
+.pzt .pzl svg{width:11px;height:11px}
+@media (max-width:359px){.pzgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

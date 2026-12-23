@@ -2,7 +2,7 @@
 # ahí la máscara de 2.13 tomaba la boca, la sombra del cuello y el cuello de la camisa oscura, y con pelo rubio parecía una barba amarilla.
 # El pelo de varón más largo (lacio) llega hasta y = 24. Correr después de herramientas/pelo_pantalon.py.
 from PIL import Image
-for h in ['m','m_adulto']:
+for h in ['m','m_jadulto','m_adulto']:
     p='assets/personaje/%s_pelo.png'%h; M=Image.open(p); W,H=M.size; px=M.load(); n=0
     for r in range(H//128):
         for y in range(25,128):

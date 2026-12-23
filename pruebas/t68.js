@@ -31,6 +31,9 @@ const { chromium } = require('playwright');
   // ella, adulta: también por piezas
   await A(p, 'pjSet', 'sx|f'); await A(p, 'ropaSet', 'abajo|pollera'); await A(p, 'pjSet', 'edad|adulto', 700);
   ok(await p.evaluate(() => !!document.querySelector('.yopan[data-tab="ropa"] [data-p="abajo|pollera"][aria-pressed="true"]')), 'ella, adulta, con pollera por piezas');
+  // 2.40: joven adulto con piezas y miniaturas de cada prenda
+  await A(p, 'pjSet', 'edad|jadulto', 700);
+  ok(await p.evaluate(() => !!document.querySelector('.yopan[data-tab="ropa"] [data-p="abajo|pollera"][aria-pressed="true"]') && document.querySelectorAll('.yopan[data-tab="ropa"] .pzgrid .pzt img').length >= 25), 'joven adulta: piezas con miniaturas');
   // conjunto entero: vuelve al conjunto
   await A(p, 'pjSet', 'edad|joven'); await A(p, 'pjSet', 'prenda|monaguillo', 700); pf = await PF(p);
   ok(pf.prenda === 'monaguillo' && !pf.arriba && !pf.abajo && !pf.calzado, 'elegir un conjunto entero vuelve al conjunto');

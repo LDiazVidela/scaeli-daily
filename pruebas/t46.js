@@ -72,7 +72,7 @@ const { chromium } = require('playwright'); const path = require('path');
 
   // 6) consagrados: solo para quien lo marca
   await ir('yo'); await A('pjSet', 'sx|m', 600);
-  const ropa = () => p.$$eval('#app .card.opt .chips button', L => L.map(x => x.dataset.p));
+  const ropa = () => p.$$eval('#app .card.opt .chips button, #app .card.opt .pzgrid button', L => L.map(x => x.dataset.p));
   let R = await ropa(); t = await APP();
   ok((await p.$$('#app .chips.estado button')).length === 3 && await p.$('#app .chips.estado [data-p="estado|laico"][aria-pressed="true"]'), 'chips de estado de vida: laico (por defecto), sacerdote o seminarista, religioso o consagrado');
   ok(!/Consagrados/.test(t) && !R.some(x => /prenda\|(sotana|clergyman|seminarista)/.test(x)), 'a un laico no se le ofrecen sotana, clergyman ni hábito');
