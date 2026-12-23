@@ -16,11 +16,11 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   // 1) sin Scaeli+: pelo, pantalón y ropa nueva se ven con candado y abren la invitación
   let p = await nueva('2026-11-29T10:00:00-03:00'); await entrar(p, false); await ir(p, 'yo');
   let t = await p.evaluate((()=>{const H=[...document.querySelectorAll('.yopan[hidden]')];H.forEach(e=>e.hidden=false);const t=document.querySelector('#app').innerText;H.forEach(e=>e.hidden=true);return t;}));
-  ok(/Pelo · Scaeli\+/i.test(t) && /Pantalón · Scaeli\+/i.test(t), 'Yo: Pelo y Pantalón, marcados como Scaeli+');
-  ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 8, 'los colores nuevos con candado');
+  ok(!/Pelo · Scaeli\+/i.test(t) && /Pantalón · Scaeli\+/i.test(t), 'Yo: el Pantalón marcado como Scaeli+ y el pelo, libre (2.38)');
+  ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 4 && !(await p.$('#app [data-p^="cpelo|"].lock')), 'los colores de pantalón con candado; los de pelo, libres (2.38)');
   ok(/Campera \(Scaeli\+\)/.test(t) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');
   const base = await dibujo(p);
-  await A(p, 'pjSet', 'cpelo|rubio');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus' && !(await LS(p))['daily_settings/profile'], 'sin Scaeli+, el pelo rubio abre la invitación y no se guarda');
+  await A(p, 'pjSet', 'cpelo|rubio');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok(((await LS(p))['daily_settings/profile'] || {}).cpelo === 'rubio', 'sin Scaeli+, el pelo rubio se guarda (2.38: gratis)'); await A(p, 'pjSet', 'cpelo|base');
   await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|moderna');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, la campera abre la invitación');
   await A(p, 'cerrar'); await p.close();
 
@@ -40,7 +40,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length === 0, 'la deportiva tampoco');
   await A(p, 'pjSet', 'prenda|moderna', 900);
   await p.evaluate(() => localStorage.removeItem('daily_plus_prueba')); await p.reload(); await p.waitForTimeout(2000); await ir(p, 'yo'); await p.waitForTimeout(800);
-  const bz = await dibujo(p); ok(bz === base && (await LS(p))['daily_settings/profile'].cpelo === 'rubio', 'sin Scaeli+ vuelve el dibujo de siempre; lo elegido queda guardado ' + (bz === base) + ' ' + JSON.stringify((await LS(p))['daily_settings/profile']));
+  const bz = await dibujo(p); ok(bz !== base && (await LS(p))['daily_settings/profile'].cpelo === 'rubio' && await p.evaluate(() => { const q = window.DAILY.get().profile; return q.prenda === 'moderna'; }), 'sin Scaeli+ el pelo rubio sigue (2.38: gratis) y la ropa de Scaeli+ queda guardada ' + JSON.stringify((await LS(p))['daily_settings/profile']));
   await p.close();
 
   // 3) Adviento (Scaeli+): la corona con las velas de la semana y el propósito

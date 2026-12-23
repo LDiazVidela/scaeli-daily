@@ -305,3 +305,22 @@ body.sobrio .cov.mini b{font-size:15.5px}
 .fogon .fm .fv{right:auto;left:calc(50% + 20px);bottom:22px}
 .fogon .fm em{bottom:0}
 .sbanner.gban.fog .gt{z-index:6}
+/* 2.38 · candados centrados en los colores, acompañantes gratis o por misión, misiones de la semana */
+.sw.pjsw button{display:inline-flex;align-items:center;justify-content:center;padding:0}
+.sw.pjsw button .i{width:18px;height:18px;margin:0}
+.plusb.gratis{background:rgba(120,200,140,.18);color:#8fdca3}
+.plusb.mision{background:rgba(242,181,68,.14);color:var(--acc,#F2B544);white-space:normal;line-height:1.25}
+.misc{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;padding:16px;color:inherit;font:inherit}
+.misc .mish{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.misc .mish small{font-size:12px;opacity:.65}
+.misf{display:flex;align-items:center;gap:10px}
+.misk{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(127,127,127,.5);display:inline-flex;align-items:center;justify-content:center}
+.misf.ok .misk{background:#F2B544;border-color:#F2B544;color:#1a1206}
+.misk .i{width:14px;height:14px}
+.misn{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.misn b{font-size:14px;font-weight:600}
+.misf.ok .misn b{opacity:.65}
+.misb{height:5px;border-radius:3px;background:rgba(127,127,127,.22);overflow:hidden}
+.misb i{display:block;height:100%;background:linear-gradient(90deg,#E2A73A,#F6C863)}
+.misf em{font-style:normal;font-weight:700;font-size:13px;color:#F2B544}
+.ptsl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.4}
