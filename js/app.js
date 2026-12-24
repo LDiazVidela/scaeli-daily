@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.41";
+export const VERSION="2.42";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -215,7 +215,7 @@ const ACOMPS=[["miguel","San Miguel Arcángel","Príncipe de los ángeles. Te de
 /* 2.35 · Navidad 2026: el Niño Jesús con el mundo en la mano. Es un regalo: quien lee el Evangelio el 24 o el 25 de diciembre se lo queda
    para siempre, con o sin Scaeli+ (profile.regalos incluye "nino2026"). No está en ACOMPS para que no se pueda elegir sin tenerlo. */
 const NINO=["nino","Niño Jesús","El Salvador del mundo, hecho niño por vos. Regalo de la Navidad 2026."], NINO_DIAS=["2026-12-24","2026-12-25"];
-const ninoTiene=()=>!!(profile&&Array.isArray(profile.regalos)&&profile.regalos.includes("nino2026"));
+const ninoTiene=()=>!!(profile&&Array.isArray(profile.regalos)&&profile.regalos.includes("nino2026"))&&plusPago();   // 2.42: solo con Scaeli+ pagado
 const mascota=()=>{ const k=profile&&profile.acomp; if(k==="nino") return ninoTiene()&&!sobrio()?k:null; return k&&!sobrio()&&(esPlus()||acompLibre(k))&&ACOMPS.some(m=>m[0]===k)?k:null; };
 /* 2.38 (Lorenzo: «el ángel de la guarda ponelo gratis; algunos compañeritos por misiones estaría bueno desbloquear»): el ángel es de todos;
    San José, Santa Teresita y la Virgen de Luján se ganan con una misión (o vienen con Scaeli+). Funciones declaradas (no const) porque
@@ -2642,6 +2642,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.42",["Navidad: leé el Evangelio el 24 o el 25 y recibí la ropa de pastorcito, para siempre.","El Niño Jesús de acompañante queda para quienes sostienen Scaeli+."]],
   ["2.41",["Personalización más prolija: más aire, colores con nombre y la ropa ordenada por tipo.","El Niño Jesús se puede volver a elegir en Compañía.","Ropa combinada más pareja: brazos, manos y tobillos corregidos.","En el fogón, los más constantes quedan cerca del fuego."]],
   ["2.40",["Ropa con miniaturas: cada prenda se ve antes de elegirla.","Nueva edad: joven adulto (y el adulto de siempre).","Los niños, rediseñados con el mismo estilo que el resto.","Pantalones más prolijos: colores y bordes corregidos."]],
   ["2.39",["Ropa por separado: en Yo → Ropa elegís arriba, abajo y calzado, cada uno con sus colores, y los combinás como quieras. Lo que ya tenías puesto queda igual.","El color de pelo ya no mancha los ojos ni las cejas.","Con la bombacha de campo vuelven los brazos."]],
@@ -2881,7 +2882,7 @@ function ropaPanelHTML(panel){ const N=PJ.normal(profile||{}); if(!PJ.piezasHay(
   if(!conj) h+='<div class="eyebrow">Color del calzado · Scaeli+</div><div class="sw pjsw">'+sw("ropaSet","ccalzado",O.colCalzado,N.ccalzado,true)+'</div>';
   const enteros=[...panel.querySelectorAll('[data-p^="prenda|"]')].filter(b=>PJ.esConjunto(N.sx,b.dataset.p.slice(7).split(":")[0]));
   if(enteros.length) h+='<div class="eyebrow">Conjuntos enteros</div><div class="pzgrid">'+enteros.map(b=>{ const pr=b.dataset.p.slice(7), on=conj&&pr.split(":")[0]===N.tipo, u=PJ.miniConjunto?PJ.miniConjunto(N.hoja,pr):"", lk=b.classList.contains("lock")||/Scaeli\+/.test(b.textContent);
-    return '<button class="pzt" data-a="'+esc(b.dataset.a||"pjSet")+'" data-p="'+esc(b.dataset.p)+'" aria-pressed="'+on+'" aria-label="'+esc(b.getAttribute("aria-label")||b.textContent)+'">'+(u?'<img alt="" src="'+u+'">':'')+'<span>'+esc(b.textContent.replace(/\s*\(Scaeli\+\)|\s*\+\s*$/g,"").trim())+'</span>'+(lk&&!plus?'<i class="pzl">'+ic("lock")+'</i>':lk?'<i class="pzp">+</i>':'')+'</button>'; }).join("")+'</div>';
+    return '<button class="pzt" data-a="'+esc(b.dataset.a||"pjSet")+'" data-p="'+esc(b.dataset.p)+'" aria-pressed="'+on+'" aria-label="'+esc(b.getAttribute("aria-label")||b.textContent)+'">'+(u?'<img alt="" src="'+u+'">':'')+'<span>'+esc(b.textContent.replace(/\s*\(Scaeli\+\)|\s*\+\s*$|★/g,"").trim())+'</span>'+(lk&&!plus?'<i class="pzl">'+ic("lock")+'</i>':lk?'<i class="pzp">+</i>':'')+'</button>'; }).join("")+'</div>';
   return h; }
 let ropaFirma="";
 function ropaRetocar(){ try{ const f=JSON.stringify(PIEZA_CAMPOS.concat(["pant","prenda"]).map(k=>(profile||{})[k])); if(f!==ropaFirma){ const antes=ropaFirma; ropaFirma=f; if(antes) pintarPersonajes(); } }catch(e){}   // las piezas no cambian el HTML: se repinta igual
@@ -2930,5 +2931,38 @@ function compRetocar(){ try{ const ch=document.querySelector('.yopan[data-tab="c
     h+=ACOMPS.map(x=>t(x[0],x[0],x[1],(esPlus()||acompLibre(x[0]))?"":'<i class="pzl">'+ic("lock")+'</i>')).join("");
     const g=document.createElement("div"); g.className="pzgrid mascg"; g.innerHTML=h; ch.replaceWith(g); }catch(e){} }
 { const rn5=renderNow; renderNow=function(){ rn5(); compRetocar(); }; }
+/* 2.42 (Lorenzo, 24/12: «sacá la skin del Niño Jesús solo para pagos, ni siquiera los que tienen código promocional; regalamos a la gente
+   un pastorcito»). El Niño Jesús queda solo para Scaeli+ pagado (tienda o pago web; no el canjeado con código): plusPago() mira
+   users/{uid}/settings/plus.source. A todos, al leer el Evangelio el 24 o el 25, la ropa de pastorcito/pastorcita para siempre
+   (profile.regalos ∋ "pastor2026"; quien ya había recibido al Niño también la tiene). */
+let plusFuente={uid:null,doc:null,listo:false};
+function plusPago(){ try{ if(localStorage.getItem("daily_plus_prueba")) return localStorage.getItem("daily_plus_prueba")!=="code"; }catch(e){}
+  if(!esPlus()||!user||!user.uid||user.uid==="local") return false;
+  if(plusFuente.uid!==user.uid){ plusFuente={uid:user.uid,doc:null,listo:false}; const u=user.uid;
+    try{ plusBackend(u).leer().then(d=>{ if(plusFuente.uid!==u) return; plusFuente={uid:u,doc:d,listo:true}; render(); }).catch(()=>{}); }catch(e){} return false; }
+  const d=plusFuente.doc; return !!(d&&d.active!==false&&d.source&&d.source!=="code"&&!d.code); }
+const regalosDe=()=>Array.isArray((profile||{}).regalos)?profile.regalos:[];
+const pastorTiene=()=>regalosDe().includes("pastor2026")||regalosDe().includes("nino2026");
+try{ ninoRegalar=async function(){ if(!profile||!NINO_DIAS.includes(hoy())) return false; const R=regalosDe().slice(); let nino=false, past=false;
+    if(!R.includes("pastor2026")){ R.push("pastor2026"); past=true; }
+    if(plusPago()&&!R.includes("nino2026")){ R.push("nino2026"); nino=true; }
+    if(!nino&&!past) return false; const pr={...profile,regalos:R}; if(nino) pr.acomp="nino"; profile=pr;
+    try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} render();
+    setTimeout(()=>{ try{ toast(nino?"Feliz Navidad: el Niño Jesús ya camina con vos"+(past?", y te regalamos la ropa de pastorcito.":".")+" Es tuyo para siempre.":"Feliz Navidad: te regalamos la ropa de pastorcito. Está en Yo → Ropa y es tuya para siempre."); }catch(e){} },400); return true; }; }catch(e){}
+/* el aviso de Hoy: el pastorcito para todos; el Niño, además, para Scaeli+ pagado */
+{ const rh2=renderHoy; renderHoy=function(){ let h=rh2(); if(typeof h!=="string") return h; h=h.replace(/<button class="nino-aviso"[\s\S]*?<\/button>/,"");
+    if(!profile||!NINO_DIAS.includes(hoy())) return h; const fNino=plusPago()&&!regalosDe().includes("nino2026"), fPast=!pastorTiene(); if(!fNino&&!fPast) return h;
+    let img="assets/acompanantes/nino.png"; if(!fNino){ try{ const N=PJ.normal(profile); const u=PJ.miniConjunto&&PJ.miniConjunto(N.hoja,"pastor"); if(u) img=u; }catch(e){} }
+    return '<button class="nino-aviso" data-a="evangelio"><img src="'+img+'" width="64" height="64" alt=""><span><b>'+(fNino?"Leé el Evangelio de hoy y recibí al Niño Jesús":"Leé el Evangelio de hoy y recibí la ropa de pastorcito")+'</b><small>Un regalo de Navidad que es tuyo para siempre. Solo el 24 y el 25.</small></span>'+ic("right")+'</button>'+h; }; }
+/* la ropa de pastorcito regalada se elige y se ve sin Scaeli+ */
+const esPastor=v=>/^pastor(:|$)/.test(String(v||""));
+{ const pj3=ACC.pjSet; ACC.pjSet=async function(p,...a){ const [c,v]=String(p).split("|");
+    if(c==="prenda"&&esPastor(v)&&!esPlus()&&pastorTiene()&&profile){ const pr={...profile,prenda:v}; PIEZA_CAMPOS.forEach(k=>delete pr[k]); profile=pr; try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} render(); try{ pintarPersonajes(); }catch(e){} return; }
+    return pj3.apply(this,[p,...a]); }; }
+{ const pv2=pjVisible; pjVisible=function(p){ const q=pv2(p); if(q&&p&&!esPlus()&&esPastor(p.prenda)&&pastorTiene()&&!p.arriba&&!p.abajo&&!p.calzado) return {...q,prenda:p.prenda}; return q; }; }
+function pastorRetocar(){ if(view!=="yo"||esPlus()||!pastorTiene()) return;
+  document.querySelectorAll('#app [data-p^="prenda|pastor"]').forEach(b=>{ b.classList.remove("lock"); b.querySelectorAll(".pzl,svg").forEach(x=>x.remove());
+    const l=b.getAttribute("aria-label"); if(l) b.setAttribute("aria-label",l.replace(/ \(Scaeli\+\)/,"")); if(!b.querySelector(".pzp")&&b.classList.contains("pzt")) b.insertAdjacentHTML("beforeend",'<i class="pzp">★</i>'); }); }
+{ const rn6=renderNow; renderNow=function(){ rn6(); try{ pastorRetocar(); }catch(e){} }; }
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};

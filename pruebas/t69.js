@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   await p.route('https://liturgiadelashoras.github.io/**', r => r.abort()); await p.clock.setFixedTime(new Date('2026-12-28T10:00:00-03:00'));
   const A = async (a, q, ms = 500) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
   const PF = async () => (await p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-local') || '{}')))['daily_settings/profile'] || {};
-  await p.goto(R); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('scaeli-daily-local', JSON.stringify({ 'daily_settings/profile': { sx: 'm', regalos: ['nino2026'], acomp: 'nino' } })); }); await p.reload(); await p.waitForTimeout(2300);
+  await p.goto(R); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('daily_plus_prueba', '1'); localStorage.setItem('scaeli-daily-local', JSON.stringify({ 'daily_settings/profile': { sx: 'm', regalos: ['nino2026'], acomp: 'nino' } })); }); await p.reload(); await p.waitForTimeout(2300);
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(700); await A('yoTab', 'comp');
   ok(!!(await p.$('.yopan[data-tab="comp"] .mascg [data-p="nino"][aria-pressed="true"] img')), 'el Niño Jesús está en la grilla y elegido');
   ok((await p.$$('.yopan[data-tab="comp"] .mascg .pzt')).length >= 15, 'los acompañantes en tarjetas');
