@@ -328,3 +328,13 @@ body.sobrio .cov.mini b{font-size:15.5px}
 .fogon .fm.lejos canvas{filter:brightness(.7) saturate(.8)}
 .fogon .fm.lejos em{opacity:.75}
 .fogon .fm em{max-width:58px;overflow:hidden;text-overflow:ellipsis;font-size:10px;padding:2px 5px}
+/* 2.43 · fogón en ronda (sin nombres) y medalla de constancia */
+.sbanner.gban.fog.ronda .fogon .fm .fma{width:34px!important;height:34px!important;left:calc(50% - 40px);bottom:2px}
+.sbanner.gban.fog.ronda .fogon .fm.der .fma{left:auto;right:calc(50% - 40px)}
+.sbanner.gban.fog.ronda .fogon .fm .fv{left:calc(50% + 14px);bottom:16px}
+.sbanner.gban.fog.ronda .fogon .fm.der .fv{left:auto;right:calc(50% + 14px)}
+.sbanner.gban.fog.ronda .fogon .fm.lejos canvas{filter:brightness(.62) saturate(.75)}
+.gmed{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:6px;padding:4px 10px 4px 6px;border-radius:999px;background:rgba(20,14,8,.55);border:1px solid rgba(242,181,68,.55);color:#F6D58A;font:600 12px/1 var(--font);backdrop-filter:blur(4px)}
+.gmedi{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF2B8 0 18%,#F2B544 40%,#B07A1C 100%);box-shadow:0 0 0 2px rgba(176,122,28,.35),0 0 10px rgba(242,181,68,.55)}
+.sbanner.gban.fog.ronda .fogon .fm .fv{left:calc(50% + 9px);bottom:24px}
+.sbanner.gban.fog.ronda .fogon .fm.der .fv{left:auto;right:calc(50% + 9px)}

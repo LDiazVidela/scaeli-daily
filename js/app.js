@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.42";
+export const VERSION="2.43";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -2642,6 +2642,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.43",["Color de ojos para tu personaje (Scaeli+).","El color de pelo ya no deja mechones ni puntitos de otro color.","Más peinados: el joven adulto y los conjuntos de ella los tienen todos.","Anteojos nuevos, finos.","El fogón del grupo en ronda, y medalla para el grupo que va primero."]],
   ["2.42",["Navidad: leé el Evangelio el 24 o el 25 y recibí la ropa de pastorcito, para siempre.","El Niño Jesús de acompañante queda para quienes sostienen Scaeli+."]],
   ["2.41",["Personalización más prolija: más aire, colores con nombre y la ropa ordenada por tipo.","El Niño Jesús se puede volver a elegir en Compañía.","Ropa combinada más pareja: brazos, manos y tobillos corregidos.","En el fogón, los más constantes quedan cerca del fuego."]],
   ["2.40",["Ropa con miniaturas: cada prenda se ve antes de elegirla.","Nueva edad: joven adulto (y el adulto de siempre).","Los niños, rediseñados con el mismo estilo que el resto.","Pantalones más prolijos: colores y bordes corregidos."]],
@@ -2964,5 +2965,67 @@ function pastorRetocar(){ if(view!=="yo"||esPlus()||!pastorTiene()) return;
   document.querySelectorAll('#app [data-p^="prenda|pastor"]').forEach(b=>{ b.classList.remove("lock"); b.querySelectorAll(".pzl,svg").forEach(x=>x.remove());
     const l=b.getAttribute("aria-label"); if(l) b.setAttribute("aria-label",l.replace(/ \(Scaeli\+\)/,"")); if(!b.querySelector(".pzp")&&b.classList.contains("pzt")) b.insertAdjacentHTML("beforeend",'<i class="pzp">★</i>'); }); }
 { const rn6=renderNow; renderNow=function(){ rn6(); try{ pastorRetocar(); }catch(e){} }; }
+
+/* 2.43 · COLOR DE OJOS (Scaeli+; Lorenzo: «que no se le cambie el ojo de color… no tenemos opción de ojos de distinto color, estaría bueno
+   agregarlo, más con las chicas»). En Yo → Pelo, después del color de pelo. Sin Scaeli+, «Probátelo». */
+function ojosRetocar(){ if(view!=="yo"||!profile) return; const pan=document.querySelector('#app .yopan[data-tab="pelo"]'); if(!pan) return;
+  let N; try{ N=PJ.normal(pjVisible(profile)||profile); }catch(e){ return; } const O=(PJ.opciones(N).ojos)||[]; const ya=pan.querySelector(".ojsw");
+  if(!O.length){ ya?.previousElementSibling?.remove(); ya?.remove(); return; }
+  const plus=esPlus(), act=N.ojos||"base", h=O.map(([k,n,c])=>{ const lk=!plus&&k!=="base";
+    return '<button data-a="pjSet" data-p="ojos|'+k+'" aria-pressed="'+(k===act)+'" aria-label="'+esc(n)+(lk?' (Scaeli+)':'')+'" title="'+esc(n)+'" style="background:'+c+'"'+(lk?' class="lock">'+ic("lock"):'>')+'</button>'; }).join("");
+  if(ya){ if(ya.dataset.h!==h){ ya.innerHTML=h; ya.dataset.h=h; } return; }
+  const sw=[...pan.querySelectorAll(".sw")].find(s=>s.querySelector('[data-p^="cpelo|"]')); const ref=sw||pan.lastElementChild;
+  const d=document.createElement("div"); d.className="sw pjsw ojsw"; d.innerHTML=h; d.dataset.h=h;
+  const e=document.createElement("div"); e.className="eyebrow"; e.textContent="Color de ojos"+(plus?"":" · Scaeli+");
+  ref.insertAdjacentElement("afterend",d); d.insertAdjacentElement("beforebegin",e); }
+{ const rn7=renderNow; renderNow=function(){ rn7(); try{ ojosRetocar(); }catch(e){} }; }
+{ const pj4=ACC.pjSet; ACC.pjSet=async function(p,...a){ const [c,v]=String(p).split("|");
+    if(c==="ojos"&&v!=="base"&&!esPlus()&&!sobrio()){ const n={marron:"ojos marrones",miel:"ojos color miel",verde:"ojos verdes",celeste:"ojos celestes",azul:"ojos azules",gris:"ojos grises"}[v]||""; probar("ojos",v,n); return; }
+    return pj4.apply(this,[p,...a]); }; }
+{ const pr0=probar; probar=function(c,v,...r){ pr0(c,v,...r); if(c!=="ojos") return; const cv=document.querySelector("#probar canvas"); if(!cv) return;
+    try{ PJ.pintar(cv,{...(pjVisible(profile)||{}),ojos:v},"south",256); }catch(e){} }; }
+{ const pv3=pjVisible; pjVisible=function(p){ const q=pv3(p); if(q&&q.ojos&&q.ojos!=="base"&&!esPlus()) return {...q,ojos:"base"}; return q; }; }
+
+/* 2.43 · EL FOGÓN EN RONDA (Lorenzo: «preferible que hagamos una ronda y nos veamos todos, mejor que no le pongamos nombre, solo la skin»).
+   Todos alrededor del fuego, sin nombres y sin taparse: los que rezaron en la semana en la ronda de adentro (los de más rango, a los
+   costados del fuego); los demás, en la de afuera y en penumbra. Nadie queda delante ni detrás del fuego. Cada uno con su personaje
+   de hoy (el dibujo actual, por piezas). */
+const FOGON_C={x:.5,y:.79}, FOGON_TAM2=90;
+function fogonRonda(n,adentro){ const R=adentro?{x:.31,y:.13}:{x:.45,y:.19}, out=[];
+  // lugares parejos a lo ancho de la ronda (así nadie queda detrás de otro); los del medio van atrás del fuego (nunca delante),
+  // los de los costados, alternados adelante y atrás. Los primeros (más rango) toman los lugares junto al fuego, a los costados.
+  if(!n) return out; const xs=n===1?[-.85]:Array.from({length:n},(_,i)=>-1+2*i/(n-1));
+  const L=xs.map((x,i)=>{ const atras=Math.abs(x)<.45||i%2===1, yy=Math.sqrt(Math.max(0,1-x*x))*(atras?-1:1)*(Math.abs(x)>.95?0:1); return {x,y:yy}; });
+  L.sort((a,b)=>(Math.abs(b.x)-Math.abs(a.x))||(b.y-a.y));
+  L.forEach(q=>out.push([FOGON_C.x+R.x*q.x,FOGON_C.y+R.y*q.y])); return out; }
+try{ fogonPintar=function(){ if(view!=="grupo"||sobrio()) return; const ban=document.querySelector("#app .sbanner.gban"); if(!ban||!grupo||!Array.isArray(grupo.L)||!grupo.L.length) return;
+  const act7=m=>{ const t0=Date.now()-7*864e5; return esYoMiembro(m)||(Array.isArray(m.act)&&m.act.some(a=>Array.isArray(a)&&+a[3]>=t0)); };
+  const pts=m=>esYoMiembro(m)?(()=>{ try{ return +(typeof rangoPuntos==="function"?rangoPuntos():m.rg)||0; }catch(e){ return +m.rg||0; } })():(+m.rg||0);
+  const T=grupo.L.slice().sort((a,b)=>(act7(b)-act7(a))||(pts(b)-pts(a))), A=T.filter(act7).slice(0,6), B=T.filter(m=>!act7(m)).slice(0,10-A.length);
+  const firma="r2|"+A.concat(B).map(m=>m.uid+":"+JSON.stringify(m.av||{})+":"+(m.ac||"")+":"+rezoHoyMiembro(m)).join("|");
+  if(ban.dataset.fog===firma) return; ban.dataset.fog=firma; ban.classList.add("fog","ronda");
+  const img=ban.querySelector("img"); if(img) img.setAttribute("src","assets/ilus/daily_fogon.png");
+  ban.querySelector(".fogon")?.remove(); const f=document.createElement("span"); f.className="fogon"; f.setAttribute("aria-hidden","true");
+  const PA=fogonRonda(A.length,true), PB=fogonRonda(B.length,false);
+  A.concat(B).forEach((m,i)=>{ const dentro=i<A.length, [x,y]=dentro?PA[i]:PB[i-A.length], yo=esYoMiembro(m), av=yo?pjVisible(profile):(m.av||{}), ac=yo?mascota():m.ac;
+    const s=document.createElement("span"); s.className="fm"+(rezoHoyMiembro(m)?" rezo":"")+(dentro?"":" lejos")+(x>FOGON_C.x?" der":" izq");
+    s.style.left=(x*100)+"%"; s.style.top=(y*100)+"%"; s.style.zIndex=String(Math.round(y*100));
+    s.innerHTML='<canvas width="128" height="128"></canvas>'+(ac&&ACOMPS.concat([NINO]).some(a=>a[0]===ac)?'<img class="fma" src="assets/acompanantes/'+ac+'.png" width="40" height="40" alt="">':'')+'<i class="fv"></i>';
+    f.appendChild(s); try{ PJ.pintar(s.querySelector("canvas"),av,"south",FOGON_TAM2); }catch(e){} });
+  ban.appendChild(f); }; }catch(e){}
+
+/* 2.43 · MEDALLA DE CONSTANCIA (Lorenzo: «medalla al grupo o logro por haber estado en el ranking 1»): cuando tu grupo va 1.º en la
+   constancia de los grupos (de al menos dos), esa semana gana una medalla; se guarda en profile.medallas[gid] = [lunes de cada semana].
+   Se ve en la portada del grupo y en «Constancia de los grupos». */
+const semanaMed=()=>{ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.toISOString().slice(0,10); };
+const medallasDe=gid=>{ const M=(profile&&profile.medallas)||{}; return Array.isArray(M[gid])?M[gid]:[]; };
+function medallaRetocar(){ if(view!=="grupo"||!profile||!grupo||!grupo.gid||sobrio()) return; const ban=document.querySelector("#app .sbanner.gban"); if(!ban) return;
+  const t=ban.textContent||"", m=t.match(/(\d+)\.º de (\d+) grupos/), gid=grupo.gid, L=medallasDe(gid);
+  if(m&&+m[1]===1&&+m[2]>=2&&!L.includes(semanaMed())){ const M={...(profile.medallas||{})}; M[gid]=L.concat([semanaMed()]).slice(-104); const pr={...profile,medallas:M}; profile=pr;
+    try{ backend.setDoc("daily_settings/profile",pr); }catch(e){} setTimeout(()=>{ try{ toast("¡Medalla de constancia! Tu grupo va primero esta semana."); }catch(e){} },300); }
+  const n=medallasDe(gid).length, gt=ban.querySelector(".gt"); if(!gt) return; let b=gt.querySelector(".gmed");
+  if(!n){ b?.remove(); return; } const h='<span class="gmedi" aria-hidden="true"></span>'+(n===1?"Medalla de constancia":n+" medallas de constancia");
+  if(!b){ b=document.createElement("span"); b.className="gmed"; gt.appendChild(b); } if(b.innerHTML!==h) b.innerHTML=h; b.setAttribute("aria-label",(n===1?"Una medalla":n+" medallas")+" de constancia: semanas en que el grupo fue primero"); }
+{ const rn8=renderNow; renderNow=function(){ rn8(); try{ medallaRetocar(); }catch(e){} }; try{ window.__medalla=medallaRetocar; }catch(e){} }
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};

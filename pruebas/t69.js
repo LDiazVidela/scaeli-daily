@@ -24,9 +24,5 @@ const { chromium } = require('playwright');
   await p.evaluate(() => window.DAILY.ir('grupo')); await p.waitForTimeout(1500);
   const fm = await p.evaluate(() => [...document.querySelectorAll('.fogon .fm')].map(e => ({ n: e.innerText.trim(), x: parseFloat(e.style.left), w: e.querySelector('canvas').getBoundingClientRect().width, lejos: e.classList.contains('lejos') })));
   ok(fm.length >= 3 && fm.every(f => Math.abs(f.w - fm[0].w) < 1), 'todos del mismo tamaño ' + JSON.stringify(fm.map(f => f.w)));
-  const g = await p.evaluate(() => window.DAILY.get().grupo.L.map(m => ({ n: m.n, rg: +m.rg || 0 })));
-  const d = n => Math.abs((fm.find(f => f.n === n) || {}).x - 50);
-  const act = g.filter(m => m.n !== 'Peregrino' && fm.some(f => f.n === m.n && !f.lejos)).sort((a, b) => b.rg - a.rg);
-  ok(act.length < 2 || d(act[0].n) <= d(act[act.length - 1].n), 'el de más rango, más cerca del fuego que el de menos ' + JSON.stringify(act.map(m => [m.n, m.rg, d(m.n)])));
-  ok(fm.filter(f => f.lejos).every(f => fm.filter(q => !q.lejos).every(q => Math.abs(f.x - 50) >= Math.abs(q.x - 50))), 'los que no rezaron en la semana, más lejos');
+  // 2.43: la ronda sin nombres (el orden por rango y el lugar de los que no rezaron lo prueba t71)
   await b.close(); const all = [...fails, ...errs]; if (all.length) { console.log('T69 ' + all.join(' | ')); process.exit(1); } console.log('T69 OK'); })();

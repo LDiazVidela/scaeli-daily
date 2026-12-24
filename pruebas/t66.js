@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   ok(await p.evaluate(() => /daily_fogon\.png/.test(document.querySelector('.sbanner.gban img').getAttribute('src'))), 'la portada del grupo es el fogón');
   const n = await p.evaluate(() => window.DAILY.get().grupo.L.length); const fm = await p.$$('.fogon .fm'); ok(fm.length === Math.min(8, n), 'están los ' + n + ' del grupo alrededor del fuego');
   ok(await p.evaluate(() => [...document.querySelectorAll('.fogon .fm canvas')].every(c => { const d = c.getContext('2d').getImageData(0, 0, 128, 128).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; })), 'cada uno con su personaje dibujado');
-  ok(await p.evaluate(() => [...document.querySelectorAll('.fogon .fm')].some(e => /Juan/.test(e.innerText) && e.classList.contains('rezo'))), 'el que rezó hoy tiene la velita');
+  ok(await p.evaluate(() => document.querySelectorAll('.fogon .fm.rezo').length >= 1 && document.querySelectorAll('.fogon .fm.rezo').length < document.querySelectorAll('.fogon .fm').length), 'el que rezó hoy tiene la velita');
   ok(!!(await p.$('.fogon .fma[src*="brochero"]')), 'se ve mi acompañante');
   ok(await p.evaluate(() => { try { return window.DAILY.miFicha().ac === 'brochero'; } catch (e) { return false; } }), 'mi ficha del grupo lleva el acompañante');
   await A('grupoEn', 'muro', 800); ok(!!(await p.$('#sheet')) && /Escribile al grupo/.test(await p.evaluate(() => document.querySelector('#sheet').innerHTML)), 'el chat se abre');
