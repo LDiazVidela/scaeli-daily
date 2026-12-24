@@ -2940,7 +2940,7 @@ function plusPago(){ try{ if(localStorage.getItem("daily_plus_prueba")) return l
   if(!esPlus()||!user||!user.uid||user.uid==="local") return false;
   if(plusFuente.uid!==user.uid){ plusFuente={uid:user.uid,doc:null,listo:false}; const u=user.uid;
     try{ plusBackend(u).leer().then(d=>{ if(plusFuente.uid!==u) return; plusFuente={uid:u,doc:d,listo:true}; render(); }).catch(()=>{}); }catch(e){} return false; }
-  const d=plusFuente.doc; return !!(d&&d.active!==false&&d.source&&d.source!=="code"&&!d.code); }
+  const d=plusFuente.doc; return !!(d&&d.active!==false&&d.source&&!["code","regalo"].includes(d.source)&&!d.code); }   // equipo, tiendas o pago web; no el código ni el regalo
 const regalosDe=()=>Array.isArray((profile||{}).regalos)?profile.regalos:[];
 const pastorTiene=()=>regalosDe().includes("pastor2026")||regalosDe().includes("nino2026");
 try{ ninoRegalar=async function(){ if(!profile||!NINO_DIAS.includes(hoy())) return false; const R=regalosDe().slice(); let nino=false, past=false;

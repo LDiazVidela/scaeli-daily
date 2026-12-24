@@ -12,9 +12,10 @@ const sembrar = () => { const pad = n => String(n).padStart(2, '0'); const iso =
   st['daily_settings/propositos'] = { list: [{ id: 'p1', t: 'Llamar a la abuela', f: iso(new Date()), hr: '18:30', d: iso(new Date()) }] };
   for (let i = 0; i < 24; i++) { const d = new Date(); d.setDate(d.getDate() - i); st['daily_days/' + iso(d)] = i === 0 ? { m: 1, dd: { d1: 1 }, hb: { h1: { p: 1 } }, t: Date.now() } : { m: 1, e: 1, r: i % 3 ? 1 : 0, rn: 1, x: i % 2, n: 1, dd: { d1: 1, d2: i % 2 }, hb: { h1: { p: 2 }, h2: { p: i % 2 } }, t: Date.now() }; }
   localStorage.setItem(K, JSON.stringify(st)); };
+const FECHA = new Date(process.env.FECHA || '2027-01-14T10:30:00-03:00');
 (async () => { const b = await chromium.launch(); const errs = [];
   for (const [dir, W, H] of [['android', 360, 640], ['iphone', 430, 932]]) {
-    const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' }); const p = await ctx.newPage();
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 3, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' }); const p = await ctx.newPage(); await p.clock.setFixedTime(FECHA);   // un día común (sin avisos de temporada)
     p.on('pageerror', e => errs.push(dir + ' ' + e.message));
     await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900);
     await p.click('#invitado'); await p.waitForTimeout(1000); await p.evaluate(sembrar); await p.reload(); await p.waitForTimeout(5200);
@@ -32,7 +33,7 @@ const sembrar = () => { const pad = n => String(n).padStart(2, '0'); const iso =
     await ir('yo'); await foto('07');
     await A('santo', null, 900); await foto('08'); await p.evaluate(() => window.DAILY.closeSheet());
     await ctx.close(); }
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' }); const p = await ctx.newPage(); await p.clock.setFixedTime(FECHA);
   await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900); await p.click('#invitado'); await p.waitForTimeout(1000);
   await p.evaluate(() => window.DAILY.openSheet({ view: 'plus' })); await p.waitForTimeout(900); await p.screenshot({ path: path.join(RAIZ, 'tienda/capturas/revision-scaeli-plus.png') });
   console.log(errs.join('\n') || 'CAPTURAS OK'); await b.close(); })();

@@ -29,7 +29,7 @@ En https://console.firebase.google.com → proyecto **scaeli**:
 `npm run ios` (copia la web, sincroniza y abre Xcode). En Xcode, target **App**:
 - **Signing & Capabilities:** elegí tu Team; agregá **Sign in with Apple**.
 - **Info → URL Types:** agregá uno con el valor de `REVERSED_CLIENT_ID` que está dentro de `GoogleService-Info.plist` (lo necesita Entrar con Google).
-- Versión y build: `1.4.0` / `1`.
+- Versión y build: `2.42` / `1` (subí el build en cada envío).
 - Probá en un iPhone, después **Product → Archive → Distribute App → App Store Connect**.
 
 ## 3 · Android (Android Studio)

@@ -16,64 +16,61 @@ Copiá y pegá. Los límites de caracteres ya están respetados.
 - **Identificador de la app:** `io.github.ldiazvidela.scaelidaily` (no se puede cambiar después de la primera subida)
 
 ## Descripción corta (Google Play, 80)
-El Evangelio, el Rosario, las Horas y tu examen del día, con tu personaje.
+Rosario, Evangelio, Horas y examen del día, con tu personaje en pixel art.
 
 ## Palabras clave (App Store, 100)
-rosario,evangelio,oración,católica,santos,santoral,liturgia,horas,novena,biblia,misa,examen,fe
+rosario,evangelio,oración,católica,santos,liturgia,horas,novena,biblia,misa,adoración,examen,fe
 
 ## Texto promocional (App Store, 170)
-Rezá todos los días con el Evangelio, el Rosario cuenta por cuenta, la Liturgia de las Horas y el santo del día. Con tu personaje en pixel art.
+Rezá todos los días: el Evangelio, el Rosario cuenta por cuenta, las Horas y el santo del día. Con tu personaje en pixel art y un grupo de amigos que reza con vos.
 
 ## Descripción larga (4000)
-Scaeli Daily te acompaña a rezar todos los días, con una app sobria y linda.
+Scaeli Daily te acompaña a rezar todos los días, con una app sobria y linda, pensada para jóvenes y para todos.
 
 HOY
-• A la mañana y a la noche, tu propia oración; al mediodía, el Ángelus; a la tarde, el Evangelio.
-• La hora de la Liturgia de las Horas que corresponde ahora, para abrirla y marcarla.
-• El Evangelio del día, con Lectio Divina opcional en cuatro pasos.
-• El santo del día y tu racha de días con Dios.
+• Tu oración de la mañana y de la noche, con tus palabras.
+• El Evangelio del día, la hora de la Liturgia de las Horas que toca ahora y el santo del día.
+• Tu racha de días con Dios y tu rango, que sube con lo que rezás. Misiones especiales cada semana.
+• Mi lucha: elegí un vicio que querés dejar y mirá crecer tu escudo, un día a la vez.
 
 REZAR
-• Santo Rosario a pantalla completa, cuenta por cuenta: el Credo, el Yo confieso o el Pésame, los cinco misterios con su meditación y su fruto, y al final por el Papa y la Iglesia. Podés dejarlo y seguir después o quedarte solo con el contador.
-• Liturgia de las Horas: Laudes, Vísperas, Completas y más, con un toque se abren los textos oficiales en liturgiadelashoras.github.io y después la marcás como rezada.
+• Santo Rosario a pantalla completa, cuenta por cuenta, con la meditación de cada misterio. Podés dejarlo y seguir después.
+• Liturgia de las Horas, la Misa de hoy con sus lecturas y la guía del celebrante, y la Palabra del día.
+• Lectio Divina y Examen del día en pantalla completa, sin distracciones. La Confesión explicada paso a paso, con tu examen.
+• Adoración eucarística: un rato con Jesús para rezar y escribirle.
+• Novenas propias día por día (la Virgen de Luján, San Cayetano, el Cura Brochero, Santa Rita, la Divina Misericordia y muchas más) y la Treintena a San José.
 • La Biblia completa en dos traducciones católicas (Torres Amat y Platense), con buscador por cita o por palabra.
-• Tu oración de la mañana y de la noche, con tus palabras, y el historial para ver cómo vas creciendo.
-• Lectio Divina y Examen en pantalla completa, sin distracciones, con los siete pecados capitales. Examen para confesarte que te arma una hoja que queda solo en tu teléfono.
-• 30 novenas propias, día por día, con la Palabra de Dios de cada jornada (la Virgen de Luján, San Cayetano, San José, el Cura Brochero, Santa Rita, la Divina Misericordia y muchas más), y la Confesión explicada paso a paso.
-• La Misa de hoy con la guía del celebrante: color, grado, Gloria y Credo, prefacio, lecturas y el Ordinario paso a paso.
-• Santoral: los santos de cada día del año, con su vida, una frase y una oración para pedirles.
-• Biblioteca: los Ejercicios de San Ignacio y la Imitación de Cristo para leer capítulo a capítulo, con marcador, y las obras de Santa Teresa de Jesús y San Juan de la Cruz en sus ediciones antiguas.
+• Las oraciones de siempre, el santoral de todo el año, tus notas de oración y una biblioteca con Santa Teresa, el Kempis y documentos de la Iglesia.
 
 TU DÍA
-• Diarias y hábitos, cada uno con su vela: la racha de días seguidos, que se apaga si un día no lo hacés. Tareas con hora de aviso.
-• Nivel y experiencia: cada diaria, hábito u oración suma; las caídas y las diarias sin hacer bajan el ánimo, y la Confesión lo restaura. Logros de una sola vez: primer Rosario, 7 días seguidos, 100 hábitos…
-• Biblioteca de hábitos y virtudes: más de 60 propuestas para agregar con un toque.
-• Diario privado, intenciones y calendario del mes (podés conectar Google Calendar).
-• Recordatorios para rezar a la mañana y a la noche.
+• Diarias y hábitos, cada uno con su vela que marca los días seguidos. Más de 120 propuestas de hábitos y virtudes para sumar con un toque.
+• Corazones y monedas: lo que rezás suma, y en la Tienda canjeás premios para tu personaje.
+• Tareas con aviso, tu diario privado y tus oraciones guardadas.
 
 GRUPO DE PERSEVERANCIA
-• Invitá a tus amigos con un enlace o un código: un desafío por semana entre todos (Rosarios, Evangelios, días con Dios), un muro para animarse, la actividad del día (qué rezó cada uno, nunca lo que escribió), intenciones por las que rezan los demás, aliento y un ranking de grupos. Se puede reportar y bloquear.
+• Armá un grupo con tus amigos: un fogón donde se ve quién rezó hoy, un desafío por semana, intenciones para rezar unos por otros, aliento y chat. Se puede reportar y bloquear.
 
 TU PERSONAJE
-• Un personaje en pixel art que vos elegís: varón o mujer, seis peinados, ropa en cinco colores y ropa de consagrados.
-• Álbum de santos: 79 cartas que se llenan entre todos los del grupo, con un sobre por semana.
+• Un personaje en pixel art a tu medida: edad, piel, pelo, ropa por prendas y estado de vida (laico, consagrado, religioso o sacerdote).
+• Fondos y acompañantes, y lo movés y lo agrandás sobre el fondo como más te guste.
 
 SCAELI+ (OPCIONAL)
-La oración de todos los días es gratis siempre. Con Scaeli+ sumás:
-• Caminos largos de oración: la Consagración a María en 33 días, los Ejercicios de San Ignacio en 30, un retiro de 7 días y San Marcos entero en 16. Y los de Adviento, Navidad, Cuaresma y Pascua.
-• Rezar con audio: el Rosario guiado con voz, que pasa solo las cuentas, y música para rezar (órgano, noche o silencio con campana).
-• Hasta 10 grupos a la vez y todo tu diario, con buscador y en PDF.
-• Tu progreso y tus virtudes, y tu año con Dios en historias.
-Scaeli+ cuesta USD 2,99 por mes o USD 19,99 por año (o su equivalente en tu moneda) y se renueva sola hasta que la canceles desde tu cuenta de la tienda. También podés ayudar al proyecto con una donación.
+La oración es gratis siempre. Con Scaeli+ sumás:
+• Caminos largos: la Consagración a María en 33 días, los Ejercicios de San Ignacio en 30, un retiro de 7 días, San Marcos entero y los de cada tiempo litúrgico.
+• El Rosario guiado con voz y música para rezar.
+• Más de diez fondos, ropa y más de quince acompañantes para tu personaje: San Miguel, la Virgen de Luján, el Cura Brochero, Juan Pablo II…
+• El cancionero con acordes, hasta 10 grupos, todo tu diario en PDF, tu hoja de confesión en PDF, una pregunta del Catecismo por día y tu progreso en las virtudes.
+• El doble de monedas en la Tienda y acceso anticipado al juego Scaeli.
+Scaeli+ se cobra por mes o por año y se renueva solo hasta que lo canceles desde tu cuenta de la tienda.
 
 TUS DATOS SON TUYOS
 • Entrá con Google o Apple y tenés todo en todos tus dispositivos, o usala sin cuenta.
-• Sin publicidad. No vendemos datos. Podés exportar o borrar todo cuando quieras.
+• Sin publicidad. No vendemos datos. Podés borrar tu cuenta y todo lo tuyo cuando quieras.
 
-Scaeli Daily es parte de Scaeli, junto con Scaeli Fit y el juego Scaeli. Tu fe, a otro nivel.
+Scaeli Daily es parte de Scaeli, junto con el juego Scaeli.
 
 ## Novedades de esta versión (500)
-Primera versión en las tiendas: la Biblia completa (Biblia Platense), el Rosario completo, 30 novenas, Lectio y Examen en pantalla completa, la guía de la Misa, la Liturgia de las Horas y grupos de perseverancia. Nuevo en Scaeli+: caminos largos de oración (Consagración a María, Ejercicios de San Ignacio, retiro de 7 días y San Marcos), el Rosario guiado con voz, música para rezar, hasta 10 grupos y el diario completo en PDF.
+Primera versión en las tiendas. Rosario cuenta por cuenta, Evangelio y Horas del día, Lectio, Examen y Confesión, adoración eucarística, novenas, la Biblia completa, grupos de perseverancia con fogón y chat, y tu personaje en pixel art con su ropa, fondos y acompañantes.
 
 ## Material gráfico (en esta carpeta)
 - `grafico-destacado.png` · 1024×500 (Google Play)
@@ -83,4 +80,4 @@ Primera versión en las tiendas: la Biblia completa (Biblia Platense), el Rosari
 
 Orden de las capturas: 1 Hoy · 2 Rosario · 3 La Biblia · 4 Lectio en pantalla completa · 5 Rezar · 6 Tu día · 7 Tu personaje · 8 Santo del día.
 
-Todo este material es del diseño 2.0 y se regenera solo (con `python3 -m http.server 8765` corriendo en la raíz del repo): `node herramientas/capturas_tienda.js` (las 16 capturas y `capturas/revision-scaeli-plus.png`) y `node herramientas/grafico_destacado.js` (el gráfico destacado).
+Capturas de la 2.42 (fecha fija: un jueves de tiempo ordinario, sin avisos de temporada). Se regeneran solas (con `python3 -m http.server 8765` corriendo en la raíz del repo): `node herramientas/capturas_tienda.js` (las 16 capturas y `capturas/revision-scaeli-plus.png`) y `node herramientas/grafico_destacado.js` (el gráfico destacado).

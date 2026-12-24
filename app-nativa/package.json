@@ -1,6 +1,6 @@
 {
   "name": "scaeli-daily-app",
-  "version": "1.4.0",
+  "version": "2.42.0",
   "private": true,
   "description": "Scaeli Daily para Google Play y App Store (Capacitor). La app es la misma web de la carpeta de arriba.",
   "scripts": {
