@@ -45,6 +45,7 @@ def corridas(fila):
         else: x += 1
     return out
 
+MANO_Y = {'m': 77, 'f': 76}   # 2.41: donde empiezan las manos
 BRAZO_Y = 91   # las manos nunca bajan de acá (en la paisana llegan a la fila 87)
 def brazos(F, B, y):
     """los puntos de la fila y que son brazo o mano. Torso y piernas tienen su centro entre las columnas 50 y 76; los brazos, afuera.
@@ -120,6 +121,11 @@ if __name__ == '__main__':
                 px = np.where(sel[..., None], F, 0).astype(np.uint8)
                 if k in LARGOS:   # el sobretodo tiene un marrón parecido a la sombra de la piel: ahí la piel son solo las manos
                     manos = np.zeros_like(sel); manos[74:92, :50] = True; manos[74:92, 77:] = True; Pi = Pi & manos
+                if k == 'gaucho':   # 2.41: el fleco del poncho tapaba las manos (parecían guantes oscuros): las manos son las de la remera
+                    rf = C.get('remera:gris|base') or C.get('base|base'); RR = H[rf['fila'] * 128:(rf['fila'] + 1) * 128]
+                    for y in range(MANO_Y[sx], BRAZO_Y):
+                        m = brazos(RR, B, y) & (RR[y, :, 3] > 0); fl = brazos(F, B, y) & ~m; px[y][fl] = 0; sel[y][fl] = False; px[y][m] = RR[y][m]; sel[y] |= m   # sin el fleco que colgaba junto a la mano
+                    Pi = piel_de(px, sx)
                 agregar(px, sel & Pi, np.zeros_like(sel), 'arriba', k + ':' + col if col else k)
         for k in ABAJO[sx]:
             h, w, zt = MED[sx][k]; f = fila_de(pj, sx, k); F = H[f * 128:(f + 1) * 128]; Pi = piel_de(F, sx)
@@ -143,6 +149,14 @@ if __name__ == '__main__':
                             else: px[y, xx] = 0; tela[y, xx] = False; sel[y, xx] = False   # el ruedo que sobresale del pantalón
             # y la sombra que la campera o el saco tiran sobre el pantalón (más oscura que la misma columna más abajo): con otra
             # prenda arriba quedaban manchones oscuros en la cadera. Se toma el punto de la fila de abajo (los pliegues son verticales).
+            # 2.41: en las primeras filas, lo que sobresale a los costados del ancho del pantalón (puntas de la camisa) sale
+            ref_row = w + 10
+            xs = np.nonzero(px[ref_row, :, 3] > 0)[0]
+            if len(xs):
+                x0, x1 = xs.min() - 1, xs.max() + 1
+                for y in range(w, w + 10):
+                    fuera = np.zeros(128, bool); fuera[:x0] = True; fuera[x1 + 1:] = True
+                    q = fuera & (px[y, :, 3] > 0) & ~pi[y]; px[y][q] = 0; sel[y][q] = False
             Lm = lambda q: .299 * q[..., 0].astype(float) + .587 * q[..., 1] + .114 * q[..., 2]
             for y in range(w + 8, w - 1, -1):
                 abajo = px[y + 7]; ok = tela[y] & (abajo[:, 3] > 0) & (px[y + 1, :, 3] > 0) & (Lm(px[y]) < Lm(abajo) - 14)
@@ -151,12 +165,34 @@ if __name__ == '__main__':
             fu = max([y for y in range(w, min(w + 6, zt)) if (px[y, :, 3] > 0).sum() >= (px[w, :, 3] > 0).sum()] or [w], key=Lf)   # 2.40: se repite una fila de tela (la de la cintura tiene la sombra de la prenda de arriba)
             for y in range(w - 1, hmin, -1):        # hacia arriba, hasta la prenda de arriba más corta
                 v = (px[y, :, 3] == 0) & (px[fu, :, 3] > 0); px[y][v] = px[fu][v]; pi[y][v] = pi[fu][v]; sel[y][v] = sel[fu][v]
+            # 2.41: la pierna que se alarga hacia abajo se toma de una fila de pierna clara (cerca del tobillo el dibujo tenía la sombra
+            # del ruedo o la media, y con otro calzado quedaba una franja oscura); esas últimas filas oscuras también se aclaran
+            fd = zt - 1
+            if pi[zt - 1].any():
+                cand = [y for y in range(max(w, zt - 12), zt) if (px[y, :, 3] > 0).sum() >= (px[zt - 1, :, 3] > 0).sum() - 2 and pi[y].sum() >= pi[zt - 1].sum() - 2]
+                if cand: fd = max(cand, key=lambda y: float(Lm(px[y][pi[y]]).mean()) if pi[y].any() else 0)
+                for y in range(fd + 1, zt):
+                    osc = pi[y] & pi[fd] & (Lm(px[y]) < Lm(px[fd]) - 22) | (~pi[y] & pi[fd] & (px[y, :, 3] > 0) & (Lm(px[y]) < Lm(px[fd]) - 22) & ~sel[fd].__invert__())
+                    px[y][osc] = px[fd][osc]; pi[y][osc] = True
             for y in range(zt, zmax):                  # hacia abajo, hasta el calzado más bajo
-                v = px[y, :, 3] == 0; px[y][v] = px[zt - 1][v]; pi[y][v] = pi[zt - 1][v]; sel[y][v] = sel[zt - 1][v]
+                v = px[y, :, 3] == 0; px[y][v] = px[fd][v]; pi[y][v] = pi[fd][v]; sel[y][v] = sel[fd][v]
             agregar(px, pi, sel & ~pi & ~(contorno_piel(px) & ndimage.binary_dilation(pi)), 'abajo', k)
         for k in CALZADO[sx]:
             h, w, zt = MED[sx][k]; f = fila_de(pj, sx, k); F = H[f * 128:(f + 1) * 128]; Pi = piel_de(F, sx)
             sel = np.zeros((128, 128), bool); sel[zt:] = F[zt:, :, 3] > 0
+            # 2.41: el ruedo del pantalón de ese conjunto (el jean doblado sobre el zapato) asomaba con una bermuda o una pollera:
+            # en las primeras filas del calzado salen los puntos con los colores del pantalón de más arriba
+            hem = F[zt - 8:zt][(F[zt - 8:zt, :, 3] > 0) & ~Pi[zt - 8:zt]][:, :3].astype(int)
+            sel0 = sel.copy()
+            if len(hem):
+                hem = np.unique(hem, axis=0)
+                for y in range(zt, min(zt + 6, 128)):
+                    for xx in np.nonzero(sel[y] & ~Pi[y])[0]:
+                        if np.abs(hem - F[y, xx, :3].astype(int)).sum(1).min() < 30: sel[y, xx] = False
+                    sel[y] &= ~Pi[y]   # y el tobillo con la sombra del ruedo: se ve la pierna de la prenda de abajo
+                if (sel0 & ~sel & ~Pi).sum() > .2 * (sel0 & ~Pi).sum():   # el zapato es del color del pantalón (alpargatas): no se toca
+                    sel = sel0 & ~(Pi & (np.arange(128)[:, None] < zt + 6))
+                print('  calzado', k, 'saca', int((sel0 & ~sel).sum()), 'de', int(sel0.sum()))
             px = np.where(sel[..., None], F, 0).astype(np.uint8)
             agregar(px, sel & Pi, sel & ~Pi & ~(contorno_piel(px) & ndimage.binary_dilation(sel & Pi)), 'calzado', k)
         Image.fromarray(np.concatenate(celdas)).save(R + 'piezas_' + sx + '.png', optimize=True)

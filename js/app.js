@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.40";
+export const VERSION="2.41";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -2642,6 +2642,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.41",["Personalización más prolija: más aire, colores con nombre y la ropa ordenada por tipo.","El Niño Jesús se puede volver a elegir en Compañía.","Ropa combinada más pareja: brazos, manos y tobillos corregidos.","En el fogón, los más constantes quedan cerca del fuego."]],
   ["2.40",["Ropa con miniaturas: cada prenda se ve antes de elegirla.","Nueva edad: joven adulto (y el adulto de siempre).","Los niños, rediseñados con el mismo estilo que el resto.","Pantalones más prolijos: colores y bordes corregidos."]],
   ["2.39",["Ropa por separado: en Yo → Ropa elegís arriba, abajo y calzado, cada uno con sus colores, y los combinás como quieras. Lo que ya tenías puesto queda igual.","El color de pelo ya no mancha los ojos ni las cejas.","Con la bombacha de campo vuelven los brazos."]],
   ["2.38",["Los colores de pelo ahora son gratis para todos.","El ángel de la guarda es gratis. San José, Santa Teresita y la Virgen de Luján se ganan con una misión: 10 Evangelios, 7 días con Dios y 30 Rosarios.","Misiones especiales de la semana: tres por semana, y cada una cumplida suma 20 puntos a tu rango. En «Tu rango» está explicado cómo se suman los puntos.","Ropa nueva: jean y alpargatas, y bermuda y zuecos (gratis), y bombacha de campo (Scaeli+).","Las cosas que ya hiciste hoy tienen su tilde en Rezar: la Misa, las oraciones, la novena, la adoración, el santoral y más.","El botón Grupo te lleva a la pantalla de tu grupo; el chat se abre desde ahí."]],
@@ -2811,7 +2812,7 @@ function fondoMigrar(){
 /* 2.37 · EL FOGÓN DEL GRUPO (Lorenzo eligió la idea 2: «es muy abrupto entrar a grupo e ir directamente al chat»). La portada de Grupo es
    una escena de noche con un fogón y los personajes de todos los del grupo alrededor, cada uno con su ropa (y su acompañante, si lo comparte);
    el que ya rezó hoy tiene su velita encendida. El chat entra con una animación suave. */
-const FOGON_POS=[[.25,.97],[.75,.97],[.37,.82],[.63,.82],[.08,.9],[.92,.9],[.2,.78],[.8,.78]];
+const FOGON_POS=[[.36,.92],[.64,.92],[.24,.95],[.76,.95],[.13,.975],[.87,.975],[.04,.99],[.96,.99]], FOGON_TAM=104;   // 2.41: del más cerca del fuego al más lejos
 const inicioHoy=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); };
 let fogYo=null;   // la uid propia dentro del grupo: la del miembro que coincide con mi ficha
 function esYoMiembro(m){ if(!m) return false; if(m.uid==="local"||m.uid===fogYo) return true; if(fogYo) return false;
@@ -2819,12 +2820,16 @@ function esYoMiembro(m){ if(!m) return false; if(m.uid==="local"||m.uid===fogYo)
 function rezoHoyMiembro(m){ if(!m) return false; if(esYoMiembro(m)) return rezoAlgo(dayOf(hoy()));
   const t0=inicioHoy(); return Array.isArray(m.act)&&m.act.some(a=>Array.isArray(a)&&+a[3]>=t0); }
 function fogonPintar(){ if(view!=="grupo"||sobrio()) return; const ban=document.querySelector("#app .sbanner.gban"); if(!ban||!grupo||!Array.isArray(grupo.L)||!grupo.L.length) return;
-  const L=grupo.L.slice(0,FOGON_POS.length), firma=L.map(m=>m.uid+":"+JSON.stringify(m.av||{})+":"+(m.ac||"")+":"+rezoHoyMiembro(m)).join("|");
+  /* 2.41 (Lorenzo: «se ven todos en distintos tamaños… los de mayor rango más cerca del fuego, y los que no usan la app más lejos»):
+     todos del mismo tamaño, en fila alrededor del fuego; el orden sale de quién está activo (rezó en los últimos 7 días) y de su rango. */
+  const act7=m=>{ const t0=Date.now()-7*864e5; return esYoMiembro(m)||(Array.isArray(m.act)&&m.act.some(a=>Array.isArray(a)&&+a[3]>=t0)); };
+  const pts=m=>esYoMiembro(m)?(()=>{ try{ return +(typeof rangoPuntos==="function"?rangoPuntos():m.rg)||0; }catch(e){ return +m.rg||0; } })():(+m.rg||0);
+  const L=grupo.L.slice().sort((a,b)=>(act7(b)-act7(a))||(pts(b)-pts(a))).slice(0,FOGON_POS.length), firma=L.map(m=>m.uid+":"+JSON.stringify(m.av||{})+":"+(m.ac||"")+":"+rezoHoyMiembro(m)).join("|");
   if(ban.dataset.fog===firma) return; ban.dataset.fog=firma; ban.classList.add("fog");
   const img=ban.querySelector("img"); if(img) img.setAttribute("src","assets/ilus/daily_fogon.png");
   ban.querySelector(".fogon")?.remove(); const f=document.createElement("span"); f.className="fogon"; f.setAttribute("aria-hidden","true");
-  L.forEach((m,i)=>{ const [x,y]=FOGON_POS[i], tam=i<2?128:i<4?112:104, yo=esYoMiembro(m), av=yo?pjVisible(profile):(m.av||{});
-    const s=document.createElement("span"); s.className="fm"+(rezoHoyMiembro(m)?" rezo":""); s.style.left=(x*100)+"%"; s.style.top=(y*100)+"%"; s.style.zIndex=String(Math.round(y*100));
+  L.forEach((m,i)=>{ const [x,y]=FOGON_POS[i], tam=FOGON_TAM, yo=esYoMiembro(m), av=yo?pjVisible(profile):(m.av||{});
+    const s=document.createElement("span"); s.className="fm"+(rezoHoyMiembro(m)?" rezo":"")+(act7(m)?"":" lejos"); s.style.left=(x*100)+"%"; s.style.top=(y*100)+"%"; s.style.zIndex=String(Math.round(y*100));
     s.innerHTML='<canvas width="128" height="128"></canvas>'+((yo?mascota():m.ac)&&ACOMPS.concat([NINO]).some(a=>a[0]===(yo?mascota():m.ac))?'<img class="fma" src="assets/acompanantes/'+(yo?mascota():m.ac)+'.png" width="40" height="40" alt="">':'')+'<i class="fv"></i><em>'+esc(String(m.n||"").split(" ")[0])+'</em>';
     f.appendChild(s); try{ PJ.pintar(s.querySelector("canvas"),av,"south",tam); }catch(e){} });
   ban.appendChild(f); }
@@ -2868,11 +2873,11 @@ function ropaPanelHTML(panel){ const N=PJ.normal(profile||{}); if(!PJ.piezasHay(
     return '<button class="pzt" data-a="ropaSet" data-p="'+c+'|'+k+'" aria-pressed="'+on+'" aria-label="'+esc(n)+(pl?" (Scaeli+)":"")+'">'+(u?'<img alt="" src="'+u+'">':'')+'<span>'+esc(n)+'</span>'+(pl&&!plus?'<i class="pzl">'+ic("lock")+'</i>':pl?'<i class="pzp">+</i>':'')+'</button>'; };
   const sw=(acc,campo,L,actual,conPlus)=>L.map(([k,n,col])=>{ const lk=conPlus&&k!=="base"&&!plus; return '<button data-a="'+acc+'" data-p="'+campo+'|'+k+'" aria-pressed="'+(actual===k)+'" aria-label="'+esc(n)+(lk?" (Scaeli+)":"")+'" title="'+esc(n)+'" style="background:'+col+'"'+(lk?' class="lock">'+ic("lock"):'>')+'</button>'; }).join("");
   const colA=String(N.arriba).split(":")[1]||"";
-  let h='<div class="eyebrow">Arriba</div><div class="pzgrid">'+O.arriba.map(x=>chip("arriba",x)).join("")+'</div>';
+  let h='<div class="eyebrow">Arriba</div><div class="pzgrid">'+ordenRopa("arriba",O.arriba).map(x=>chip("arriba",x)).join("")+'</div>';
   if(O.colArriba.length&&!conj) h+='<div class="eyebrow">Color de arriba</div><div class="sw pjsw">'+sw("ropaSet","carriba",O.colArriba,colA,false)+'</div>';
-  h+='<div class="eyebrow">Abajo</div><div class="pzgrid">'+O.abajo.map(x=>chip("abajo",x)).join("")+'</div>';
+  h+='<div class="eyebrow">Abajo</div><div class="pzgrid">'+ordenRopa("abajo",O.abajo).map(x=>chip("abajo",x)).join("")+'</div>';
   if(!conj) h+='<div class="eyebrow">Color de abajo · Scaeli+</div><div class="sw pjsw">'+sw("pjSet","pant",O.colAbajo.map(([k,n,c],i)=>[k,i===0&&N.abajo!=="base"?"Original":n,c]),N.pant,true)+'</div>';
-  h+='<div class="eyebrow">Calzado</div><div class="pzgrid">'+O.calzado.map(x=>chip("calzado",x)).join("")+'</div>';
+  h+='<div class="eyebrow">Calzado</div><div class="pzgrid">'+ordenRopa("calzado",O.calzado).map(x=>chip("calzado",x)).join("")+'</div>';
   if(!conj) h+='<div class="eyebrow">Color del calzado · Scaeli+</div><div class="sw pjsw">'+sw("ropaSet","ccalzado",O.colCalzado,N.ccalzado,true)+'</div>';
   const enteros=[...panel.querySelectorAll('[data-p^="prenda|"]')].filter(b=>PJ.esConjunto(N.sx,b.dataset.p.slice(7).split(":")[0]));
   if(enteros.length) h+='<div class="eyebrow">Conjuntos enteros</div><div class="pzgrid">'+enteros.map(b=>{ const pr=b.dataset.p.slice(7), on=conj&&pr.split(":")[0]===N.tipo, u=PJ.miniConjunto?PJ.miniConjunto(N.hoja,pr):"", lk=b.classList.contains("lock")||/Scaeli\+/.test(b.textContent);
@@ -2911,5 +2916,19 @@ function espHTML(corto){ const lun=lunesDe(hoy()), L=espMisiones(lun).map(m=>[m,
 const espPuntosHTML=()=>'<div class="card pad cfun ptsc"><p class="texto chico" style="margin:0 0 8px"><b>Cómo sumás puntos.</b> Se cuentan los últimos 30 días:</p><ul class="ptsl"><li><b>+10</b> por cada día en que rezás algo (el Evangelio, el Rosario, una oración, el examen, una hora…). Hacer varias cosas el mismo día suma igual: lo que cuenta es volver cada día.</li><li><b>+5</b> por cada día de tu racha más larga del mes.</li><li><b>+3</b> por cada Rosario, hasta 30.</li><li><b>+20</b> por cada misión especial cumplida (la de Misa, +25).</li></ul><p class="texto chico" style="margin:8px 0 0">Ejemplo: si rezás 5 días seguidos, 2 de ellos con Rosario, y cumplís una misión: 50 + 25 + 6 + 20 = <b>101 puntos</b>.</p></div>';
 try{ const scf0=shComoFunciona; shComoFunciona=function(...a){ const h=scf0.apply(this,a); if(typeof h!=="string") return h; const i=h.lastIndexOf('</div><div class="fpie">'); return i<0?h:h.slice(0,i)+espPuntosHTML()+espHTML(false)+h.slice(i); }; }catch(e){}
 { const rh1=renderHoy; renderHoy=function(){ const h=rh1(); if(sobrio()||typeof h!=="string") return h; const i=h.indexOf('class="card progc"'); if(i<0) return h; const j=h.indexOf("</button>",i); return j<0?h:h.slice(0,j+9)+espHTML(true)+h.slice(j+9); }; }
+/* 2.41 (Lorenzo: «ordenar bien eso»): las prendas agrupadas por tipo (remeras, camisas, abrigos; jeans, pantalones, cortos) */
+const ORDEN_ROPA={arriba:["remera","alpargatas","zuecos","deportiva","verano","base","camisa","campo","colegio","buzo","moderna","scout","elegante","gaucho","abrigo"],
+  abajo:["base","alpargatas","moderna","verano","elegante","colegio","scout","campo","gaucho","pollera","deportiva","zuecos"],
+  calzado:["base","remera","alpargatas","moderna","deportiva","scout","elegante","campo","gaucho","colegio","zuecos"]};
+function ordenRopa(t,L){ const o=ORDEN_ROPA[t]||[], r=k=>{ const i=o.indexOf(k); return i<0?99:i; }; return (L||[]).slice().sort((a,b)=>r(a[0])-r(b[0])); }
+/* 2.41 (Lorenzo: «el Niño Jesús… si te lo sacás y lo cambiás por otro, no lo podés volver a elegir»; «en la personalización está todo
+   muy pegado»): la pestaña Compañía pasa a una grilla de tarjetas como la ropa, con el Niño Jesús arriba para quien lo recibió. */
+function compRetocar(){ try{ const ch=document.querySelector('.yopan[data-tab="comp"] .chips.mascs'); if(!ch) return; const k=mascota()||"no";
+    const t=(p,img,n,extra)=>'<button class="pzt masct" data-a="acompSet" data-p="'+p+'" aria-pressed="'+(k===p)+'" aria-label="'+esc(n)+'">'+(img?'<img alt="" src="assets/acompanantes/'+img+'.png">':'<span class="mnone">'+ic("x")+'</span>')+'<span>'+esc(n)+'</span>'+(extra||"")+'</button>';
+    let h=t("no","","Ninguno");
+    if(typeof ninoTiene==="function"&&ninoTiene()) h+=t("nino","nino","Niño Jesús",'<i class="pzp">★</i>');
+    h+=ACOMPS.map(x=>t(x[0],x[0],x[1],(esPlus()||acompLibre(x[0]))?"":'<i class="pzl">'+ic("lock")+'</i>')).join("");
+    const g=document.createElement("div"); g.className="pzgrid mascg"; g.innerHTML=h; ch.replaceWith(g); }catch(e){} }
+{ const rn5=renderNow; renderNow=function(){ rn5(); compRetocar(); }; }
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};

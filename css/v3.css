@@ -324,3 +324,7 @@ body.sobrio .cov.mini b{font-size:15.5px}
 .misb i{display:block;height:100%;background:linear-gradient(90deg,#E2A73A,#F6C863)}
 .misf em{font-style:normal;font-weight:700;font-size:13px;color:#F2B544}
 .ptsl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.4}
+/* 2.41 · el fogón: los que no rezaron en la semana, más lejos y en penumbra */
+.fogon .fm.lejos canvas{filter:brightness(.7) saturate(.8)}
+.fogon .fm.lejos em{opacity:.75}
+.fogon .fm em{max-width:58px;overflow:hidden;text-overflow:ellipsis;font-size:10px;padding:2px 5px}

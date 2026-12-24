@@ -604,3 +604,21 @@ body.sobrio .stcam .stat .v{font-size:30px}
 .pzt .pzl,.pzt .pzp{position:absolute;top:6px;right:7px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:9px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.35);color:var(--oro,#E8C77A)}
 .pzt .pzl svg{width:11px;height:11px}
 @media (max-width:359px){.pzgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 2.41 · Yo → personalización con aire (Lorenzo: «está todo muy pegado, muy junto»): más espacio entre secciones, las edades en dos filas,
+   los colores con su nombre abajo y los acompañantes en grilla */
+.yoed .yopan>.eyebrow{margin:26px 0 12px}
+.yoed .yopan>.eyebrow:first-child{margin-top:6px}
+.yoed .yopan .chips{gap:10px}
+.yoed .yopan .chips button{height:38px;padding:0 16px;font-size:14px}
+.yoed .yopan .seg.edad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;height:auto}
+.yoed .yopan .seg.edad button{height:40px;font-size:14px;white-space:nowrap;border-radius:12px}
+.yoed .yopan .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 6px;margin-bottom:22px;justify-items:center}
+.yoed .yopan .sw button{position:relative;width:46px;height:46px;flex:none;margin:0}
+.yoed .yopan .sw button[title]::after{content:attr(title);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font:500 11px/1.15 var(--font,inherit);color:var(--muted);white-space:nowrap;pointer-events:none}
+.yoed .yopan .sw button[aria-pressed="true"]::after{color:var(--accent,#F2B544)}
+.yoed .yopan .pzgrid{margin-bottom:8px}
+.mascg .pzt img{width:56px;height:56px}
+.mascg .mnone{width:56px;height:56px;display:flex;align-items:center;justify-content:center;opacity:.5}
+.mascg .mnone .i{width:22px;height:22px}
+.yoed .yopan .sw{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));row-gap:34px;margin-bottom:36px;padding-top:2px}
+.pzt span{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal}
