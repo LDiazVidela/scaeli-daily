@@ -93,18 +93,11 @@ def tono(c):
 def fila_de(pj, sx, k):
     C = pj[sx]['combos']; c = C.get(k + '|base') or C.get(k + ':gris|base'); return c['fila'] if c else None
 
-EJE = {}; ZONA_COLITA = {}
-from pelo_pantalon import hsv
-def corte0(B):
-    ys = np.nonzero(B[..., 3].any(1))[0]; return int(ys.min() + (ys.max() - ys.min()) * .205)
 if __name__ == '__main__':
     pj = json.load(open(R + 'pj.json')); pj['piezas'] = {}
     for sx in 'mf':
         H = np.array(Image.open(R + sx + '.png').convert('RGBA')); P = np.array(Image.open(R + sx + '_piel.png').convert('L')) > 127
         C = pj[sx]['combos']; B = H[C['base|base']['fila'] * 128:][:128]
-        MP = np.array(Image.open(R + sx + '_pelo.png').convert('L')) > 127
-        zc = MP[C['base|base']['fila'] * 128:][:128].copy(); zc[:corte0(B)] = False; ZONA_COLITA[sx] = ndimage.binary_dilation(zc, iterations=3)
-        xs = np.nonzero(B[90, :, 3] > 0)[0]; EJE[sx] = (xs.min() + xs.max()) / 2   # eje del cuerpo (entre las piernas)
         Pb = P[C['base|base']['fila'] * 128:][:128] & es_piel(B)
         PALETA[sx] = np.unique(B[..., :3][Pb].astype(int), axis=0)
         ys = np.nonzero(B[..., 3].any(1))[0]; corte = int(ys.min() + (ys.max() - ys.min()) * .205)
@@ -133,23 +126,6 @@ if __name__ == '__main__':
                     for y in range(MANO_Y[sx], BRAZO_Y):
                         m = brazos(RR, B, y) & (RR[y, :, 3] > 0); fl = brazos(F, B, y) & ~m; px[y][fl] = 0; sel[y][fl] = False; px[y][m] = RR[y][m]; sel[y] |= m   # sin el fleco que colgaba junto a la mano
                     Pi = piel_de(px, sx)
-                # 2.43 (Lorenzo: «cuando le cambiás el corte de pelo, le queda como un mechón castaño atrás siempre»): la colita del
-                # dibujo de origen caía sobre el hombro y quedaba en la prenda de arriba. Se saca el pelo (su máscara) y lo que tapaba
-                # se completa con el otro lado de la prenda (espejo sobre el eje del cuerpo); afuera del cuerpo queda vacío.
-                hp = MP[f * 128:(f + 1) * 128] & sel; hp[:corte] = False
-                hh, hs, hv = hsv(px); cast = (hh < 46) & (hs > .3) & (hv < .66) & (hv > .08)   # la colita que la máscara no agarró (buzo)
-                hp |= ZONA_COLITA[sx] & cast & sel & ~Pi
-                if hp.any():
-                    for y, x in zip(*np.nonzero(hp)):
-                        xm = int(round(2 * EJE[sx] - x))
-                        if 0 <= xm < 128 and sel[y, xm] and not hp[y, xm]: px[y, x] = px[y, xm]
-                        else: px[y, x] = 0; sel[y, x] = False
-                    Pi = Pi | piel_de(px, sx) & hp
-                    lab, n = ndimage.label(sel)   # restos del contorno de la colita, sueltos fuera del cuerpo
-                    if n > 1:
-                        sz = ndimage.sum(sel, lab, range(1, n + 1))
-                        for i, z in enumerate(sz, 1):
-                            if z < 25: sel[lab == i] = False; px[lab == i] = 0
                 agregar(px, sel & Pi, np.zeros_like(sel), 'arriba', k + ':' + col if col else k)
         for k in ABAJO[sx]:
             h, w, zt = MED[sx][k]; f = fila_de(pj, sx, k); F = H[f * 128:(f + 1) * 128]; Pi = piel_de(F, sx)

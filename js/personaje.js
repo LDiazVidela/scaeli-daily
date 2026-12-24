@@ -20,13 +20,7 @@ export const PELOS=[["base","Castaño","#5A3A24"],["claro","Castaño claro","#96
 const RAMPAS_PANT={negro:["5E6068","45474F","33353C","24252B","15161A"],gris:["B9BCC3","9A9EA6","7C8088","5E626A","40434A"],
   beige:["E6D6B4","CFBC95","B39F77","8E7C59","62553C"],verde:["8E9A6A","737F52","5B663F","444D2F","2C331E"],celeste:["B9D0EA","98B6D8","7898BE","58789E","3A5675"]};
 export const PANTS=[["base","Jean","#3C5A8C"],["celeste","Jean claro","#98B6D8"],["negro","Negro","#33353C"],["gris","Gris","#7C8088"],["beige","Beige","#B39F77"],["verde","Verde","#5B663F"]];
-/* 2.43 · color de ojos (Scaeli+; Lorenzo: «no tenemos opción de ojos de distinto color… más con las chicas»): el iris de cada dibujo
-   (herramientas/ojos.py → {hoja}_ojos.png) se tiñe con la rampa, como el pelo. "base" = el dibujo tal cual. Los mayores no (anteojos). */
-const RAMPAS_OJOS={marron:["A8714A","8A5634","6B3F24","4E2C18","32190D"],miel:["D9A651","B98536","946526","6E4719","472C0E"],
-  verde:["9CC77A","78A65A","58853F","3E632B","27401B"],celeste:["B8DDF5","8EBFE6","6699CC","45739F","2C4D6E"],gris:["CDD3DA","A9B1BB","87909C","646C78","424852"],
-  azul:["8FB2F0","5E86D6","3E62B0","2A4585","1B2D59"]};
-export const OJOS=[["base","Original","#6B3F24"],["marron","Marrón","#6B3F24"],["miel","Miel","#946526"],["verde","Verde","#58853F"],["celeste","Celeste","#6699CC"],["azul","Azul","#3E62B0"],["gris","Gris","#87909C"]];
-const PELO_M={}, PANT_M={}, OJOS_M={};
+const PELO_M={}, PANT_M={};
 /* 2.39 · ROPA POR SEPARADO (herramientas/piezas.py): cada conjunto de PixelLab cortado en tres capas, arriba (con los brazos),
    abajo y calzado; se arma abajo → calzado → arriba → la cabeza del peinado y el pelo largo. Solo de joven, adulto y mayor
    (tienen el mismo cuerpo); niños, consagrados y los conjuntos que no se separan (monaguillo, peregrino, pastor, vestidos) siguen enteros. */
@@ -93,7 +87,7 @@ export function cargar(base){ if(listo) return listo; base=base||"assets/persona
     await Promise.all(HOJAS.filter(h=>META[h]).map(async h=>{ try{ HOJA[h]=await cargarImg(base+h+".png"); }catch(e){ if(h.length===1) throw e; delete META[h]; } }));
     await Promise.all(HOJAS.filter(h=>META[h]).map(async h=>{ try{ PIEL[h]=await cargarImg(base+h+"_piel.png"); }catch(e){} }));
     /* 2.13: las máscaras del pelo y del pantalón (herramientas/pelo_pantalon.py) se cargan aparte: sin ellas, el dibujo tal cual */
-    HOJAS.filter(h=>META[h]).forEach(h=>[["pelo",PELO_M],["pant",PANT_M],["ojos",OJOS_M]].forEach(([n,D])=>{ if(META[h][n]&&META[h][n].length) cargarImg(base+h+"_"+n+".png").then(im=>{ D[h]=im; HECHOS.clear(); if(typeof window!=="undefined") window.dispatchEvent(new Event("pj-mascaras")); }).catch(()=>{}); }));   // sin la máscara, tono original
+    HOJAS.filter(h=>META[h]).forEach(h=>[["pelo",PELO_M],["pant",PANT_M]].forEach(([n,D])=>{ if(META[h][n]&&META[h][n].length) cargarImg(base+h+"_"+n+".png").then(im=>{ D[h]=im; HECHOS.clear(); if(typeof window!=="undefined") window.dispatchEvent(new Event("pj-mascaras")); }).catch(()=>{}); }));   // sin la máscara, tono original
     /* 2.39: las piezas de ropa se leen una vez como píxeles (si faltan, se sigue con los conjuntos enteros) */
     if(META.piezas) await Promise.all(["m","f"].filter(sx=>META.piezas[sx]).map(async sx=>{ try{ const [a,b]=await Promise.all([cargarImg(base+"piezas_"+sx+".png"),cargarImg(base+"piezas_"+sx+"_m.png")]);
       const px=im=>{ const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); return x.getImageData(0,0,im.width,im.height).data; };
@@ -106,15 +100,14 @@ export const cargado=()=>!!(META&&HOJA.m&&HOJA.f);
 /* qué hay dibujado: solo se ofrecen las combinaciones que existen (pj.json) */
 const hay=(h,prenda,peinado)=>!!(META&&META[h]&&META[h].combos[prenda+"|"+peinado]);
 const hayAlgo=(h,pred)=>!!META&&!!META[h]&&Object.keys(META[h].combos).some(k=>pred(...k.split("|")));
-export function opciones(P){ if(!META) return {peinados:[],prendas:[],colores:[],edades:[],barbas:[],caras:[],pelos:[],pants:[],ojos:[]}; const sx=P.hoja, sxx=P.sx;
+export function opciones(P){ if(!META) return {peinados:[],prendas:[],colores:[],edades:[],barbas:[],caras:[],pelos:[],pants:[]}; const sx=P.hoja, sxx=P.sx;
   const barbas=BARBAS.filter(b=>b[0]==="no"||capa(sx,"barba",b[0])!=null), caras=CARAS[sxx].filter(c=>c[0]==="base"||capa(sx,"cara",c[0])!=null);
   const edades=EDADES.filter(e=>EDADES_LISTAS.includes(e[0])&&META[hojaDe(sxx,e[0])]).map(e=>[e[0],sxx==="f"?EDADES_F[e[0]]:e[1]]);
-  const peinados=P.velo?[]:PEINADOS[sxx].filter(h=>(P.piezas&&hay(sx,"base",h[0]))||hayAlgo(sx,(pr,pe)=>pe===h[0]&&pr.split(":")[0]===P.tipo));
+  const peinados=P.velo?[]:PEINADOS[sxx].filter(h=>hayAlgo(sx,(pr,pe)=>pe===h[0]&&pr.split(":")[0]===P.tipo));
   const prendas=PRENDAS[sxx].filter(x=>hayAlgo(sx,pr=>pr.split(":")[0]===x[0]));
   const colores=P.color?COLORES.filter(c=>hay(sx,P.tipo+":"+c[0],P.peinado)):[];
   const pelos=tiene(P,"pelo")?PELOS:[], pants=tiene(P,"pant")?PANTS:[];   // 2.13
-  const ojos=META[sx]&&META[sx].ojos&&META[sx].ojos.length?OJOS:[];   // 2.43
-  return {peinados,prendas,colores,edades,barbas:barbas.length>1?barbas:[],caras:caras.length>1?caras:[],pelos,pants,ojos}; }
+  return {peinados,prendas,colores,edades,barbas:barbas.length>1?barbas:[],caras:caras.length>1?caras:[],pelos,pants}; }
 
 /* perfil por defecto: siempre cae en un dibujo que existe */
 export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
@@ -123,13 +116,12 @@ export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
   let pe=FIJO[t]||(VELO.includes(t)?"base":ok(PEINADOS[sx],p.peinado,"base"));
   let edad=ok(EDADES,p.edad,"joven"); if(!EDADES_LISTAS.includes(edad)||(META&&!META[hojaDe(sx,edad)])) edad="joven"; const h=hojaDe(sx,edad);
   if(META&&META[h]){ let pr=c?t+":"+c:t;
-    const porPiezas=!VELO.includes(t)&&!esConjunto(sx,t)&&HOJAS_PZ.includes(h)&&!!(META.piezas&&META.piezas[sx]&&PZ[sx])&&hay(h,"base",pe);   // 2.43: por piezas el peinado sale de base|peinado
-    if(!hay(h,pr,pe)&&!porPiezas){ const alt=Object.keys(META[h].combos).map(k=>k.split("|"));
+    if(!hay(h,pr,pe)){ const alt=Object.keys(META[h].combos).map(k=>k.split("|"));
       const m=alt.find(([a,b])=>a===pr)||alt.find(([a,b])=>a.split(":")[0]===t&&b===pe)||alt.find(([a,b])=>a.split(":")[0]===t)||alt.find(([a,b])=>a==="base"&&b===pe)||["base","base"];
       [pr,pe]=m; [t,c]=pr.split(":"); c=c||null; } }
   const R0={ sx, tipo:t, color:c, prenda:c?t+":"+c:t, peinado:pe, velo:VELO.includes(t), fijo:!!FIJO[t], alt:ok(ALTURAS,p.alt,"media"), tono:ok(TONOS,p.tono,"base"), edad, hoja:h,
     barba:capa(h,"barba",p.barba)!=null?p.barba:"no", cara:capa(h,"cara",p.cara)!=null?p.cara:"base",
-    pelo:ok(PELOS,p.cpelo,"base"), pant:ok(PANTS,p.pant,"base"), ojos:ok(OJOS,p.ojos,"base") };   // 2.13: el color de pelo se guarda en «cpelo» («pelo» era un campo viejo, numérico)
+    pelo:ok(PELOS,p.cpelo,"base"), pant:ok(PANTS,p.pant,"base") };   // 2.13: el color de pelo se guarda en «cpelo» («pelo» era un campo viejo, numérico)
   /* 2.39: las tres piezas. Lo guardado de antes (solo «prenda») se lee como sus tres piezas equivalentes; mientras el usuario no
      elige una pieza, se sigue dibujando el conjunto entero de siempre (no cambia nada para quien no toca la ropa). */
   const Z=META&&META.piezas&&META.piezas[sx];
@@ -139,7 +131,7 @@ export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
     R0.arriba=de(Z.arriba,col(ar))?col(ar):de(Z.arriba,col(t))?col(t):"base";
     R0.abajo=de(Z.abajo,ab)?ab:de(Z.abajo,t)?t:"base"; R0.calzado=de(Z.calzado,ca)?ca:de(Z.calzado,t)?t:"base";
     R0.ccalzado=ok(CALZ,p.ccalzado,"base");
-    R0.piezas=R0.puedePiezas&&(!!(p.arriba||p.abajo||p.calzado)||t==="base"||de(Z.arriba,col(t))); }   // 2.43: siempre por piezas (están limpias: sin la colita en el hombro ni las sombras viejas de los peinados)
+    R0.piezas=R0.puedePiezas&&!!(p.arriba||p.abajo||p.calzado); }
   return R0; }
 /* 2.39: qué se puede elegir en cada pieza (para la pestaña Ropa de Yo) */
 export function piezasOpc(P){ const Z=META&&META.piezas&&META.piezas[P.sx]; if(!Z) return null; const N=PIEZA_NOM[P.sx];
@@ -187,7 +179,7 @@ export function pintar(cv, perfil, vista, cssObjetivo){
   if(!cargado()) return false; const P=normal(perfil), v=0, k=P.piezas?(META[P.hoja].combos["base|"+P.peinado]||META[P.hoja].combos["base|base"]):combo(P);
   /* 2.4: el mismo personaje no se vuelve a armar en cada pantalla (teñir la piel y cambiar la altura recorre los 16.000 puntos):
      el dibujo ya armado se guarda y después solo se copia. */
-  const clave=P.hoja+"|"+k.fila+"|"+P.tono+"|"+P.alt+"|"+P.barba+"|"+P.cara+"|"+(PELO_M[P.hoja]?P.pelo:"")+"|"+(PANT_M[P.hoja]?P.pant:"")+"|o"+P.ojos+(P.piezas?"|pz|"+P.arriba+"|"+P.abajo+"|"+P.calzado+"|"+P.pant+"|"+P.ccalzado:""), listo=HECHOS.get(clave);
+  const clave=P.hoja+"|"+k.fila+"|"+P.tono+"|"+P.alt+"|"+P.barba+"|"+P.cara+"|"+(PELO_M[P.hoja]?P.pelo:"")+"|"+(PANT_M[P.hoja]?P.pant:"")+(P.piezas?"|pz|"+P.arriba+"|"+P.abajo+"|"+P.calzado+"|"+P.pant+"|"+P.ccalzado:""), listo=HECHOS.get(clave);
   cv.width=128; cv.height=128; const x=cv.getContext("2d"); x.imageSmoothingEnabled=false; x.clearRect(0,0,128,128);
   if(listo){ x.drawImage(listo,0,0); tamano(cv,cssObjetivo); return true; }
   if(P.piezas){ const A=armarPiezas(x,P,k), Z=META.piezas[P.sx];   // 2.39: la ropa por piezas
@@ -200,8 +192,6 @@ export function pintar(cv, perfil, vista, cssObjetivo){
   tenir(x,P,k.fila,capas(x,P,k));
   if(P.pelo!=="base"&&tiene(P,"pelo")) tenirMasc(x,P,k.fila,PELO_M[P.hoja],RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo);
   if(P.pant!=="base"&&tiene(P,"pant")) tenirMasc(x,P,k.fila,PANT_M[P.hoja],RAMPAS_PANT[P.pant],META[P.hoja].luzPant); }
-  /* 2.43: el color de ojos, siempre sobre la cabeza (en las piezas también es la de esta fila) */
-  if(P.ojos!=="base"&&OJOS_M[P.hoja]&&RAMPAS_OJOS[P.ojos]&&(META[P.hoja].ojos||[]).includes(k.fila)) tenirMasc(x,P,k.fila,OJOS_M[P.hoja],RAMPAS_OJOS[P.ojos],META[P.hoja].luzOjos,null,1);
   /* altura: se repiten (alta) o se sacan (baja) tres filas enteras, una del torso y dos de las piernas; la cara y los pies no se tocan */
   if(P.alt!=="media"){ const im=x.getImageData(0,0,128,128), d=im.data; let top=128, bot=-1;
     for(let y=0;y<128;y++) for(let xx=0;xx<128;xx++) if(d[(y*128+xx)*4+3]){ if(y<top) top=y; if(y>bot) bot=y; }

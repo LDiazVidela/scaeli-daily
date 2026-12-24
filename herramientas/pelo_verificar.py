@@ -14,9 +14,7 @@ for h in [k for k in pj if k != 'extras' and k != 'piezas']:
     malos = []; caps = []
     for i in pj[h]['pelo']:
         F = H[i*128:(i+1)*128]; m = M[i*128:(i+1)*128]; cr = C[fila[i]].get('cara', [0, 0])
-        p = cara_protegida(F, Pi[i*128:(i+1)*128], G, (cr[0]-c0[0], cr[1]-c0[1]))
-        if h == 'm_adulto': p[int(np.nonzero(F[..., 3].any(1))[0].min() + 21):] = False   # 2.43: la barba del adulto se tiñe con el pelo
-        n = int((m & p).sum())
+        p = cara_protegida(F, Pi[i*128:(i+1)*128], G, (cr[0]-c0[0], cr[1]-c0[1])); n = int((m & p).sum())
         if n: malos.append((fila[i], n))
         if len(caps) < 64:
             c = F[0:40, 34:94].copy(); c[m[0:40, 34:94]] = [255, 0, 255, 255]; caps.append(np.concatenate([F[0:40, 34:94], c], 0))
