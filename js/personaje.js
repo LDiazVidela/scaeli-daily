@@ -211,7 +211,16 @@ function armarPiezas(x, P, k){
   const pon=(tipo,key,tinte)=>{ const f=Z[tipo][key]; if(f==null) return; const b=f*N;
     for(let i=0;i<N;i+=4){ if(!D.d[b+i+3]) continue; o[i]=D.d[b+i]; o[i+1]=D.d[b+i+1]; o[i+2]=D.d[b+i+2]; o[i+3]=D.d[b+i+3];
       piel[i]=D.m[b+i]>=128?255:0; ab[i]=0; ca[i]=0; if(tinte&&D.m[b+i+1]>=128) tinte[i]=255; } };
-  pon("abajo",P.abajo,ab); pon("calzado",P.calzado,ca); pon("arriba",P.arriba,null);
+  /* 2.44 (Lorenzo: «los pies se ven re mal… tiene la cara torcida»): se anota de qué pieza viene cada punto para dos arreglos de armado (no de dibujo):
+     · los pies: desde la primera fila del calzado para abajo, la pierna de la prenda de abajo que asoma al costado del calzado (la media, la zapatilla) no va. */
+  const src=new Uint8Array(128*128), pielAr=new Uint8Array(128*128); let caTop=128;
+  { const f=Z.calzado[P.calzado]; if(f!=null){ const b=f*N; for(let i=0;i<N;i+=4) if(D.d[b+i+3]){ caTop=Math.min(caTop,(i>>2)>>7); } } }
+  const pon2=(tipo,key,tinte,cod)=>{ const f=Z[tipo][key]; if(f==null) return; const b=f*N;
+    for(let i=0;i<N;i+=4){ if(!D.d[b+i+3]) continue; src[i>>2]=cod; if(cod===3) pielAr[i>>2]=D.m[b+i]>=128?1:0; } };
+  pon("abajo",P.abajo,ab); pon2("abajo",P.abajo,null,1); pon("calzado",P.calzado,ca); pon2("calzado",P.calzado,null,2); pon("arriba",P.arriba,null); pon2("arriba",P.arriba,null,3);
+  for(let y=caTop;y<128;y++){ let pierna=false; for(let x=0;x<128;x++){ const j=y*128+x; if(src[j]===1&&piel[j*4]>=128){ pierna=true; break; } }
+    if(!pierna) continue;   // las filas con pierna al aire: lo que es de la prenda de abajo y queda fuera del calzado (piel y su contorno) no va
+    for(let x=0;x<128;x++){ const j=y*128+x, i=j*4; if(src[j]===1){ o[i]=o[i+1]=o[i+2]=o[i+3]=0; piel[i]=0; ab[i]=0; } } }
   x.clearRect(0,0,128,128); x.drawImage(HOJA[P.hoja],0,k.fila*128,128,128,0,0,128,128);
   const hd=x.getImageData(0,0,128,128).data, hp=PIEL[P.hoja]?filaMasc(PIEL[P.hoja],k.fila):null, hm=PELO_M[P.hoja]?filaMasc(PELO_M[P.hoja],k.fila):null, corte=Z.corte*512;
   for(let i=0;i<N;i+=4){ const cabeza=i<corte, largo=!cabeza&&hm&&hm[i]>=128&&hd[i+3];
