@@ -46,7 +46,8 @@ function aURL(d,W,x0,y0,w,h){ if(typeof document==="undefined") return ""; const
   for(let y=0;y<h;y++) for(let xx=0;xx<w;xx++){ const s=((y0+y)*W+x0+xx)*4, t=(y*w+xx)*4; for(let q=0;q<4;q++) im.data[t+q]=d[s+q]; }
   x.putImageData(im,Math.floor((L-w)/2),Math.floor((L-h)/2)); return c.toDataURL(); }
 function caja(d,W,y0,y1){ let a=W,b=-1,c=1e9,e=-1; for(let y=y0;y<y1;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3]){ if(x<a)a=x; if(x>b)b=x; if(y<c)c=y; if(y>e)e=y; } return b<0?null:[a,c,b-a+1,e-c+1]; }
-export function miniPieza(sx,tipo,key){ const Z=META&&META.piezas&&META.piezas[sx], D=PZ[sx]; if(!Z||!D) return ""; const k=tipo+"|"+sx+"|"+key; if(MINI.has(k)) return MINI.get(k);
+const SIN_PIEZAS=true;   // 2.46: sin ropa por piezas: cada skin entera
+export function miniPieza(sx,tipo,key){ if(SIN_PIEZAS&&tipo==="arriba"){ const t=String(key).split(":")[0]; return miniConjunto(sx,CON_COLOR.includes(t)?(String(key).includes(":")?key:t+":gris"):t); } const Z=META&&META.piezas&&META.piezas[sx], D=PZ[sx]; if(!Z||!D) return ""; const k=tipo+"|"+sx+"|"+key; if(MINI.has(k)) return MINI.get(k);
   const f=Z[tipo][key]; if(f==null) return ""; const b=caja(D.d,128,f*128,(f+1)*128); const u=b?aURL(D.d,128,b[0],b[1],b[2],b[3]):""; MINI.set(k,u); return u; }
 export function miniConjunto(hoja,prenda){ const C=META&&META[hoja], im=HOJA[hoja]; if(!C||!im||typeof document==="undefined") return ""; const k="c|"+hoja+"|"+prenda; if(MINI.has(k)) return MINI.get(k);
   const c=C.combos[prenda+"|base"]||Object.entries(C.combos).find(([q])=>q.split("|")[0]===prenda)?.[1]; if(!c) return "";
@@ -112,7 +113,10 @@ export function opciones(P){ if(!META) return {peinados:[],prendas:[],colores:[]
 /* perfil por defecto: siempre cae en un dibujo que existe */
 export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
   const ok=(L,v,d)=>L.some(x=>x[0]===v)?v:d;
-  const [tipo,col]=String(p.prenda||"base").split(":"); let t=ok(PRENDAS[sx],tipo,"base"); let c=CON_COLOR.includes(t)?ok(COLORES,col,"gris"):null;
+  /* 2.46 (Lorenzo: «subí las skins como estaban, armadas, sin combinar»): se deja la ropa por piezas; cada skin va entera, como la dibujó PixelLab.
+     Quien ya había elegido piezas pasa a la skin de su pieza de arriba. */
+  const prendaG=(p.prenda&&p.prenda!=="base")?p.prenda:(p.arriba&&String(p.arriba)!=="base"?(String(p.arriba).includes(":")?p.arriba:String(p.arriba)+(p.carriba?":"+p.carriba:"")):"base");
+  const [tipo,col]=String(prendaG).split(":"); let t=ok(PRENDAS[sx],tipo,"base"); let c=CON_COLOR.includes(t)?ok(COLORES,col,"gris"):null;
   let pe=FIJO[t]||(VELO.includes(t)?"base":ok(PEINADOS[sx],p.peinado,"base"));
   let edad=ok(EDADES,p.edad,"joven"); if(!EDADES_LISTAS.includes(edad)||(META&&!META[hojaDe(sx,edad)])) edad="joven"; const h=hojaDe(sx,edad);
   if(META&&META[h]){ let pr=c?t+":"+c:t;
@@ -125,16 +129,19 @@ export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
   /* 2.39: las tres piezas. Lo guardado de antes (solo «prenda») se lee como sus tres piezas equivalentes; mientras el usuario no
      elige una pieza, se sigue dibujando el conjunto entero de siempre (no cambia nada para quien no toca la ropa). */
   const Z=META&&META.piezas&&META.piezas[sx];
-  R0.puedePiezas=!!(Z&&PZ[sx]&&HOJAS_PZ.includes(h)&&!R0.velo&&!esConjunto(sx,t));
+  R0.puedePiezas=!!(Z&&PZ[sx]&&HOJAS_PZ.includes(h)&&!R0.velo);   // 2.46: solo decide que Ropa sea la grilla con miniaturas (el dibujo nunca va por piezas)
   if(Z){ const col=k=>CON_COLOR.includes(k)?k+":"+ok(COLORES,p.carriba||c||"gris","gris"):k, de=(L,k)=>L[k]!=null;
     const ar=String(p.arriba||"").split(":")[0], ab=String(p.abajo||""), ca=String(p.calzado||"");
-    R0.arriba=de(Z.arriba,col(ar))?col(ar):de(Z.arriba,col(t))?col(t):"base";
+    R0.arriba=de(Z.arriba,col(t))?col(t):de(Z.arriba,t)?t:"base";   // 2.46: lo elegido arriba es la skin entera
     R0.abajo=de(Z.abajo,ab)?ab:de(Z.abajo,t)?t:"base"; R0.calzado=de(Z.calzado,ca)?ca:de(Z.calzado,t)?t:"base";
     R0.ccalzado=ok(CALZ,p.ccalzado,"base");
-    R0.piezas=R0.puedePiezas&&!!(p.arriba||p.abajo||p.calzado); }
+    R0.piezas=false; }   // 2.46: nunca por piezas: cada skin entera
   return R0; }
 /* 2.39: qué se puede elegir en cada pieza (para la pestaña Ropa de Yo) */
-export function piezasOpc(P){ const Z=META&&META.piezas&&META.piezas[P.sx]; if(!Z) return null; const N=PIEZA_NOM[P.sx];
+export function piezasOpc(P){ const Z=META&&META.piezas&&META.piezas[P.sx]; if(!Z||!P.puedePiezas) return null; const N=PIEZA_NOM[P.sx];
+  if(SIN_PIEZAS){ const NP=Object.fromEntries(PRENDAS[P.sx].map(x=>[x[0],x[1]]));   // 2.46: la grilla de Ropa muestra las skins enteras (con su miniatura), sin abajo ni calzado
+    const ZA=new Set(Object.keys(Z.arriba).map(k=>k.split(":")[0])), ar=PRENDAS[P.sx].map(x=>x[0]).filter(k=>ZA.has(k)).filter(k=>NP[k]&&hayAlgo(P.hoja,pr=>pr.split(":")[0]===k)).map(k=>[k,NP[k],esPiezaPlus(k)]);
+    return {arriba:ar,abajo:[],calzado:[],colArriba:CON_COLOR.includes(P.tipo)?COLORES:[],colAbajo:tiene(P,"pant")?PANTS:[],colCalzado:[]}; }
   const L=(tipo)=>[...new Set(Object.keys(Z[tipo]).map(k=>k.split(":")[0]))].filter(k=>N[tipo][k]).map(k=>[k,N[tipo][k],esPiezaPlus(k)]);
   return {arriba:L("arriba"),abajo:L("abajo"),calzado:L("calzado"),colArriba:CON_COLOR.includes(P.arriba.split(":")[0])?COLORES:[],colAbajo:PANTS,colCalzado:CALZ}; }   // 2.13: el color de pelo se guarda en «cpelo» («pelo» era un campo viejo, numérico)
 /* 2.13: qué dibujo tiene pelo o pantalón para teñir */
@@ -153,7 +160,7 @@ function tenirMasc(x, P, fila, M, R, luz, mArr, rel){ if((!M&&!mArr)||!R) return
 /* 2.6: pone la cara y la barba elegidas sobre el cuadro (antes de teñir). Devuelve, para cada punto que tocó, si es piel (1) o no (2).
    La cara solo se pone donde la cara está a la vista (piel, o igual a la cara base): un flequillo no se pisa. La barba va siempre. */
 function capas(x, P, k, mArr){ const ic=capa(P.hoja,"cara",P.cara), ib=capa(P.hoja,"barba",P.barba); if(ic==null&&ib==null) return null;
-  const [X0,Y0,N]=META.extras.caja, [dx,dy]=k.cara||[0,0], E=EXTRA.d, W=EXTRA.w, ref=META.extras[P.hoja].ref;
+  const [X0,Y0,N]=META.extras.caja, [dx0,dy]=k.cara||[0,0], dx=dx0+(P.piezas?(k.dx|0):0), E=EXTRA.d, W=EXTRA.w, ref=META.extras[P.hoja].ref;
   const im=x.getImageData(0,0,128,128), d=im.data, ov=new Uint8Array(128*128); let m=mArr||null;
   if(!m&&PIEL[P.hoja]){ const mc=document.createElement("canvas"); mc.width=128; mc.height=128; const mx=mc.getContext("2d"); mx.drawImage(PIEL[P.hoja],0,k.fila*128,128,128,0,0,128,128); m=mx.getImageData(0,0,128,128).data; }
   const poner=(celda,cuidar)=>{ for(let y=0;y<N;y++) for(let xx=0;xx<N;xx++){ const e=((celda*N+y)*W+xx)*4; if(!E[e+3]) continue;
@@ -221,9 +228,21 @@ function armarPiezas(x, P, k){
   for(let y=caTop;y<128;y++){ let pierna=false; for(let x=0;x<128;x++){ const j=y*128+x; if(src[j]===1&&piel[j*4]>=128){ pierna=true; break; } }
     if(!pierna) continue;   // las filas con pierna al aire: lo que es de la prenda de abajo y queda fuera del calzado (piel y su contorno) no va
     for(let x=0;x<128;x++){ const j=y*128+x, i=j*4; if(src[j]===1){ o[i]=o[i+1]=o[i+2]=o[i+3]=0; piel[i]=0; ab[i]=0; } } }
-  x.clearRect(0,0,128,128); x.drawImage(HOJA[P.hoja],0,k.fila*128,128,128,0,0,128,128);
-  const hd=x.getImageData(0,0,128,128).data, hp=PIEL[P.hoja]?filaMasc(PIEL[P.hoja],k.fila):null, hm=PELO_M[P.hoja]?filaMasc(PELO_M[P.hoja],k.fila):null, corte=Z.corte*512;
-  for(let i=0;i<N;i+=4){ const cabeza=i<corte, largo=!cabeza&&hm&&hm[i]>=128&&hd[i+3];
+  /* 2.46 (Lorenzo: «sigue un poco a la izquierda»): los dibujos de los peinados del varón (corto, ondulado, rulos, lacio, rapado) están 1 punto
+     a la izquierda del cuerpo de las piezas (alineado con «base|base»); pj.json lo dice con «dx» y la cabeza se corre al armar. */
+  const dx=k.dx|0, corre=m=>{ if(!m||!dx) return m; const r=new Uint8ClampedArray(m.length); for(let y=0;y<128;y++) for(let xx=0;xx<128;xx++){ const s2=xx-dx; if(s2<0||s2>127) continue; const a=(y*128+xx)*4, b=(y*128+s2)*4; r[a]=m[b]; r[a+1]=m[b+1]; r[a+2]=m[b+2]; r[a+3]=m[b+3]; } return r; };
+  x.clearRect(0,0,128,128); x.drawImage(HOJA[P.hoja],0,k.fila*128,128,128,dx,0,128,128);
+  const hd=x.getImageData(0,0,128,128).data, hp=PIEL[P.hoja]?corre(filaMasc(PIEL[P.hoja],k.fila)):null, hm=PELO_M[P.hoja]?corre(filaMasc(PELO_M[P.hoja],k.fila)):null, corte=Z.corte*512;
+  /* 2.46 (Lorenzo: «la cara torcida», «los veo con el cuello mal»): la cabeza se cortaba justo en la fila del mentón, y abajo quedaba la mandíbula
+     del dibujo de la prenda (otro mentón, con su sombra): la cara salía torcida. Ahora el mentón y el cuello son los del mismo dibujo de la cabeza
+     hasta el cuello de la prenda: en las filas de abajo del corte, donde la cabeza tiene cara o cuello y la prenda también (no tela), va la cabeza. */
+  const cuelloTono=(r,g,b)=>r>=g&&g>=b-6&&(r-b)/(r+1)>.3&&(g+1)/(r+1)>.28;   // piel o sombra de piel (no tela blanca, gris, azul ni negra)
+  const cuello=new Uint8Array(128*128);
+  for(let y=Z.corte;y<Z.corte+9&&y<128;y++){ for(let xx=0;xx<128;xx++){ const j=y*128+xx, i=j*4;
+    if(!hd[i+3]||!o[i+3]||src[j]!==3) continue;
+    const hc=(hp&&hp[i]>=128)||cuelloTono(hd[i],hd[i+1],hd[i+2]), pc=pielAr[j]||cuelloTono(o[i],o[i+1],o[i+2]);
+    if(hc&&pc) cuello[j]=1; } }
+  for(let i=0;i<N;i+=4){ const cabeza=i<corte||cuello[i>>2], largo=!cabeza&&hm&&hm[i]>=128&&hd[i+3];
     if(!cabeza&&!largo) continue;
     o[i]=hd[i]; o[i+1]=hd[i+1]; o[i+2]=hd[i+2]; o[i+3]=hd[i+3]; ab[i]=0; ca[i]=0;
     piel[i]=!largo&&hp&&hp[i]>=128?255:0; pelo[i]=hm&&hm[i]>=128?255:0; }

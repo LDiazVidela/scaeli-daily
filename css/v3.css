@@ -338,3 +338,7 @@ body.sobrio .cov.mini b{font-size:15.5px}
 .gmedi{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF2B8 0 18%,#F2B544 40%,#B07A1C 100%);box-shadow:0 0 0 2px rgba(176,122,28,.35),0 0 10px rgba(242,181,68,.55)}
 .sbanner.gban.fog.ronda .fogon .fm .fv{left:calc(50% + 9px);bottom:24px}
 .sbanner.gban.fog.ronda .fogon .fm.der .fv{left:auto;right:calc(50% + 9px)}
+/* 2.46: Ropa sin piezas: cada skin entera (las secciones de abajo y calzado quedan vacías y no se muestran) */
+.yopan[data-tab="ropa"] .pzgrid:empty,.yopan[data-tab="ropa"] .eyebrow:has(+ .pzgrid:empty),.yopan[data-tab="ropa"] .pjsw:empty,.yopan[data-tab="ropa"] .eyebrow:has(+ .pjsw:empty){display:none}
+.yopan[data-tab="ropa"] > .eyebrow:first-of-type{font-size:0}
+.yopan[data-tab="ropa"] > .eyebrow:first-of-type::after{content:"Ropa";font-size:11px}

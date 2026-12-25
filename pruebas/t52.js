@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
   for (const sx of ['m', 'f']) { await A(p, 'pjSet', 'sx|' + sx, 500); let ant = await dib();
     for (const pr of ['elegante']) { await A(p, 'pjSet', 'prenda|' + pr, 900); const d = await dib(), pf = (await LS(p))['daily_settings/profile'] || {};
       ok(pf.prenda === pr && d !== ant, sx + ' · ' + pr + ': se guarda y el dibujo cambia'); ant = d;
-      ok(((await p.$$('#app .pjsw [data-p^="pant|"]')).length === 0) === (sx === 'f'), sx + ' · ' + pr + ': color de abajo en el traje (2.39, por piezas); el vestido no'); } }
+      ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length === 0, sx + ' · ' + pr + ': el traje y el vestido van enteros, sin color de abajo (2.46)'); } }
   const t = await APP(p); ok(!!(await p.$('#app [data-p="arriba|elegante"][aria-label$="(Scaeli+)"], #app [data-p^="prenda|elegante"]')) && !/Navideña/.test(t), 'Elegante aparece en Ropa y la Navideña ya no'); await p.close();
   // 2) Personalizar Hoy: filas legibles (el texto no se parte letra por letra) y sin «De Rezar» repetido
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false); await A(p, 'hoyEditar', null, 800);

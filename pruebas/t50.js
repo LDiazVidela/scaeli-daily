@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   let t = await p.evaluate((()=>{const H=[...document.querySelectorAll('.yopan[hidden]')];H.forEach(e=>e.hidden=false);const t=document.querySelector('#app').innerText;H.forEach(e=>e.hidden=true);return t;}));
   ok(!/Pelo · Scaeli\+/i.test(t) && /(Pantalón|Color de abajo) · Scaeli\+/i.test(t), 'Yo: el Pantalón marcado como Scaeli+ y el pelo, libre (2.38)');
   ok((await p.$$('#app .pjsw button')).length >= 10 && (await p.$$('#app .pjsw button.lock')).length >= 4 && !(await p.$('#app [data-p^="cpelo|"].lock')), 'los colores de pantalón con candado; los de pelo, libres (2.38)');
-  ok(!!(await p.$('#app .pzt[aria-label^="Campera"][aria-label$="(Scaeli+)"] img')) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa (la de misión se sacó en 2.14)');
+  ok(!!(await p.$('#app [data-p="prenda|moderna"], #app [data-p="arriba|moderna"]')) && !/De misión/.test(t), 'la ropa nueva aparece en Ropa, entera (2.46; la de misión se sacó en 2.14)');
   const base = await dibujo(p);
   await A(p, 'pjSet', 'cpelo|rubio');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok(((await LS(p))['daily_settings/profile'] || {}).cpelo === 'rubio', 'sin Scaeli+, el pelo rubio se guarda (2.38: gratis)'); await A(p, 'pjSet', 'cpelo|base');
   await A(p, 'cerrar'); await A(p, 'pjSet', 'prenda|moderna');  if (await p.$('#probar')) { await p.click('#probar [data-x="plus"]'); await p.waitForTimeout(500); } ok((await p.evaluate(() => window.DAILY.get().sheet || {})).view === 'plus', 'sin Scaeli+, la campera abre la invitación');
@@ -35,10 +35,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A(p, 'pjSet', 'prenda|remera', 900); const b3 = await dibujo(p);
   ok((await LS(p))['daily_settings/profile'].prenda === 'remera' && b3 !== b2 && await p.$('#app .pjsw [data-p="pant|beige"][aria-pressed="true"]'), 'otra ropa, con el pantalón de color');
   await A(p, 'pjSet', 'prenda|moderna', 900);
-  ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length > 0 && (await p.$$('#app .pjsw [data-p^="cpelo|"]')).length > 0, 'la campera ofrece color de abajo (2.39: tiñe cualquier pantalón) y el pelo');
-  { const d0 = await dibujo(p); await A(p, 'pjSet', 'pant|bordo', 900); const pf = (await LS(p))['daily_settings/profile'] || {}; ok(pf.pant === 'bordo' && pf.abajo === 'moderna' && (await dibujo(p)) !== d0, 'el jean negro se tiñe: pasa a piezas y el dibujo cambia ' + JSON.stringify(pf)); }
+  ok((await p.$$('#app .pjsw [data-p^="cpelo|"]')).length > 0, 'la campera ofrece el color de pelo (2.46: la skin va entera, sin piezas)');
+  { const d0 = await dibujo(p); const pf = (await LS(p))['daily_settings/profile'] || {}; ok(pf.prenda === 'moderna' && !pf.abajo && d0, 'la campera va entera, como la dibujó PixelLab (2.46) ' + JSON.stringify(pf)); }
   await A(p, 'pjSet', 'prenda|deportiva', 900);
-  ok((await p.$$('#app .pjsw [data-p^="pant|"]')).length > 0, 'la deportiva también');
+  ok(await p.evaluate(() => window.DAILY.get().profile.prenda === 'deportiva'), 'la deportiva también va entera');
   await A(p, 'pjSet', 'prenda|moderna', 900);
   await p.evaluate(() => localStorage.removeItem('daily_plus_prueba')); await p.reload(); await p.waitForTimeout(2000); await ir(p, 'yo'); await p.waitForTimeout(800);
   const bz = await dibujo(p); ok(bz !== base && (await LS(p))['daily_settings/profile'].cpelo === 'rubio' && await p.evaluate(() => { const q = window.DAILY.get().profile; return q.prenda === 'moderna'; }), 'sin Scaeli+ el pelo rubio sigue (2.38: gratis) y la ropa de Scaeli+ queda guardada ' + JSON.stringify((await LS(p))['daily_settings/profile']));

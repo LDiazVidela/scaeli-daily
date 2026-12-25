@@ -1,4 +1,5 @@
 // t68 · Daily 2.39: ropa por separado (arriba, abajo, calzado y sus colores), lo guardado de antes sigue igual, brazos siempre visibles,
+// 2.46: la ropa por piezas se sacó (cada skin va entera); esta prueba ya no corre en todo.sh.
 // conjuntos enteros, Scaeli+ (se prueba) y la ficha del grupo. El tinte del pelo sin tocar la cara lo verifica herramientas/pelo_verificar.py.
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const errs = [], fails = []; const ok = (c, m) => { if (process.env.V) console.log((c ? '  ok ' : '  XX ') + m); if (!c) fails.push('FALLA ' + m); };
