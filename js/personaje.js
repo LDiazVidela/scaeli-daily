@@ -47,7 +47,8 @@ function aURL(d,W,x0,y0,w,h){ if(typeof document==="undefined") return ""; const
   x.putImageData(im,Math.floor((L-w)/2),Math.floor((L-h)/2)); return c.toDataURL(); }
 function caja(d,W,y0,y1){ let a=W,b=-1,c=1e9,e=-1; for(let y=y0;y<y1;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3]){ if(x<a)a=x; if(x>b)b=x; if(y<c)c=y; if(y>e)e=y; } return b<0?null:[a,c,b-a+1,e-c+1]; }
 const SIN_PIEZAS=true;   // 2.46: sin ropa por piezas: cada skin entera
-export function miniPieza(sx,tipo,key){ if(SIN_PIEZAS&&tipo==="arriba"){ const t=String(key).split(":")[0]; return miniConjunto(sx,CON_COLOR.includes(t)?(String(key).includes(":")?key:t+":gris"):t); } const Z=META&&META.piezas&&META.piezas[sx], D=PZ[sx]; if(!Z||!D) return ""; const k=tipo+"|"+sx+"|"+key; if(MINI.has(k)) return MINI.get(k);
+const HACT={};   // 2.46.1: la hoja (edad) que se está mostrando en Ropa, para que las miniaturas sean de esa edad (Lorenzo, 25/12)
+export function miniPieza(sx,tipo,key){ if(SIN_PIEZAS&&tipo==="arriba"){ const t=String(key).split(":")[0], q=CON_COLOR.includes(t)?(String(key).includes(":")?key:t+":gris"):t, h=HACT[sx]&&META&&META[HACT[sx]]?HACT[sx]:sx; return (h!==sx&&miniConjunto(h,q))||(h!==sx&&miniConjunto(h,t))||miniConjunto(sx,q); } const Z=META&&META.piezas&&META.piezas[sx], D=PZ[sx]; if(!Z||!D) return ""; const k=tipo+"|"+sx+"|"+key; if(MINI.has(k)) return MINI.get(k);
   const f=Z[tipo][key]; if(f==null) return ""; const b=caja(D.d,128,f*128,(f+1)*128); const u=b?aURL(D.d,128,b[0],b[1],b[2],b[3]):""; MINI.set(k,u); return u; }
 export function miniConjunto(hoja,prenda){ const C=META&&META[hoja], im=HOJA[hoja]; if(!C||!im||typeof document==="undefined") return ""; const k="c|"+hoja+"|"+prenda; if(MINI.has(k)) return MINI.get(k);
   const c=C.combos[prenda+"|base"]||Object.entries(C.combos).find(([q])=>q.split("|")[0]===prenda)?.[1]; if(!c) return "";
@@ -139,7 +140,7 @@ export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
   return R0; }
 /* 2.39: qué se puede elegir en cada pieza (para la pestaña Ropa de Yo) */
 export function piezasOpc(P){ const Z=META&&META.piezas&&META.piezas[P.sx]; if(!Z||!P.puedePiezas) return null; const N=PIEZA_NOM[P.sx];
-  if(SIN_PIEZAS){ const NP=Object.fromEntries(PRENDAS[P.sx].map(x=>[x[0],x[1]]));   // 2.46: la grilla de Ropa muestra las skins enteras (con su miniatura), sin abajo ni calzado
+  if(SIN_PIEZAS){ HACT[P.sx]=P.hoja; const NP=Object.fromEntries(PRENDAS[P.sx].map(x=>[x[0],x[1]]));   // 2.46: la grilla de Ropa muestra las skins enteras (con su miniatura), sin abajo ni calzado
     const ZA=new Set(Object.keys(Z.arriba).map(k=>k.split(":")[0])), ar=PRENDAS[P.sx].map(x=>x[0]).filter(k=>ZA.has(k)).filter(k=>NP[k]&&hayAlgo(P.hoja,pr=>pr.split(":")[0]===k)).map(k=>[k,NP[k],esPiezaPlus(k)]);
     return {arriba:ar,abajo:[],calzado:[],colArriba:CON_COLOR.includes(P.tipo)?COLORES:[],colAbajo:tiene(P,"pant")?PANTS:[],colCalzado:[]}; }
   const L=(tipo)=>[...new Set(Object.keys(Z[tipo]).map(k=>k.split(":")[0]))].filter(k=>N[tipo][k]).map(k=>[k,N[tipo][k],esPiezaPlus(k)]);

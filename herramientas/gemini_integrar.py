@@ -41,6 +41,13 @@ for nb,f in sorted(archivos.items()):
             g2[...]=mover(g,d[0]*S,d[1]*S,(255,0,255)); f2='/tmp/_gem_mov.png'; Image.fromarray(g2).save(f2)
         else: f2=f
         out=np.array(a_px2(f2,hb,src)); corridas.append((sx,pr,pe,d))
+        # mechones propios de la skin (pelo de su dibujo, p. ej. sobre la mandíbula en «rapado»): va lo que tiene ahí el dibujo del
+        # peinado, solo si ahí es piel o fondo (Lorenzo, 25/12: mancha oscura en la cara del varón con rapado)
+        spelo=fila(hojas[sx+'M'],C[pr+'|base']['fila'])>=128
+        rpiel=mover(fila(PIEL[sx],C['base|'+pe]['fila'])>=128,*d) if d!=(0,0) else fila(PIEL[sx],C['base|'+pe]['fila'])>=128
+        yy=np.arange(128)[:,None]
+        mech=(out==src).all(-1)&spelo&(src[...,3]>0)&~hm&(rpiel|(hb[...,3]==0))&(yy<60)
+        out[mech]=hb[mech]
     else:
         pv=fila(hojas[sx+'M'],C[pr+'|base']['fila'])>=128
         out=np.array(a_px(f,Image.fromarray(src),hb[hm&(hb[...,3]>0)][:,:3],pelo_viejo=pv))

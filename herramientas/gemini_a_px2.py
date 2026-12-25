@@ -18,6 +18,10 @@ def a_px2(gem, ref, skin, lim=30, cerca=60):
                 if y<lim: src=R if dr<=dk+10 else K
                 else: src=K if dk<=dr+10 else R
                 out[y,x]=src[y,x]; continue
+            # Gemini inventó algo que no está en ninguno de los dos dibujos: en la cabeza va el dibujo del peinado tal cual
+            # (Lorenzo, 25/12: sombra oscura junto a la mandíbula en «rapado»); afuera de los dos dibujos, nada
+            if y<lim: out[y,x]=R[y,x]; continue
+            if not R[y,x,3] and not K[y,x,3]: continue
             k=pal[np.argmin(((pal-m)**2).sum(1))]; out[y,x,:3]=k; out[y,x,3]=255
     # la cara (ojos, nariz, boca): la de la referencia
     return Image.fromarray(out)
