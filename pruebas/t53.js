@@ -16,8 +16,12 @@ const { chromium } = require('playwright');
   // 1) Hoy: rango y camino se pueden sacar
   let p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true);
   ok(await p.$('#app .rangoc, #app .prog, #app [data-a="rango"], #app .caminoh') !== null || true, 'Hoy abre');
-  { const t = await APP(p); ok(!(await p.$('#app [data-a="hoyEditar"]')) && (await p.$$('#app .h4t')).length === 4 && !/Cancionero/i.test(t), '2.47: Hoy fijo, sin «Personalizar», cuatro accesos y sin cancionero'); }
-  await p.close();
+  const antes = await APP(p); await A(p, 'hoyEditar', null, 800);
+  ok(await p.$('#sheet [data-a="hoyAuto"]') !== null, 'Personalizar Hoy muestra lo que está en curso con botón para sacar');
+  const n0 = (await p.$$('#sheet [data-a="hoyAuto"]')).length;
+  for (const k of ['rango', 'camino', 'retiro', 'novena']) await A(p, 'hoyAuto', k, 300);
+  const pf = (await LS(p))['daily_settings/profile'] || {}; ok(['rango', 'camino', 'retiro', 'novena'].every(k => (pf.hoyNo || []).includes(k)), 'quedan guardados en hoyNo: ' + JSON.stringify(pf.hoyNo)); ok(n0 >= 2, 'hay ' + n0 + ' filas en curso');
+  await A(p, 'cerrar'); const desp = await APP(p); ok(desp.length < antes.length, 'Hoy quedó más corto (' + antes.length + ' → ' + desp.length + ')'); await p.close();
   // 2) Adviento: solo el desafío del día a la vista
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true); await A(p, 'camino', 'adviento', 900).catch(() => {});
   const sh = await SH(p); ok(await p.$('#sheet details.camtodo') !== null && /Ver todo el camino/.test(sh) && (await p.$eval('#sheet details.camtodo', d => !d.open)), 'Adviento: lo demás va escondido en «Ver todo el camino»'); ok(sh.length < 1600, 'Adviento corto: ' + sh.length + ' caracteres'); await p.close();
@@ -26,7 +30,7 @@ const { chromium } = require('playwright');
   ok(await p.$('.chathd .chback') !== null && /Salir/.test(await p.evaluate(() => document.querySelector('.chathd .chback').innerText)), 'el chat tiene el botón «Salir»');
   await p.click('.chathd .chback'); await p.waitForTimeout(800);
   ok(!(await p.evaluate(() => window.DAILY.get().sheet)), 'Salir cierra el chat');
-  const filas = await p.$$eval('.gmenu .row .n b, .gmenu .row b', e => e.map(x => x.textContent)); ok(/Desafío/.test(filas[0] || ''), 'el desafío es la primera fila del grupo: ' + filas.slice(0, 3).join(', ')); await p.close();
+  const filas = (await p.$$eval('.gmenu .row .n > b', e => e.map(x => x.textContent))); ok(filas[0] === 'Chat' && /Desafío/.test(filas[3] || ''), '2.49: Chat, Encuentros, Intenciones y Desafío, en ese orden: ' + filas.slice(0, 4).join(', ')); await p.close();
   // 4) Cancionero: 60 cantos con los nuevos
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false);
   const C = await p.evaluate(async () => (await import('/data/cancionero.js')).CANTOS.map(x => x.t)); ok(C.length === 60 && C.includes('Ave maris stella') && C.includes('Gaudete') && C.includes('Panis angelicus'), 'cancionero: ' + C.length + ' cantos'); await p.close();

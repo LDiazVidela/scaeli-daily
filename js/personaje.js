@@ -5,7 +5,7 @@ const VISTAS=["south"];   // desde la 1.6.1 la hoja trae solo el frente
 
 export const COLORES=[["gris","Gris","#A9ABB2"],["blanco","Blanco","#EEEDE8"],["negro","Negro","#2C2D33"],["azul","Azul","#2E3E66"],["bordo","Bordó","#6E1E2E"]];
 export const PRENDAS={m:[["base","Camisa clara"],["remera","Remera"],["buzo","Buzo"],["camisa","Camisa"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["rayada","Remera rayada"],["jardinero","Jardinero"],["colegio","Uniforme de colegio"],["monaguillo","Monaguillo"],["alpargatas","Jean y alpargatas"],["zuecos","Bermuda y zuecos"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["abrigo","Abrigo (Scaeli+)"],["peregrino","Peregrino (Scaeli+)"],["verano","Verano (Scaeli+)"],["scout","Campamento (Scaeli+)"],["gaucho","Gaucho (Scaeli+)"],["pastor","Pastorcito de Belén (Scaeli+)"],["campo","Bombacha de campo (Scaeli+)"],["sotana","Sotana"],["clergyman","Clergyman"]],
-  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["colegio","Uniforme de colegio"],["monaguillo","Monaguilla"],["alpargatas","Jean y alpargatas"],["zuecos","Bermuda y zuecos"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["abrigo","Abrigo (Scaeli+)"],["peregrino","Peregrina (Scaeli+)"],["verano","Vestido de verano (Scaeli+)"],["scout","Campamento (Scaeli+)"],["gaucho","Paisana (Scaeli+)"],["pastor","Pastorcita de Belén (Scaeli+)"],["campo","Bombacha de campo (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
+  f:[["base","Blusa y jean"],["remera","Remera"],["buzo","Buzo"],["pollera","Pollera"],["deportiva","Deportiva"],["guardapolvo","Guardapolvo"],["vestido","Vestido"],["jardinero","Jardinero"],["colegio","Uniforme de colegio"],["alpargatas","Jean y alpargatas"],["zuecos","Bermuda y zuecos"],["moderna","Campera (Scaeli+)"],["elegante","Elegante (Scaeli+)"],["abrigo","Abrigo (Scaeli+)"],["peregrino","Peregrina (Scaeli+)"],["verano","Vestido de verano (Scaeli+)"],["scout","Campamento (Scaeli+)"],["gaucho","Paisana (Scaeli+)"],["pastor","Pastorcita de Belén (Scaeli+)"],["campo","Bombacha de campo (Scaeli+)"],["consagrada","Consagrada"],["caridad","Misionera de la Caridad"],["dominica","Dominica"],["carmelita","Carmelita"]]};
 export const CON_COLOR=["remera","buzo","camisa","pollera"];
 /* 2.13: ropa especial de Scaeli+ (PixelLab; herramientas/pixellab_ropa/): moderna y de misión, del joven */
 export const PLUS_ROPA=["moderna","elegante","abrigo","peregrino","verano","scout","gaucho","pastor","campo"];   // 2.34: abrigo, peregrino/a, verano y campamento (PixelLab Edit image Pixen sobre base|base)
@@ -76,7 +76,7 @@ const HOJAS=["m","f","m_nino","f_nino","m_jadulto","f_jadulto","m_adulto","f_adu
 /* 2.6: barbas (él) y caras (él y ella) del joven. Son capas de PixelLab sobre la cara de siempre (herramientas/caras_barbas.py →
    extras.png y «extras» en pj.json): solo lo que cambia. La piel de la capa toma el tono elegido; la barba, las cejas y los anteojos no. */
 export const BARBAS=[["no","Sin barba"],["corta","Corta"],["candado","Candado"],["bigote","Bigote"],["completa","Larga"]];
-export const CARAS={m:[["base","Clásica"],["anteojos","Anteojos"],["pecas","Pecas"],["cejas","Cejas marcadas"]],f:[["base","Clásica"],["anteojos","Anteojos"],["pecas","Pecas"],["rubor","Rubor"]]};
+export const CARAS={m:[["base","Clásica"],["anteojos","Anteojos"],["pecas","Pecas"],["cejas","Cejas marcadas"]],f:[["base","Clásica"],["anteojos","Anteojos"],["pecas","Pecas"]]};   /* 2.49 (Lorenzo): en la mujer, sin rubor; quien lo tenía queda en la clásica */
 let EXTRA=null;
 const capa=(h,tipo,v)=>{ const e=META&&META.extras&&EXTRA&&(h==="m"||h==="f")&&META.extras[h]; return e&&e[tipo]&&e[tipo][v]!=null?e[tipo][v]:null; };
 /* las edades que se ofrecen (2.3.1: se ocultaron las de Gemini y volvieron rehechas en PixelLab) */
@@ -125,7 +125,7 @@ export function normal(p){ p=p||{}; const sx=p.sx==="f"?"f":"m";
       const m=alt.find(([a,b])=>a===pr)||alt.find(([a,b])=>a.split(":")[0]===t&&b===pe)||alt.find(([a,b])=>a.split(":")[0]===t)||alt.find(([a,b])=>a==="base"&&b===pe)||["base","base"];
       [pr,pe]=m; [t,c]=pr.split(":"); c=c||null; } }
   const R0={ sx, tipo:t, color:c, prenda:c?t+":"+c:t, peinado:pe, velo:VELO.includes(t), fijo:!!FIJO[t], alt:ok(ALTURAS,p.alt,"media"), tono:ok(TONOS,p.tono,"base"), edad, hoja:h,
-    barba:capa(h,"barba",p.barba)!=null?p.barba:"no", cara:capa(h,"cara",p.cara)!=null?p.cara:"base",
+    barba:capa(h,"barba",p.barba)!=null?p.barba:"no", cara:(p.cara!=="rubor"&&capa(h,"cara",p.cara)!=null)?p.cara:"base",
     pelo:ok(PELOS,p.cpelo,"base"), pant:ok(PANTS,p.pant,"base") };   // 2.13: el color de pelo se guarda en «cpelo» («pelo» era un campo viejo, numérico)
   /* 2.39: las tres piezas. Lo guardado de antes (solo «prenda») se lee como sus tres piezas equivalentes; mientras el usuario no
      elige una pieza, se sigue dibujando el conjunto entero de siempre (no cambia nada para quien no toca la ropa). */

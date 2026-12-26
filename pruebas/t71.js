@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   ok(fm.length >= 3 && fm.every(f => !f.t), 'en el fogón no hay nombres: ' + fm.map(f => f.t).join('|'));
   ok(!(await p.$('.fogon .fv')), 'sin velitas');
   ok(fm.every(f => Math.abs(f.w - fm[0].w) < 1), 'todos del mismo tamaño');
-  ok(fm.some(f => f.x < .5) && fm.some(f => f.x > .5) && fm.every(f => !(Math.abs(f.x - .5) < .1 && f.y > .8)), 'en ronda, nadie delante del fuego');
+  ok(fm.some(f => f.x < .5) && fm.some(f => f.x > .5) && fm.every(f => f.y > .75), '2.49: de pie frente al altar, a lo ancho y abajo (sin fogón)');
   const pisa = fm.some((f, i) => fm.some((g, j) => i < j && Math.abs(f.x - g.x) * 358 < f.w * .3 && Math.abs(f.y - g.y) * 270 < f.w * .6));   // la figura ocupa un tercio del cuadro
   ok(!pisa, 'no se tapan entre ellos');
   // 8 · medalla: si el grupo va primero, la gana (una vez por semana) y se ve en la portada

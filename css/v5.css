@@ -1,0 +1,272 @@
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+   Scaeli Daily 2.49 · EL SISTEMA DE DISEÑO SOBRE LA 2.46.1 (guía de Lorenzo del 26/12/2026)
+   La 2.46.1 no se desarma: sus pantallas, sus dibujos y la skin grande quedan. Este archivo hace que todas usen los mismos tokens
+   (css/tokens.css) y las mismas piezas (css/componentes.css): pergamino como principal y negro como opción, el dorado como único
+   acento (el bordó, solo en el logo), los ocho estilos de letra, botones de 52, filas de 56, tildes de 28, la barra de 4 pestañas
+   con íconos pixel, hojas con «volver» a la izquierda y «cerrar» a la derecha que no se van al bajar.
+   Orden: app.css → v2.css → v3.css → tokens.css → componentes.css → v5-tipos.css (generado) → v5.css.
+   ════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · los nombres de la 2.46.1 apuntan a los roles (los dos modos usan los mismos nombres) ──
+   --accent era relleno y texto a la vez: ahora es el dorado que se LEE (oro-texto); los rellenos van con --accion (v5-tipos.css). */
+:root,:root[data-theme="light"],:root:not([data-theme="light"]){
+  --bg:var(--fondo)!important; --surface:var(--superficie)!important; --inset:var(--superficie-alta)!important; --track:var(--borde)!important;
+  --ink:var(--texto)!important; --ink2:var(--texto)!important; --muted:var(--texto-suave)!important; --rosa:var(--texto)!important;
+  --line:color-mix(in srgb,var(--borde) 75%,transparent)!important; --line2:var(--borde)!important;
+  --accent:var(--oro-texto)!important; --accent-ink:var(--sobre-accion)!important;
+  --accent-dim:color-mix(in srgb,var(--accion) 16%,transparent)!important; --accent-line:color-mix(in srgb,var(--oro-texto) 55%,transparent)!important;
+  --ok:var(--exito)!important; --over:var(--error)!important; --rojo:var(--error)!important;
+  --oro:var(--oro-texto)!important; --oro-dim:color-mix(in srgb,var(--accion) 16%,transparent)!important; --oro-line:color-mix(in srgb,var(--oro-texto) 55%,transparent)!important;
+  --brand:var(--accion)!important; --brand2:var(--superficie)!important; --seg-on:var(--superficie)!important;
+  --vidrio:var(--fondo)!important; --vidrio-on:transparent!important;
+  --font:var(--letra-limpia)!important; --serif:var(--letra-caracter)!important;
+  --sat:env(safe-area-inset-top,0px);
+}
+html.ios-pwa{--sat:max(env(safe-area-inset-top,0px),var(--sat-min,20px))}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-modo="negro"]{color-scheme:dark}
+html,body{background:var(--fondo)}
+body{font:var(--cuerpo);color:var(--texto);letter-spacing:0;-webkit-text-size-adjust:100%;
+  padding-left:max(var(--margen-pantalla),env(safe-area-inset-left,0px));padding-right:max(var(--margen-pantalla),env(safe-area-inset-right,0px));
+  padding-bottom:calc(var(--barra-alto) + var(--zona-segura-abajo) + var(--espacio-32))}
+.wrap{gap:var(--espacio-24)}
+/* lo desactivado baja al 40 % */
+button:disabled,.primary:disabled,.ghost:disabled{opacity:var(--apagado)}
+
+/* ── 2 · la letra: ocho estilos, y una sola con carácter (solo en titulo-grande y titulo) ── */
+#app,#sheetIn,.toast,.dlg{font-family:var(--letra-limpia)}
+.title{font:var(--titulo)!important;letter-spacing:0;color:var(--texto)}
+body[data-vista="hoy"] #app>.top .title{font:var(--titulo-grande)!important}
+.top{align-items:flex-end;gap:var(--espacio-12)}
+.top .l{gap:var(--espacio-4)}
+.eyebrow{font:var(--etiqueta)!important;letter-spacing:.06em;color:var(--texto-suave)}
+.sect,.rsect,#app h2,#sheetIn h2:not(.st):not(.v5ft),.tsech h4{font:var(--titulo-seccion)!important;letter-spacing:0;color:var(--texto)}
+.sect{text-transform:none;margin-top:var(--espacio-16)}
+.scroll>.sect,.orcmp .sect,.sheet .sect{letter-spacing:0!important;text-transform:none!important}
+.rsect{margin:var(--espacio-8) 0 0}
+.sheet h3,.sheet h2.st{font:var(--titulo)!important;letter-spacing:0;color:var(--texto)}
+.sheet h3>span{min-width:0}
+.sheet h3 small{font:var(--nota)!important;color:var(--texto-suave)!important;margin-top:2px}
+/* nombres en las filas: destacado; lo de abajo: nota */
+.row .n b,.hrow .n b,.hrow2 .n b,.hrow3 .n b,.food b,.mrow b,.lhnow b,.luchac b,.camhoy b,.plusrow b,.benef b,.tfila b,.ti b,.vh b,.cov b{font:var(--destacado)!important;letter-spacing:0}
+.row .n small,.hrow .n small,.hrow3 .n small,.food small,.mrow small,.lhnow small,.luchac small,.camhoy small,.plusrow small,.benef small,.vh small,.hint,.muted small,p.empty{font:var(--nota)!important;letter-spacing:0}
+.cov small{font:var(--nota)!important}
+.chip,.nav button span,.evtira small,.habtira small,.ds-semana span,.plus-mini,.plusb,.gnv{font:var(--etiqueta)!important;letter-spacing:.02em}
+/* el texto de las oraciones y de las lecturas: 20/30, con mucho aire */
+.pray .q,.lecturas>p,.lecturas p,.texto,.ofull,.otext,.ptx,.paltx,.fq,#sheetIn .rmed,#sheetIn .rtx{font:var(--oracion)!important;letter-spacing:0}
+.pray .q.sm{font:var(--oracion)!important}
+textarea,input[type=text],input[type=search],input[type=date],input[type=time],select{font:var(--cuerpo)!important}
+
+/* ── 3 · botones: el principal (52, dorado, uno por pantalla), el secundario (borde dorado) y el de texto ── */
+.primary{min-height:var(--boton-principal-alto);height:auto;border-radius:var(--radio-12);background:var(--accion);color:var(--sobre-accion);font:var(--destacado)!important;
+  padding:var(--espacio-12) var(--espacio-12);transition:transform var(--tiempo-toque),filter var(--tiempo-toque)}
+.primary:active:not(:disabled),.ghost:active:not(:disabled),.ds-boton:active{transform:translateY(2px);filter:brightness(.94)}
+/* lo que en la 2.46.1 era un botón oscuro lleno («Volver», «Listo») es ahora el secundario: no compite con el dorado */
+.primary.ink,.primary.ok{background:transparent!important;color:var(--oro-texto)!important;box-shadow:inset 0 0 0 1.5px var(--oro-texto)!important;border:0!important}
+.primary.peligro{background:var(--error)!important;color:var(--fondo)!important}
+.ghost{min-height:var(--toque-min);height:auto;border-radius:var(--radio-12);border:1.5px solid var(--oro-texto);background:transparent;color:var(--oro-texto);font:var(--destacado)!important;font-size:.882rem!important;padding:var(--espacio-8) var(--espacio-16)}
+.ghost.g{border-color:var(--borde);color:var(--texto);background:transparent}
+.ghost.on,.ghost.hecha{background:var(--superficie-alta)!important;color:var(--texto)!important;border-color:var(--oro-texto)!important}
+.ghost.g.peligro,.ghost.peligro{color:var(--error)!important;border-color:color-mix(in srgb,var(--error) 55%,transparent)!important;background:transparent!important}
+.lnk{color:var(--oro-texto);font:var(--destacado);font-size:.882rem;min-height:var(--toque-min);display:inline-flex;align-items:center;gap:var(--espacio-4)}
+.iconbtn{width:var(--toque-min);height:var(--toque-min);border-radius:var(--radio-12);border:0;background:transparent;color:var(--texto)}
+.iconbtn.acc{background:var(--accion);color:var(--sobre-accion)}
+.iconbtn:active{background:var(--apretado)}
+.grid2{gap:var(--espacio-12)}
+.grid2>.primary,.grid2>.ghost,.grid2>button{min-height:var(--boton-principal-alto)!important;height:auto!important;font:var(--destacado)!important}
+.grid2>.ghost{justify-content:center}
+.sheet .in>.grid2>button,.dlgc .grid2>button,.fpie .primary,.gbot>button{height:var(--boton-principal-alto)!important;min-height:var(--boton-principal-alto)!important;font:var(--destacado)!important}
+.sheet .bibq input,.sheet .bibq .primary{height:var(--boton-principal-alto)!important;min-height:0!important}
+.grid2>.iconbtn{min-height:var(--toque-min)!important;height:var(--toque-min)!important;align-self:center}
+
+/* ── 4 · tarjetas y filas: menos bordes, más aire; la fila es la pieza que más se repite (56 de alto, ícono pixel a la izquierda) ── */
+.card{border:0;border-radius:var(--radio-16);background:var(--superficie);box-shadow:var(--sombra);padding:var(--tarjeta-relleno)}
+.card .card{box-shadow:none}
+.card.pad{padding:var(--espacio-16)}
+.inset{background:var(--superficie-alta);border:0;border-radius:var(--radio-12)}
+.row,.food,.mrow,.gfila,.plusrow,.yomas{min-height:var(--fila-alto)}
+.row.yomas,.list.gmenu .row{border:0;border-radius:var(--radio-16);background:var(--superficie);box-shadow:var(--sombra);padding:var(--espacio-8) var(--espacio-16);gap:var(--espacio-12)}
+.list .row,.list .food,.hrow{border-color:var(--borde)}
+.list.gmenu{display:flex;flex-direction:column;gap:var(--espacio-8);background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.row .n small b,.food small b,.hrow .n small b,.mrow small b{font:inherit!important;font-weight:600!important;display:inline!important;white-space:inherit!important}
+.v5mis .v5m{border-radius:0!important}
+.list.gmenu .row{border-top:0!important}
+/* los íconos de los accesos: pixel, a su tamaño, sin círculo ni recuadro */
+.gi,.mrow .mc,.h4i,.eic,.tile .ic,.v5px{background:none!important;border:0!important;border-radius:0!important;width:var(--fila-icono)!important;height:var(--fila-icono)!important;
+  display:inline-grid!important;place-items:center;flex:none;color:var(--texto)}
+img.px,.px img{image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none}
+.v5px img.px{width:32px;height:32px}
+.mrow.ok .mc{background:none!important}
+.mrow.ok .mc img{filter:none}
+.food>svg.i:last-child,.row>svg.i:last-child,.gfila>svg.i:last-child,.yomas>svg.i:last-child,.plusrow>svg.i:last-child,.lhnow>svg.i:last-child,.luchac>svg.i:last-child{color:var(--texto-suave);width:20px;height:20px}
+/* chips y selectores: radio 8; el elegido con borde dorado, sin bordó */
+.chip{height:28px;border-radius:var(--radio-8);border:1px solid var(--borde);background:var(--superficie);color:var(--texto)}
+.chip.vch{color:var(--oro-texto);border-color:color-mix(in srgb,var(--oro-texto) 45%,transparent);background:transparent}
+.chips button{border-radius:var(--radio-8);min-height:var(--toque-min);border:1px solid var(--borde);background:var(--superficie);color:var(--texto);font:var(--nota)!important}
+.chips button[aria-pressed="true"],.chips button.on{background:var(--superficie-alta)!important;color:var(--texto)!important;border-color:var(--oro-texto)!important;box-shadow:inset 0 0 0 1px var(--oro-texto)}
+.seg{background:var(--superficie-alta);border:0;border-radius:var(--radio-12);padding:4px}
+.seg button{min-height:40px;border-radius:var(--radio-8);color:var(--texto-suave);font:var(--destacado)!important;font-size:.882rem!important}
+.seg button[aria-pressed="true"],.seg button.on{background:var(--superficie)!important;color:var(--texto)!important;box-shadow:inset 0 0 0 1.5px var(--oro-texto),var(--sombra)!important}
+/* el interruptor: dorado cuando está prendido */
+.swt[aria-checked="true"]{background:var(--accion)!important}
+
+/* ── 5 · tildes: 28 dentro de una zona de 44; cumplido es verde y con tilde (nunca solo color) ── */
+.ck{width:var(--tilde-tam);height:var(--tilde-tam);border-radius:var(--radio-8);border:2px solid var(--borde);color:var(--fondo);position:relative;background:transparent}
+.ck::after{content:"";position:absolute;inset:-8px}
+.ck.on{background:var(--exito)!important;border-color:var(--exito)!important;color:var(--fondo)!important}
+.ck.hck:not(.on){color:var(--texto-suave)}
+.cov .ok,.mcard .ok{background:var(--exito)!important;color:var(--fondo)!important}
+.hrow,.hrow3{min-height:var(--fila-habito-alto)}
+/* la semana de cada hábito: cada letra en su casilla, marcada si se cumplió */
+.hbar.ds-semana{display:flex;gap:3px;margin-top:6px;height:auto;background:none}
+.hbar.ds-semana span{width:24px;height:24px;border-width:1.5px;border-radius:var(--radio-4);font-size:.706rem!important;line-height:1!important}
+.hbar.ds-semana span.cae{border-color:color-mix(in srgb,var(--error) 60%,transparent);color:var(--error)}
+.hbar.ds-semana span.fut{opacity:.5}
+/* la tira para elegir el día que se anota: chica (etiqueta y el número), no gigante */
+.habtira{gap:4px!important}
+.habtira button{flex:1 1 0!important;min-width:0!important;width:auto!important;min-height:48px;padding:4px 2px!important;border-radius:var(--radio-8)}
+.habtira button b{font:var(--destacado)!important}
+.habtira button[aria-selected="true"]{background:var(--superficie-alta)!important;color:var(--texto)!important;box-shadow:inset 0 0 0 1.5px var(--oro-texto)}
+
+/* ── 6 · la barra de abajo: 4 pestañas, ícono pixel lleno en la activa y apagado en las otras, siempre con su palabra ── */
+.nav{padding:0 max(var(--espacio-8),env(safe-area-inset-left,0px)) var(--zona-segura-abajo);background:var(--fondo);border-top:1px solid var(--borde)}
+.nav .in{max-width:560px;height:var(--barra-alto);display:grid;grid-template-columns:repeat(4,1fr);padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nav button,.nav button[aria-current="page"]{width:auto!important;height:var(--barra-alto)!important;padding:0!important;border-radius:0!important;background:none!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--texto-suave)!important}
+.nav button span{display:block!important}
+.nav button img.px{width:var(--barra-icono);height:var(--barra-icono);opacity:.45;filter:grayscale(1);transition:opacity var(--tiempo-corto),filter var(--tiempo-corto)}
+.nav button[aria-current="page"]{color:var(--texto)!important}
+.nav button[aria-current="page"] img.px{opacity:1;filter:none}
+.nav button[aria-current="page"] span{color:var(--texto)}
+.nav button::before,.nav button::after{display:none!important}
+
+/* ── 7 · las hojas: radio 24 arriba, barrita para arrastrar, volver a la izquierda y cerrar a la derecha, fijos ── */
+.scrim{background:var(--velo)!important}
+.sheet{background:var(--superficie-alta);border-radius:var(--radio-24) var(--radio-24) 0 0;box-shadow:none;padding-top:var(--espacio-20)}
+.sheet:not(.full)::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--borde)}
+.sheet .card{background:var(--superficie)}
+.sheet h3{gap:var(--espacio-8);align-items:flex-start;flex:none}
+.sheet h3>span{flex:1;order:1}
+.sheet h3 .shback{order:0;margin-left:-10px}
+.sheet h3 [data-a="cerrar"]{order:2;margin-right:-10px}
+.sheet.full{background:var(--fondo)!important}
+:root[data-theme="light"] .sheet.full{background:var(--fondo)!important}
+/* la cruz que estaba dentro del dibujo de arriba: ahora queda fija en la hoja (js/v5.js la saca del dibujo) */
+#sheetIn>.v5flota{position:absolute;top:calc(var(--espacio-12) + 10px);right:max(var(--espacio-12),env(safe-area-inset-right,0px));z-index:6;width:var(--toque-min);height:var(--toque-min);
+  border-radius:var(--radio-12);background:color-mix(in srgb,var(--fondo) 82%,transparent)!important;color:var(--texto)!important;border:0;display:grid;place-items:center;box-shadow:var(--sombra)}
+.sheet.full #sheetIn>.v5flota{top:calc(var(--sat) + 10px)}
+/* pantallas completas (Rosario, Lectio, examen…): la fila de arriba no se va al bajar */
+.sheet.full .ftop{position:sticky;top:0;z-index:5;background:var(--fondo);margin:0 -4px;padding-left:4px;padding-right:4px}
+.ftop .iconbtn{width:var(--toque-min);height:var(--toque-min);border-radius:var(--radio-12);border:0!important;background:var(--superficie)!important}
+.sbanner{border-radius:var(--radio-16)}
+.sbanner .g{background:linear-gradient(0deg,var(--superficie-alta) 0%,transparent 55%)}
+
+/* ── 8 · encabezado de las pantallas que no son pestaña (Grupo, Ajustes): volver arriba a la izquierda, fijo ── */
+.subtop{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:var(--espacio-8);margin:calc(-16px - var(--sat)) calc(-1 * var(--margen-pantalla)) 0;
+  padding:calc(var(--sat) + 6px) var(--margen-pantalla) 6px calc(var(--margen-pantalla) - 10px);background:var(--fondo);border-bottom:1px solid var(--borde)}
+.subtop .st{font:var(--titulo);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app>.subtop+.seg.gsw{margin-top:var(--espacio-8)}
+.subtop .r{display:flex;gap:var(--espacio-4)}
+body[data-vista="mas"] #app>.top [data-a="irYo"]{display:none}
+
+/* ── 9 · Hoy: la skin grande queda; lo que dice el personaje va en su marco pixel, con el botón principal ── */
+.hero2{border:0;border-radius:var(--radio-16)}
+.card.momento{--p:3px;position:relative;isolation:isolate;border-radius:0;box-shadow:none;background:var(--oro-texto);padding:calc(var(--espacio-16) + var(--p)) calc(var(--espacio-16) + var(--p));
+  clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p),calc(var(--p)*2) var(--p),calc(var(--p)*2) 0,calc(100% - var(--p)*2) 0,calc(100% - var(--p)*2) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) calc(var(--p)*2),100% calc(var(--p)*2),100% calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)*2) calc(100% - var(--p)),calc(100% - var(--p)*2) 100%,calc(var(--p)*2) 100%,calc(var(--p)*2) calc(100% - var(--p)),var(--p) calc(100% - var(--p)),var(--p) calc(100% - var(--p)*2),0 calc(100% - var(--p)*2))}
+.card.momento::before{content:"";position:absolute;inset:var(--p);z-index:-1;background:var(--superficie);
+  clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p),calc(var(--p)*2) var(--p),calc(var(--p)*2) 0,calc(100% - var(--p)*2) 0,calc(100% - var(--p)*2) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) calc(var(--p)*2),100% calc(var(--p)*2),100% calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)*2) calc(100% - var(--p)),calc(100% - var(--p)*2) 100%,calc(var(--p)*2) 100%,calc(var(--p)*2) calc(100% - var(--p)),var(--p) calc(100% - var(--p)),var(--p) calc(100% - var(--p)*2),0 calc(100% - var(--p)*2))}
+.momento .eyebrow{color:var(--oro-texto)!important}
+.momento .q{font:var(--titulo-seccion)!important;color:var(--texto)!important}
+.momento .tx{align-items:stretch!important}
+.momento .ghost{min-height:var(--boton-principal-alto);width:100%;justify-content:center;background:var(--accion)!important;color:var(--sobre-accion)!important;border:0!important;font:var(--destacado)!important;margin-top:var(--espacio-8)}
+.momento .ghost svg.i{stroke:var(--sobre-accion)}
+.momento .tx.hecho .eyebrow svg.i{color:var(--exito)}
+/* en Hoy, un solo dorado lleno: el de la oración del momento */
+body[data-vista="hoy"] #app .actban .mesumo,body[data-vista="hoy"] #app .lhnow .ghost{background:transparent!important;color:var(--oro-texto)!important;box-shadow:inset 0 0 0 1.5px var(--oro-texto)!important;border:0!important}
+.lhnow,.luchac,.camhoy,.palc{border:0!important;border-radius:var(--radio-16)!important;background:var(--superficie)!important;box-shadow:var(--sombra);min-height:var(--fila-alto)}
+.luchac{gap:var(--espacio-12)!important}
+.luchac img.esc{width:64px;height:64px}
+.luchac .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--espacio-4)}
+.luchac .v5lbar{height:8px;margin:2px 0}
+.hoyedit{align-self:center}
+
+/* ── 10 · Grupo: el fogón es el protagonista; todo texto encima lleva una banda oscura detrás para que se lea ── */
+.sbanner.gban .gt{left:0!important;right:0!important;padding:var(--espacio-12) var(--espacio-16);background:rgba(11,11,13,.72);color:#F4F2ED!important}
+.sbanner.gban.fog .gt{top:0!important;bottom:auto!important}
+.sbanner.gban:not(.fog) .gt{bottom:0!important}
+.sbanner.gban .gt b,.sbanner.gban .gt small{text-shadow:none!important;color:#F4F2ED!important}
+.sbanner.gban .gt b{font:var(--titulo-seccion)!important}
+.sbanner.gban .gt small{font:var(--nota)!important;color:#E4DFD6!important}
+.sbanner.gban .gmed{background:rgba(11,11,13,.0)!important}
+.sbanner.gban.fog .g{background:none!important}
+.genc{padding:var(--espacio-16)}
+/* 2.49: la parroquia por dentro, con los miembros de pie frente al altar; el nombre y los datos, en su banda oscura arriba */
+.sbanner.gban.fog.parr{min-height:300px}
+.sbanner.gban.fog.parr>img{object-position:50% 58%}
+.sbanner.gban.fog.parr .gt{gap:0;padding:var(--espacio-8) var(--espacio-16) var(--espacio-12)}
+.sbanner.gban.fog.parr .gt{display:flex;flex-flow:row wrap;align-items:center;column-gap:var(--espacio-8)}
+.sbanner.gban.fog.parr .gt b{flex:1 0 100%}
+.sbanner.gban.fog.parr .gt .gmed{margin:0}
+
+/* ── 11 · Rezar: las portadas pixel quedan (son el dibujo de cada oración); la tarjeta, con su radio ── */
+.cov{border:0!important;border-radius:var(--radio-16)!important}
+.cov b{font:var(--destacado)!important;color:#F4F2ED}
+.cov small{color:#E4DFD6!important}
+.cov .eyebrow{color:var(--oro-500)!important}
+/* en el carrusel, el texto va debajo del dibujo (sobre el fondo): texto y texto suave */
+.cov.mini b{color:var(--texto)!important}
+.cov.mini small{color:var(--texto-suave)!important}
+.cov .g{background:linear-gradient(0deg,rgba(11,11,13,.9) 0%,rgba(11,11,13,.35) 55%,rgba(11,11,13,0))!important}
+.cov.dest b{font:var(--titulo)!important}
+
+/* ── 12 · Mi lucha: el escudo del rango es el protagonista; barra hacia el que sigue, tres misiones y los logros ── */
+img.esc{image-rendering:pixelated;flex:none}
+img.esc.apagado,.v5logro:not(.on) img{filter:grayscale(1);opacity:.3}
+.v5vic{display:flex;flex-direction:column;gap:var(--espacio-12)}
+.v5vic .vh{display:flex;align-items:flex-start;gap:var(--espacio-8)}
+.v5vic .vh .n{flex:1;display:flex;flex-direction:column;gap:2px}
+.v5rango{display:flex;align-items:center;gap:var(--espacio-16)}
+.v5rango img.esc{width:128px;height:128px}
+.v5rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--espacio-4)}
+.v5par{font:var(--etiqueta);letter-spacing:.06em;text-transform:uppercase;color:var(--oro-texto)}
+.v5cuenta{font:var(--titulo-seccion);color:var(--texto)}
+.v5lbar{display:block;height:12px;border-radius:var(--radio-4);background:var(--superficie-alta);overflow:hidden;margin-top:var(--espacio-4);box-shadow:inset 0 0 0 1px var(--borde)}
+.v5lbar i{display:block;height:100%;background:var(--accion);transition:width 700ms var(--curva)}
+.v5sin{font:var(--nota);color:var(--texto-suave)}
+.v5me{margin-top:var(--espacio-8)}
+.v5mis{display:flex;flex-direction:column;border-top:1px solid var(--borde)}
+.v5mis .v5m{border-bottom:1px solid var(--borde)}
+.v5mis .v5m.on .ds-tilde{background:var(--exito);border-color:var(--exito);color:var(--fondo)}
+.v5mis .v5m.on .ds-tilde svg{opacity:1;transform:none}
+.v5logros{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--espacio-12) var(--espacio-8)}
+.v5logro{display:flex;flex-direction:column;align-items:center;gap:var(--espacio-4);text-align:center}
+.v5logro img{width:64px;height:64px}
+.v5logro small{font:var(--etiqueta);color:var(--texto-suave)}
+.v5logro.on small{color:var(--texto)}
+.v5vic .vbtn{display:grid;grid-template-columns:1fr auto;gap:var(--espacio-12)}
+.v5vic .vbtn>*{height:var(--boton-principal-alto)!important;min-height:var(--boton-principal-alto)!important;margin:0!important}
+.v5vic .vbtn .ghost{padding:0 var(--espacio-24)}
+.v5caida{margin-top:var(--espacio-4)}
+@media (max-width:370px){ .v5rango img.esc{width:64px;height:64px} }
+
+/* ── 13 · festejos y diálogos que arma js/v5.js ── */
+.v5brillo{position:fixed;z-index:70;margin:-3px 0 0 -3px}
+.v5mediano{position:fixed;z-index:65;left:max(var(--margen-pantalla),env(safe-area-inset-left,0px));right:max(var(--margen-pantalla),env(safe-area-inset-right,0px));
+  bottom:calc(var(--barra-alto) + var(--zona-segura-abajo) + var(--espacio-12));max-width:520px;margin:0 auto;animation:v5entra var(--tiempo-corto) var(--curva)}
+.v5mediano.v5sale{opacity:0;transform:translateY(8px);transition:opacity var(--tiempo-corto),transform var(--tiempo-corto)}
+.v5mediano p b{color:var(--oro-texto)}
+.ds-retrato canvas,.v5retrato{width:64px;height:64px;image-rendering:pixelated;display:block}
+#v5festejo{z-index:80}
+#v5festejo .v5ft{font:var(--titulo-grande);margin:0;color:var(--texto)}
+#v5festejo .v5fp{font:var(--cuerpo);margin:0;max-width:320px;color:var(--texto-suave)}
+#v5festejo .v5fb{max-width:320px}
+#v5festejo .v5fs{font:var(--etiqueta);color:var(--texto-suave)}
+@keyframes v5entra{from{opacity:0;transform:translateY(10px)}}
+
+/* ── 14 · la letra al doble: lo que está lado a lado se apila, nada se corta ── */
+.row .n b,.food b,.hrow .n b,.mrow b{white-space:normal}
+.food>div{flex:1;min-width:0}
+.food small{white-space:normal}
+.food>svg.i{flex:none}
+
+/* ── 15 · reducir movimiento: sin animaciones ── */
+@media (prefers-reduced-motion:reduce){ .v5lbar i,.nav button img.px{transition:none} .v5mediano{animation:none} }

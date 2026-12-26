@@ -1,0 +1,631 @@
+/* GENERADO por herramientas/tipos_v5.py (2.49): no editar a mano. Los tamaños de letra de la 2.46.1 llevados a los ocho estilos. */
+/* ── css/app.css ── */
+body{font-size:.882rem;line-height:1.333}
+.eyebrow{font-size:.706rem;line-height:1.333}
+.title{font-size:2rem;line-height:1.206}
+.chip{font-size:.706rem;line-height:1.333}
+.row .n b{font-size:.882rem;line-height:1.333}
+.row .n small{font-size:.706rem;line-height:1.333}
+.row .k{font-size:.882rem;line-height:1.333}
+.row .k small{font-size:.706rem;line-height:1.333}
+.kcal .big{font-size:2rem;line-height:1.206;font-weight:400}
+.macros .v{font-size:1.176rem;line-height:1.25}
+.macros .v small{font-size:.706rem;line-height:1.333}
+.ring b{font-size:.882rem;line-height:1.333}
+.ex .hd b{font-size:1rem;line-height:1.294}
+.ex .hd small{font-size:.706rem;line-height:1.333}
+.ex .sug .v{font-size:1.647rem;line-height:1.214;font-weight:400}
+.ex .sug .v small{font-size:.706rem;line-height:1.333}
+.sets .th{font-size:.706rem;line-height:1.333}
+.sets .no{font-size:.706rem;line-height:1.333}
+.sets input{font-size:1rem;line-height:1.294}
+.ex .next{font-size:.706rem;line-height:1.333}
+.rtabs button{font-size:.706rem;line-height:1.333}
+.primary{font-size:1rem;line-height:1.294}
+.ghost{font-size:.882rem;line-height:1.333}
+.nowbar .n b{font-size:.882rem;line-height:1.333}
+.nowbar .n small{font-size:.706rem;line-height:1.333}
+.offer p.pr{font-size:1.647rem;line-height:1.214;font-weight:400}
+.offer p.sub{font-size:.882rem;line-height:1.333}
+.offer .chips button{font-size:.706rem;line-height:1.333}
+input[type=text],input[type=number],input[type=search],input[type=url]{font-size:1rem;line-height:1.294}
+.wk .lbl{font-size:.706rem;line-height:1.333}
+.wk .ax{font-size:.706rem;line-height:1.333}
+.stat .v{font-size:1.647rem;line-height:1.214;font-weight:400}
+.stat .v small{font-size:.706rem;line-height:1.333}
+.stat small.d{font-size:.706rem;line-height:1.333}
+label.f{font-size:.706rem;line-height:1.333}
+label.f input{font-size:.882rem;line-height:1.333}
+.sect{font-size:.706rem;line-height:1.333}
+.hint{font-size:.706rem;line-height:1.333}
+.empty{font-size:.882rem;line-height:1.333}
+.nav button{font-size:.882rem;line-height:1.333}
+.timerpill{font-size:.882rem;line-height:1.333}
+.sheet h3{font-size:1.176rem;line-height:1.25}
+.chips button{font-size:.706rem;line-height:1.333}
+.food small{font-size:.706rem;line-height:1.333}
+.fav small{font-size:.706rem;line-height:1.333}
+.seg button{font-size:.882rem;line-height:1.333}
+.preview b{font-size:1.176rem;line-height:1.25;font-weight:400}
+.preview span{font-size:.706rem;line-height:1.333}
+.rosary .txt{font-size:1.176rem;line-height:1.25;font-weight:400}
+.toast{font-size:.882rem;line-height:1.333}
+@media (max-width:380px){.kcal .big{font-size:2rem;line-height:1.206}}
+@media (max-width:380px){.title{font-size:2rem;line-height:1.206}}
+.hero .q{font-size:1.176rem;line-height:1.25;font-weight:400}
+.tile b{font-size:.882rem;line-height:1.333}
+.tile small{font-size:.706rem;line-height:1.333}
+.week .d{font-size:.706rem;line-height:1.333}
+.week .d i{font-size:.706rem;line-height:1.333}
+.pray .q{font-size:1.176rem;line-height:1.25;font-weight:400}
+.pray .q.sm{font-size:1rem;line-height:1.294}
+.pray .la{font-size:.706rem;line-height:1.333}
+.cuenta .t{font-size:1.647rem;line-height:1.214;font-weight:400}
+.cuenta em{font-size:.706rem;line-height:1.333}
+.texto{font-size:1rem;line-height:1.294}
+.texto.chico{font-size:.882rem;line-height:1.333}
+.cita{font-size:.706rem;line-height:1.333}
+.step i{font-size:.706rem;line-height:1.333}
+.step p{font-size:.882rem;line-height:1.333}
+textarea{font-size:1rem;line-height:1.294}
+.login .t{font-size:2rem;line-height:1.206}
+.cal{font-size:.706rem;line-height:1.333}
+.cal .h{font-size:.706rem;line-height:1.333}
+.lecturas h4{font-size:.706rem;line-height:1.333}
+.tag{font-size:.706rem;line-height:1.333}
+.pill{font-size:.706rem;line-height:1.333}
+.hero2 .q{font-size:1.176rem;line-height:1.25;font-weight:400}
+.lhnow b{font-size:1rem;line-height:1.294}
+.lhnow small{font-size:.882rem;line-height:1.333}
+.cov b{font-size:1rem;line-height:1.294}
+.cov small{font-size:.706rem;line-height:1.333}
+.st{font-size:1.647rem;line-height:1.214}
+.chips.tags span{font-size:.706rem;line-height:1.333}
+.chips.tags span.on{font-size:.706rem;line-height:1.333}
+.frase{font-size:1rem;line-height:1.294;font-weight:400}
+.frase cite{font-size:.706rem;line-height:1.333}
+.card.pide .q{font-size:1rem;line-height:1.294;font-weight:400}
+.rbanner .chip{font-size:.706rem;line-height:1.333}
+.lnk{font-size:.882rem;line-height:1.333}
+.hrow .n b{font-size:.882rem;line-height:1.333}
+.hrow .n small{font-size:.706rem;line-height:1.333}
+.pm{font-size:1.176rem;line-height:1.25}
+.str{font-size:.706rem;line-height:1.333}
+input[type=date]{font-size:.882rem;line-height:1.333}
+.rdec span{font-size:.706rem;line-height:1.333}
+.rdec small{font-size:.706rem;line-height:1.333}
+.cuenta b{font-size:1rem;line-height:1.294}
+.cuenta .num{font-size:1.647rem;line-height:1.214;font-weight:400}
+.cuenta.solo b{font-size:1.176rem;line-height:1.25}
+.cuenta.solo .num{font-size:2rem;line-height:1.206}
+.lpasos span{font-size:.706rem;line-height:1.333}
+.food.sal .dia b{font-size:1.176rem;line-height:1.25}
+.food.sal .dia small{font-size:.706rem;line-height:1.333}
+.hint.vida{font-size:.882rem;line-height:1.333}
+.hajuste{font-size:.882rem;line-height:1.333}
+.hajuste b{font-size:.882rem;line-height:1.333}
+.calhd b{font-size:1rem;line-height:1.294}
+.cal button.c{font-size:.882rem;line-height:1.333}
+.leyenda{font-size:.706rem;line-height:1.333}
+input[type=time]{font-size:.882rem;line-height:1.333}
+.login .lnom{font-size:2rem;line-height:1.206}
+.login .lnom small{font-size:.706rem;line-height:1.333}
+.entrar{font-size:1rem;line-height:1.294}
+.ftop .ft{font-size:.706rem;line-height:1.333}
+.fla{font-size:.706rem;line-height:1.333}
+.fh{font-size:1.647rem;line-height:1.214}
+.fq{font-size:1.176rem;line-height:1.25;font-weight:400}
+.fq.sm{font-size:1rem;line-height:1.294}
+.fhint{font-size:.882rem;line-height:1.333}
+.fhint.chico{font-size:.882rem;line-height:1.333}
+.ftexto{font-size:1.176rem;line-height:1.25;font-weight:400}
+.fta{font-size:1rem;line-height:1.294}
+.fta.chico{font-size:1rem;line-height:1.294}
+.hq button{font-size:1rem;line-height:1.294}
+.hoja-g b{font-size:.882rem;line-height:1.333}
+.hoja-g p{font-size:1rem;line-height:1.294}
+.sheet .bibq .primary{font-size:.882rem;line-height:1.333}
+.bibg small{font-size:.706rem;line-height:1.333}
+.bibl button{font-size:.882rem;line-height:1.333}
+.bibcaps button{font-size:1rem;line-height:1.294}
+.biblia p{font-size:1rem;line-height:1.294;font-weight:400}
+.biblia sup{font-size:.706rem;line-height:1.333}
+.biblia .bibtit{font-size:.882rem;line-height:1.333}
+.hrow2 .n small{font-size:.706rem;line-height:1.333}
+.hdots.dw i{font-size:.706rem;line-height:1.333}
+.medc b{font-size:.882rem;line-height:1.333}
+.plus-tag{font-size:.882rem;line-height:1.333}
+.plus-tag b{font-size:1.176rem;line-height:1.25}
+.plus-hero .plus-tag{font-size:1.647rem;line-height:1.214}
+.plus-hero .plus-tag b{font-size:2rem;line-height:1.206}
+.plus-hero p{font-size:.882rem;line-height:1.333}
+.benef b{font-size:.882rem;line-height:1.333}
+.benef small{font-size:.882rem;line-height:1.333}
+.plan b{font-size:1rem;line-height:1.294}
+.plan small{font-size:.882rem;line-height:1.333}
+.plan .ah{font-size:.706rem;line-height:1.333}
+.legal{font-size:.706rem;line-height:1.333}
+.plusrow b{font-size:.882rem;line-height:1.333}
+.plusrow small{font-size:.706rem;line-height:1.333}
+.plus-mini{font-size:.706rem;line-height:1.333}
+.plusmas .plus-tag{font-size:1rem;line-height:1.294}
+.plusmas .plus-tag b{font-size:1.176rem;line-height:1.25}
+.plusmas .n small{font-size:.706rem;line-height:1.333}
+.camhoy b{font-size:1rem;line-height:1.294}
+.camhoy small{font-size:.706rem;line-height:1.333}
+.hvirt{font-size:.706rem;line-height:1.333}
+.hvirt button{font-size:.706rem;line-height:1.333}
+svg.radar .rt{font-size:.706rem;line-height:1.333}
+.vsug>small{font-size:.706rem;line-height:1.333}
+.bcol small{font-size:.706rem;line-height:1.333}
+.stats b{font-size:1.176rem;line-height:1.25}
+.stats small{font-size:.706rem;line-height:1.333}
+.camd .n small{font-size:.706rem;line-height:1.333}
+.camd .n p{font-size:.882rem;line-height:1.333}
+.novtx p{font-size:1rem;line-height:1.294;font-weight:400}
+.novtx h4.nh{font-size:.706rem;line-height:1.333}
+details.novtodos summary{font-size:.882rem;line-height:1.333}
+.novsrc{font-size:.706rem;line-height:1.333}
+.scroll>.la{font-size:.706rem;line-height:1.333}
+.orc .orh{font-size:.706rem;line-height:1.333}
+.orc p{font-size:1rem;line-height:1.294;font-weight:400}
+.orc.ant p{font-size:.882rem;line-height:1.333}
+.dlgc h3{font-size:1.176rem;line-height:1.25}
+.dlgc p{font-size:.882rem;line-height:1.333}
+.dlgc .grid2 .primary{font-size:.882rem;line-height:1.333}
+.lecturas.lh{font-size:1rem;line-height:1.294}
+.lecturas.lh h4{font-size:.706rem;line-height:1.333}
+.lecturas.lh p.est{font-weight:400}
+.lecturas.lh p.est.dox{font-size:1rem;line-height:1.294}
+.lecturas.lh p.lhr{font-size:.882rem;line-height:1.333}
+.lecturas.lh p.ant{font-size:1rem;line-height:1.294}
+.lecturas.lh p.ant b,.lecturas.lh p.vr b{font-size:.882rem;line-height:1.333}
+.lhcoros{font-size:.706rem;line-height:1.333}
+.hq.cap button{font-size:.882rem;line-height:1.333}
+.hq.cap small{font-size:.706rem;line-height:1.333}
+.misahoy h3{font-size:1.176rem;line-height:1.25}
+.misachips span{font-size:.706rem;line-height:1.333}
+.misahoy .lib{font-size:.882rem;line-height:1.333}
+.rubr .rrow{font-size:.882rem;line-height:1.333}
+ul.notas li{font-size:.882rem;line-height:1.333}
+.ordp{font-size:.706rem;line-height:1.333}
+details.ord summary small{font-size:.706rem;line-height:1.333}
+details.ord p{font-size:.882rem;line-height:1.333}
+details.ord .ql{font-size:.706rem;line-height:1.333}
+details.ord p.nota{font-size:.882rem;line-height:1.333}
+details.ord p.lecttx{font-size:1rem;line-height:1.294}
+.donm b{font-size:.882rem;line-height:1.333}
+.mcard b{font-size:1rem;line-height:1.294}
+.mcard small{font-size:.706rem;line-height:1.333}
+.rosin .mlist{font-size:.882rem;line-height:1.333}
+details.rprep summary{font-size:.882rem;line-height:1.333}
+details.rprep p{font-size:1rem;line-height:1.294;font-weight:400}
+.rmis .fh{font-size:1.647rem;line-height:1.214}
+.rmed{font-size:1.176rem;line-height:1.25;font-weight:400}
+.rcita{font-size:.706rem;line-height:1.333}
+.rfruto{font-size:.882rem;line-height:1.333}
+.rfruto span{font-size:.706rem;line-height:1.333}
+.rcab{font-size:.882rem;line-height:1.333}
+.acentro b{font-size:2rem;line-height:1.206}
+.acentro span{font-size:.706rem;line-height:1.333}
+.rhint{font-size:.706rem;line-height:1.333}
+.rora{font-size:1rem;line-height:1.294;font-weight:400}
+.rora.jac{font-size:.882rem;line-height:1.333}
+.vela{font-size:.706rem;line-height:1.333}
+.vela.chica{font-size:.706rem;line-height:1.333}
+.chip.vch .vela b{font-size:.706rem;line-height:1.333}
+.bibli .brow .n b{font-size:.882rem;line-height:1.333}
+.bibli .brow .n small{font-size:.706rem;line-height:1.333}
+.bibli .brow .ghost{font-size:.882rem;line-height:1.333}
+.libro .tapa b{font-size:.706rem;line-height:1.333}
+.libro .n b{font-size:.882rem;line-height:1.333}
+.libro .n small{font-size:.706rem;line-height:1.333}
+.libcaps .row .n small{font-size:.706rem;line-height:1.333}
+.biblia.lib p.resumen{font-size:.882rem;line-height:1.333}
+.story .sbody h2{font-size:2rem;line-height:1.206;font-weight:400}
+.story .sbody .num{font-size:2rem;line-height:1.206}
+.story .sbody .big{font-size:2rem;line-height:1.206}
+.story .sbody .sub{font-size:1.176rem;line-height:1.25;font-weight:400}
+.story .sbody .chico{font-size:.882rem;line-height:1.333}
+.story .medrow.story .medc b{font-size:1.176rem;line-height:1.25}
+.story .shint{font-size:.706rem;line-height:1.333}
+.card.anioc small{font-size:.706rem;line-height:1.333}
+.card.grupoc b{font-size:.882rem;line-height:1.333}
+.card.grupoc small{font-size:.706rem;line-height:1.333}
+.gdes .gt{font-size:1rem;line-height:1.294}
+.pod b{font-size:.882rem;line-height:1.333}
+.pod small{font-size:.706rem;line-height:1.333}
+.pod i{font-size:.706rem;line-height:1.333}
+.grow .rk{font-size:.706rem;line-height:1.333}
+.grow .n b{font-size:.882rem;line-height:1.333}
+.grow .n small{font-size:.706rem;line-height:1.333}
+.grow .n small.int{font-weight:400}
+.grow .pts{font-size:.882rem;line-height:1.333}
+.grow .pts small{font-size:.706rem;line-height:1.333}
+.grow .acts .gb{font-size:.706rem;line-height:1.333}
+.card.gali p{font-size:.882rem;line-height:1.333}
+.insc b{font-size:.706rem;line-height:1.333}
+.insc small{font-size:.706rem;line-height:1.333}
+.gbot button{font-size:.882rem;line-height:1.333}
+.lnk.des{font-size:.706rem;line-height:1.333}
+.nivel .nv b{font-size:1.176rem;line-height:1.25}
+.nivel .nt{font-size:.882rem;line-height:1.333}
+.nivel .nx small{font-size:.706rem;line-height:1.333}
+.nivel .na{font-size:.882rem;line-height:1.333}
+.nivel .na small{font-size:.706rem;line-height:1.333}
+.logro b{font-size:.706rem;line-height:1.333}
+.logro small{font-size:.706rem;line-height:1.333}
+.fondo b{font-size:.706rem;line-height:1.333}
+.fondo small{font-size:.706rem;line-height:1.333}
+.sbanner.gban .gt b{font-size:1.176rem;line-height:1.25}
+.sbanner.gban .gt small{font-size:.706rem;line-height:1.333}
+.card.muro .hd .lnk{font-size:.882rem;line-height:1.333}
+.msg .mh b{font-size:.882rem;line-height:1.333}
+.msg .mh small{font-size:.706rem;line-height:1.333}
+.msg p{font-size:.882rem;line-height:1.333}
+.msg .amen{font-size:.706rem;line-height:1.333}
+.sheet .in>.grid2>button,.dlgc .grid2>button{font-size:.882rem !important;line-height:1.333 !important}
+.libro .tapa b{font-size:.706rem;line-height:1.333}
+.libro .tapa b{font-size:.706rem;line-height:1.333}
+.libro .tapa b{font-size:.706rem;line-height:1.333}
+.sheet .in>.grid2>button,.dlgc .grid2>button,.fpie .primary{font-size:.882rem !important;line-height:1.333 !important}
+.prem b{font-size:.706rem;line-height:1.333}
+.prem small{font-size:.706rem;line-height:1.333}
+.paltx{font-size:1rem;line-height:1.294;font-weight:400}
+.paltx sup{font-size:.706rem;line-height:1.333}
+.mrow .n b{font-size:.882rem;line-height:1.333}
+.mrow .n small{font-size:.706rem;line-height:1.333}
+.grow .pts .mhc{font-size:.706rem;line-height:1.333}
+.big2{font-size:2rem;line-height:1.206;font-weight:400}
+.big2 small{font-size:1rem;line-height:1.294}
+.carta .marco .num{font-size:.706rem;line-height:1.333}
+.carta .marco .set{font-size:.706rem;line-height:1.333}
+.carta .placa b{font-size:.882rem;line-height:1.333}
+.carta .placa.largo b{font-size:.706rem;line-height:1.333}
+.carta .placa .o{font-size:.706rem;line-height:1.333}
+.carta .fiesta{font-size:.706rem;line-height:1.333}
+.carta .ctag{font-size:.706rem;line-height:1.333}
+.carta .cfrase{font-size:.882rem;line-height:1.333}
+.carta .cfrase .cq{font-size:.882rem;line-height:1.333}
+.carta .dt{font-size:1.176rem;line-height:1.25}
+.carta .ds{font-size:.882rem;line-height:1.333}
+.sobre3 .sb-tit{font-size:1rem;line-height:1.294}
+.sobre3 .sb-sub{font-size:.706rem;line-height:1.333}
+.sobre3 .sb-sello{font-size:1.176rem;line-height:1.25}
+.albc .n b{font-size:1rem;line-height:1.294}
+.albc .n small{font-size:.706rem;line-height:1.333}
+.albtop .big2{font-size:2rem;line-height:1.206}
+.albr{font-size:.706rem;line-height:1.333}
+.sobrec .n b{font-size:.882rem;line-height:1.333}
+.albcel .quien{font-size:.706rem;line-height:1.333}
+.hueco .hn{font-size:.706rem;line-height:1.333}
+.hueco .hq{font-size:1.647rem;line-height:1.214}
+.hueco .hnom{font-size:.706rem;line-height:1.333}
+.hueco .hr{font-size:.706rem;line-height:1.333}
+.sobrev .fla{font-size:.882rem;line-height:1.333}
+.sobrev .nueva{font-size:.706rem;line-height:1.333}
+.diploma .dcruz{font-size:1.647rem;line-height:1.214}
+.diploma .dtit{font-size:1.176rem;line-height:1.25}
+.diploma .dsub{font-size:1.176rem;line-height:1.25}
+.diploma .dtx{font-size:.882rem;line-height:1.333}
+.diploma .dmi{font-size:.882rem;line-height:1.333}
+.diploma .dfe{font-size:1rem;line-height:1.294}
+.diploma .dcod small{font-size:.706rem;line-height:1.333}
+.diploma .dcod b{font-size:1rem;line-height:1.294}
+.diploma .dpie{font-size:.706rem;line-height:1.333}
+.gact .ac .t{font-size:.882rem;line-height:1.333}
+.gact .ac .t small{font-size:.706rem;line-height:1.333}
+.amen2{font-size:.706rem;line-height:1.333}
+.actban .t{font-size:.882rem;line-height:1.333}
+.actban .mesumo{font-size:.882rem;line-height:1.333}
+.rangoc .rgtop .n b{font-size:1.176rem;line-height:1.25}
+.rangoc .rgtop .n small{font-size:.706rem;line-height:1.333}
+.rgdes b{font-size:1rem;line-height:1.294}
+.rgdes small{font-size:.706rem;line-height:1.333}
+.grow .pts .rgn{font-size:.706rem;line-height:1.333}
+.granq .gpos>b{font-size:2rem;line-height:1.206}
+.granq .gpos span{font-size:.882rem;line-height:1.333}
+.granq .gpos small{font-size:.706rem;line-height:1.333}
+.rgf .n b{font-size:.882rem;line-height:1.333}
+.rgf .n small{font-size:.706rem;line-height:1.333}
+.rgf .pts small{font-size:.706rem;line-height:1.333}
+.entc .n b{font-size:.882rem;line-height:1.333}
+.entc .n small{font-size:.706rem;line-height:1.333}
+.carta .cnum{font-size:.882rem;line-height:1.333}
+.carta.hueco2 .hfalta{font-size:.882rem;line-height:1.333}
+.carta.hueco2 .ctag{font-size:.706rem;line-height:1.333}
+.retc b{font-size:1rem;line-height:1.294}
+.retc small{font-size:.706rem;line-height:1.333}
+.retd .ck.num{font-size:.882rem;line-height:1.333}
+.retd .rtit b{font-size:1rem;line-height:1.294}
+.retd .rtit small{font-size:.706rem;line-height:1.333}
+.retd p.ract{font-size:.882rem;line-height:1.333}
+.rpreg,.rgesto{font-size:.882rem;line-height:1.333}
+.rpreg span,.rgesto span{font-size:.706rem;line-height:1.333}
+.musc b{font-size:.882rem;line-height:1.333}
+.musc small{font-size:.706rem;line-height:1.333}
+.muschip .mt{font-size:.882rem;line-height:1.333}
+.pronto b{font-size:1rem;line-height:1.294}
+.pronto small{font-size:.882rem;line-height:1.333}
+.juegop b{font-size:1rem;line-height:1.294}
+.juegop small{font-size:.706rem;line-height:1.333}
+/* ── css/v2.css ── */
+body{font-size:.882rem;line-height:1.333}
+.title{font-size:2rem;line-height:1.206}
+.eyebrow{font-size:.706rem;line-height:1.333}
+.sheet h3{font-size:1.176rem;line-height:1.25}
+.row .n b{font-size:1rem;line-height:1.294}
+.row .n small{font-size:.882rem;line-height:1.333}
+.primary{font-size:1rem;line-height:1.294}
+.ghost{font-size:.882rem;line-height:1.333}
+.seg button{font-size:.882rem;line-height:1.333}
+.nav button{font-size:.706rem;line-height:1.333}
+.login .marca .wm{font-size:2rem;line-height:1.206}
+.login .pie h1{font-size:1.647rem;line-height:1.214}
+.login .pie .hint{font-size:.882rem;line-height:1.333}
+.rangoc .rgtop .n b{font-size:1.176rem;line-height:1.25}
+.rangoc .rgtop .pt b{font-size:1.176rem;line-height:1.25}
+.rangoc .rgtop .pt small{font-size:.706rem;line-height:1.333}
+.rgesc span{font-size:.706rem;line-height:1.333}
+.sheet .in>.grid2>button,.dlgc .grid2>button,.fpie .primary{font-size:1rem !important;line-height:1.294 !important}
+.story .sbody h2{font-size:2rem;line-height:1.206}
+.story .sbody .num{font-size:2rem;line-height:1.206}
+.story .sbody .big{font-size:2rem;line-height:1.206}
+.hck b{font-size:.882rem;line-height:1.333}
+.hab .hrow .n b{font-size:1rem;line-height:1.294}
+.hab .hrow .vela,.hrow3 .vela{font-size:1rem;line-height:1.294}
+.hab .hrow .n small.cai,.hrow3 .n small.cai{font-size:.706rem;line-height:1.333}
+.hmejor b{font-size:1.647rem;line-height:1.214}
+.hmejor small{font-size:.882rem;line-height:1.333}
+.hrow3 .n b{font-size:1rem;line-height:1.294}
+.lhque p{font-size:.882rem;line-height:1.333}
+.aviso-nueva{font-size:.882rem;line-height:1.333}
+.aviso-nueva button{font-size:.882rem;line-height:1.333}
+.seg.edad button{font-size:.882rem;line-height:1.333}
+.evtira button small{font-size:.706rem;line-height:1.333}
+.evtira button b{font-size:1rem;line-height:1.294}
+.toast .lnk{font-size:.882rem;line-height:1.333}
+.habtira button small{font-size:.706rem;line-height:1.333}
+.gtabs button{font-size:.882rem;line-height:1.333}
+.grow .gr1 .n b{font-size:.882rem;line-height:1.333}
+.grow .gr1 .rgn{font-size:.706rem;line-height:1.333}
+.grow .gr1 .mhc{font-size:.706rem;line-height:1.333}
+.grow .gint{font-size:.882rem;line-height:1.333}
+.grow .gint.muted{font-size:.882rem;line-height:1.333}
+.gmiem .grow .acts .gb{font-size:.882rem;line-height:1.333}
+.grow .gmas button{font-size:.882rem;line-height:1.333}
+.clab{font-size:.706rem;line-height:1.333}
+.cantos h3.cmom{font-size:.706rem;line-height:1.333}
+.row.canto .cton.txt{font-size:.706rem;line-height:1.333}
+.ctono small{font-size:.706rem;line-height:1.333}
+.ctono b{font-size:1.176rem;line-height:1.25}
+.cseg button{font-size:.706rem;line-height:1.333}
+.cletra{font-size:1rem;line-height:1.294}
+.cletra.grande{font-size:1.176rem;line-height:1.25}
+.cform textarea{font-size:.882rem;line-height:1.333}
+.ltabs button{font-size:.882rem;line-height:1.333}
+.libro.fuera.doc .n b{font-size:.882rem;line-height:1.333}
+.libro.fuera.doc .n small{font-size:.706rem;line-height:1.333}
+.catc .n b{font-size:1rem;line-height:1.294}
+.catc .n small{font-size:.706rem;line-height:1.333}
+.cath h3{font-size:1.176rem;line-height:1.25}
+.cath p{font-size:.882rem;line-height:1.333}
+.cath .nums{font-size:.706rem;line-height:1.333}
+.catqa dt{font-size:.882rem;line-height:1.333}
+.catqa dd{font-size:.882rem;line-height:1.333}
+.gtabs button{font-size:.706rem;line-height:1.333}
+.chat .cdia span{font-size:.706rem;line-height:1.333}
+.chat .bub .bn{font-size:.706rem;line-height:1.333}
+.chat .bub .bp{font-size:.882rem;line-height:1.333}
+.chat .bub .bt{font-size:.706rem;line-height:1.333}
+.enc .ef b{font-size:1.176rem;line-height:1.25}
+.enc .ef small{font-size:.706rem;line-height:1.333}
+.enc .et b{font-size:.882rem;line-height:1.333}
+.enc .et small{font-size:.706rem;line-height:1.333}
+.enc .gb.voy{font-size:.882rem;line-height:1.333}
+.row.gfila .n b,.row.yomas .n b{font-size:.882rem;line-height:1.333}
+.row.gfila .n small,.row.yomas .n small{font-size:.706rem;line-height:1.333}
+.gnv{font-size:.706rem;line-height:1.333}
+.gvacio h3{font-size:1.176rem;line-height:1.25}
+.grow .gint .gcu{font-size:.706rem;line-height:1.333}
+body.sobrio{font-size:1rem;line-height:1.294}
+body.sobrio .hint{font-size:.882rem;line-height:1.333}
+body.sobrio .hero2.sob .q{font-size:1.176rem;line-height:1.25}
+body.sobrio .cov b{font-size:1rem;line-height:1.294}
+body.sobrio .cov small{font-size:.882rem;line-height:1.333}
+body.sobrio .stcam .stat .v{font-size:1.647rem;line-height:1.214}
+.modo .modop .n b{font-size:1rem;line-height:1.294}
+.modo .modop .n small{font-size:.882rem;line-height:1.333}
+.recl .recit input[type=time]{font-size:.882rem;line-height:1.333}
+.recbloq{font-size:.882rem;line-height:1.333}
+.recbloq .muted{font-size:.882rem;line-height:1.333}
+.hojaya{font-size:.882rem;line-height:1.333}
+.confhist summary{font-size:.882rem;line-height:1.333}
+.propsem span{font-size:.706rem;line-height:1.333}
+.progc .n b{font-size:1rem;line-height:1.294}
+.progc .n b small{font-size:.706rem;line-height:1.333}
+.progc .n>small{font-size:.706rem;line-height:1.333}
+.albhoy .n b{font-size:.882rem;line-height:1.333}
+.chathd .n b{font-size:1rem;line-height:1.294}
+.chathd .n small{font-size:.706rem;line-height:1.333}
+.corona2 small{font-size:.706rem;line-height:1.333}
+.camhoyc .ct{font-size:1rem;line-height:1.294}
+.camhoyc p{font-size:.882rem;line-height:1.333}
+.camw summary b{font-size:.882rem;line-height:1.333}
+.camw summary small{font-size:.706rem;line-height:1.333}
+.camw summary em{font-size:.706rem;line-height:1.333}
+.chback{font-size:.882rem;line-height:1.333}
+.card.grupoc.port b{font-size:1rem;line-height:1.294}
+.orc .orh{font-size:.706rem;line-height:1.333}
+.orc p{font-size:1rem;line-height:1.294}
+.orc.ant p{font-size:.882rem;line-height:1.333}
+.pjbtn .nvchip,.card.big .nvchip{font-size:.882rem;line-height:1.333}
+.progc .pz{font-size:.706rem;line-height:1.333}
+.luchac .n b{font-size:1rem;line-height:1.294}
+.luchac .n small{font-size:.706rem;line-height:1.333}
+.vic .vh .n b{font-size:1rem;line-height:1.294}
+.vic .vh .n small{font-size:.706rem;line-height:1.333}
+.vic .vnum b{font-size:2rem;line-height:1.206}
+.vic .vnum span{font-size:.882rem;line-height:1.333}
+.vchips button{font-size:.882rem;line-height:1.333}
+.vpasos{font-size:.882rem;line-height:1.333}
+.vidac .n b{font-size:1rem;line-height:1.294}
+.vidac .n small{font-size:.706rem;line-height:1.333}
+.tmon .moneda{font-size:1.176rem;line-height:1.25}
+.titem .n small{font-size:.706rem;line-height:1.333}
+.buy{font-size:.882rem;line-height:1.333}
+.ttuyo{font-size:.882rem;line-height:1.333}
+.plusb{font-size:.706rem;line-height:1.333}
+.tmon .moneda{font-size:1.647rem;line-height:1.214}
+.tcard b{font-size:.882rem;line-height:1.333}
+.tcard small{font-size:.706rem;line-height:1.333}
+.tchip .moneda{font-size:.882rem;line-height:1.333}
+.ttabs button{font-size:.882rem;line-height:1.333}
+.tcard .ttuyo{font-size:.882rem;line-height:1.333}
+.progc .eb{font-size:.706rem;line-height:1.333}
+.tfila .ti b{font-size:1rem;line-height:1.294}
+.tfila .ti small{font-size:.882rem;line-height:1.333}
+.pzt{font-size:.706rem;line-height:1.333}
+.pzt .pzl,.pzt .pzp{font-size:.706rem;line-height:1.333}
+.yoed .yopan .chips button{font-size:.882rem;line-height:1.333}
+.yoed .yopan .seg.edad button{font-size:.882rem;line-height:1.333}
+.yoed .yopan .sw button[title]::after{font-size:.706rem;line-height:1.333}
+/* ── css/v3.css ── */
+.title{font-size:2rem;line-height:1.206}
+.eyebrow{font-size:.706rem;line-height:1.333}
+.sheet h3{font-size:1.647rem;line-height:1.214}
+.fq{font-size:1.176rem;line-height:1.25}
+.sect{font-size:1.176rem;line-height:1.25}
+.cov b{font-size:1.176rem;line-height:1.25}
+.cov.w b{font-size:1.647rem;line-height:1.214}
+.cov small{font-size:.706rem;line-height:1.333}
+.cov.dest b{font-size:1.647rem;line-height:1.214}
+.cov.dest .c::before{font-size:.706rem;line-height:1.333}
+.rsect{font-size:1.647rem;line-height:1.214}
+.cov.mini b{font-size:1.176rem;line-height:1.25}
+.cov.mini small{font-size:.882rem;line-height:1.333}
+.rpie{font-size:.882rem;line-height:1.333}
+.nav button{font-size:.706rem;line-height:1.333}
+.tbolsa .tmon .moneda{font-size:2rem;line-height:1.206}
+.tbolsa small{font-size:.706rem;line-height:1.333}
+.ttabs button{font-size:.706rem;line-height:1.333}
+.tsech h4{font-size:1rem;line-height:1.294}
+.tsech p{font-size:.882rem;line-height:1.333}
+.tcard>b{font-size:.882rem;line-height:1.333}
+.tcard>small{font-size:.706rem;line-height:1.333}
+.tfila .ti b{font-size:.882rem;line-height:1.333}
+.tfila .ti small{font-size:.706rem;line-height:1.333}
+.tplus b{font-size:.882rem;line-height:1.333}
+.tplus small{font-size:.706rem;line-height:1.333}
+.momento .q{font-size:1.647rem;line-height:1.214}
+#pjsec.yohero .fondolap{font-size:.882rem;line-height:1.333}
+.sheet .scroll>p.hint:only-child{font-size:.882rem;line-height:1.333}
+body.sobrio .cov.mini b{font-size:.882rem;line-height:1.333}
+.toast{font-size:.882rem;line-height:1.333}
+.vic .vbtn button{font-size:1rem;line-height:1.294}
+.nota #notaTi{font-size:1rem;line-height:1.294}
+.nota #notaTx{font-size:1rem;line-height:1.294}
+.notal .row b{font-size:1rem;line-height:1.294}
+.notal .row small{font-size:.706rem;line-height:1.333}
+.nino-aviso b{font-size:.882rem;line-height:1.333}
+.nino-aviso small{font-size:.706rem;line-height:1.333}
+#pjsec .acolap{font-size:.882rem;line-height:1.333}
+.acobar .seg button{font-size:.882rem;line-height:1.333}
+.acotam{font-size:.882rem;line-height:1.333}
+.acobar .hint{font-size:.706rem;line-height:1.333}
+.acobtns button{font-size:.882rem;line-height:1.333}
+.probar .ptx b{font-size:1rem;line-height:1.294}
+.probar .ptx small{font-size:.882rem;line-height:1.333}
+.probar .btn,.probar .ghost{font-size:1rem;line-height:1.294}
+.fogon .fm em{font-size:.706rem;line-height:1.333}
+.misc .mish small{font-size:.706rem;line-height:1.333}
+.misn b{font-size:.882rem;line-height:1.333}
+.misf em{font-size:.882rem;line-height:1.333}
+.ptsl{font-size:.882rem;line-height:1.333}
+.fogon .fm em{font-size:.706rem;line-height:1.333}
+.gmed{font-size:.706rem;line-height:1.333}
+.yopan[data-tab="ropa"] > .eyebrow:first-of-type::after{font-size:.706rem;line-height:1.333}
+/* ── los rellenos dorados (--accent era relleno y texto a la vez; ahora el relleno es --accion) ── */
+button:focus-visible,input:focus-visible{outline:2px solid var(--accion)}
+.iconbtn.acc{background:var(--accion)}
+.bar i{background:var(--accion)}
+.primary{background:var(--accion)}
+.offer .dot{background:var(--accion)}
+.timerpill{background:var(--accion)}
+.rosary .beads i.on{background:var(--accion)}
+.tile.done .ic{background:var(--accion)}
+.week .d i.on{background:var(--accion)}
+.beads i.on{background:var(--accion)}
+.dec i.on{background:var(--accion)}
+.dec i.ya{border:2px solid var(--accion)}
+.sw button[aria-pressed="true"]{border-color:var(--accion)}
+.step.on i{background:var(--accion);border-color:var(--accion)}
+.cal .c.on{background:var(--accion)}
+.ghost.hecha{background:var(--accion);border-color:var(--accion)}
+.cov .ok{background:var(--accion)}
+.frase{border-left:2px solid var(--accion)}
+.ck.on{background:var(--accion);border-color:var(--accion)}
+.rdec span.on{background:var(--accion)}
+.rfila i.ya{background:var(--accion)}
+.rfila i.on{outline:2.5px solid var(--accion)}
+.lpasos span.on{background:var(--accion)}
+.cal button.c.sel{background:var(--accion)}
+.fprog i.on{background:var(--accion)}
+.hq button.on .cb{background:var(--accion);border-color:var(--accion)}
+.bar3 i{background:var(--accion)}
+.hdots i.on{background:var(--accion)}
+.plan .ah{background:var(--accion)}
+.bcol i{background:var(--accion)}
+.mcard.on{border-color:var(--accion)}
+.mcard .ok{background:var(--accion)}
+svg.anillo .cu.ya{fill:var(--accion)}
+svg.anillo .cu.on{fill:var(--accion)}
+.fondo.on{border:2px solid var(--accion)}
+.rmues i{background:var(--accion)}
+.gmis .chip.ok{background:var(--accion);border-color:var(--accion)}
+.mrow.ok .mc{background:var(--accion);border-color:var(--accion)}
+.pips5 i.on{background:var(--accion)}
+.sobrev .nueva{background:var(--accion)}
+.amen2.on{background:var(--accion);border-color:var(--accion)}
+.actban .mesumo{background:var(--accion);border-color:var(--accion)}
+.retc .bar i{background:var(--accion)}
+.retd.hoy .ck.num{border-color:var(--accion)}
+.retd p.ract{border-left:2px solid var(--accion)}
+.eq i{background:var(--accion)}
+.rvoz.on{background:var(--accion);border-color:var(--accion)}
+.ghost.hecha{background:var(--accion);border-color:var(--accion)}
+.rgd i.on{background:var(--accion)}
+.aviso-nueva button{background:var(--accion);color:var(--sobre-accion)}
+.gtabs .pt{background:var(--accion)}
+.gnv{background:var(--accion);color:var(--sobre-accion)}
+.pzt[aria-pressed="true"]{border-color:var(--accent-line,var(--accion))}
+.hsw.on{background:var(--accion)}
+.vic .vbar i{background:var(--accion)}
+:root[data-theme="light"][data-acento] .swt[aria-checked="true"]{background:var(--accion)}
+/* ── los colores elegidos (Scaeli+ y premios): texto en su tono y rellenos en el claro ── */
+:root:root[data-acento="oro"]{--accent:#E3C26E!important;--accent-dim:rgba(227,194,110,.14)!important;--accent-line:rgba(227,194,110,.45)!important;--accion:#E3C26E!important}
+:root:root[data-theme="light"][data-acento="oro"]{--accent:#A7841F!important;--accent-dim:rgba(167,132,31,.14)!important;--accent-line:rgba(167,132,31,.45)!important}
+:root:root[data-acento="mariano"]{--accent:#8DB4F2!important;--accent-dim:rgba(141,180,242,.14)!important;--accent-line:rgba(141,180,242,.45)!important;--accion:#8DB4F2!important}
+:root:root[data-theme="light"][data-acento="mariano"]{--accent:#2F63B8!important;--accent-dim:rgba(47,99,184,.14)!important;--accent-line:rgba(47,99,184,.45)!important}
+:root:root[data-acento="rubi"]{--accent:#EE7D8C!important;--accent-dim:rgba(238,125,140,.14)!important;--accent-line:rgba(238,125,140,.45)!important;--accion:#EE7D8C!important}
+:root:root[data-theme="light"][data-acento="rubi"]{--accent:#B5293F!important;--accent-dim:rgba(181,41,63,.14)!important;--accent-line:rgba(181,41,63,.45)!important}
+:root:root[data-acento="plata"]{--accent:#CBD4E0!important;--accent-dim:rgba(203,212,224,.14)!important;--accent-line:rgba(203,212,224,.45)!important;--accion:#CBD4E0!important}
+:root:root[data-theme="light"][data-acento="plata"]{--accent:#5D6B7E!important;--accent-dim:rgba(93,107,126,.14)!important;--accent-line:rgba(93,107,126,.45)!important}
+:root:root[data-acento="lila"]{--accent:#BBA2EE!important;--accent-dim:rgba(187,162,238,.14)!important;--accent-line:rgba(187,162,238,.45)!important;--accion:#BBA2EE!important}
+:root:root[data-theme="light"][data-acento="lila"]{--accent:#6E4BB8!important;--accent-dim:rgba(110,75,184,.14)!important;--accent-line:rgba(110,75,184,.45)!important}
+:root:root[data-acento="purpura"]{--accent:#C58BE8!important;--accent-dim:rgba(197,139,232,.14)!important;--accent-line:rgba(197,139,232,.45)!important;--accion:#C58BE8!important}
+:root:root[data-theme="light"][data-acento="purpura"]{--accent:#7B3FA0!important;--accent-dim:rgba(123,63,160,.14)!important;--accent-line:rgba(123,63,160,.45)!important}
+:root:root[data-acento="esmeralda"]{--accent:#7FD1A0!important;--accent-dim:rgba(127,209,160,.14)!important;--accent-line:rgba(127,209,160,.45)!important;--accion:#7FD1A0!important}
+:root:root[data-theme="light"][data-acento="esmeralda"]{--accent:#2E7D55!important;--accent-dim:rgba(46,125,85,.14)!important;--accent-line:rgba(46,125,85,.45)!important}
+:root:root[data-acento="rosa"]{--accent:#F4A8C4!important;--accent-dim:rgba(244,168,196,.14)!important;--accent-line:rgba(244,168,196,.45)!important;--accion:#F4A8C4!important}
+:root:root[data-theme="light"][data-acento="rosa"]{--accent:#B03A6B!important;--accent-dim:rgba(176,58,107,.14)!important;--accent-line:rgba(176,58,107,.45)!important}
+:root:root[data-acento="liturgico"][data-lit="v"]{--accent:#B79CE8!important;--accent-dim:rgba(183,156,232,.14)!important;--accent-line:rgba(183,156,232,.45)!important;--accion:#B79CE8!important}
+:root:root[data-theme="light"][data-acento="liturgico"][data-lit="v"]{--accent:#6A4C93!important;--accent-dim:rgba(106,76,147,.14)!important;--accent-line:rgba(106,76,147,.45)!important}
+:root:root[data-acento="liturgico"][data-lit="g"]{--accent:#7FC795!important;--accent-dim:rgba(127,199,149,.14)!important;--accent-line:rgba(127,199,149,.45)!important;--accion:#7FC795!important}
+:root:root[data-theme="light"][data-acento="liturgico"][data-lit="g"]{--accent:#2E7D4F!important;--accent-dim:rgba(46,125,79,.14)!important;--accent-line:rgba(46,125,79,.45)!important}
+:root:root[data-acento="liturgico"][data-lit="w"]{--accent:#EBD9A6!important;--accent-dim:rgba(235,217,166,.14)!important;--accent-line:rgba(235,217,166,.45)!important;--accion:#EBD9A6!important}
+:root:root[data-theme="light"][data-acento="liturgico"][data-lit="w"]{--accent:#A07C2A!important;--accent-dim:rgba(160,124,42,.14)!important;--accent-line:rgba(160,124,42,.45)!important}
+:root:root[data-acento="liturgico"][data-lit="r"]{--accent:#E2726A!important;--accent-dim:rgba(226,114,106,.14)!important;--accent-line:rgba(226,114,106,.45)!important;--accion:#E2726A!important}
+:root:root[data-theme="light"][data-acento="liturgico"][data-lit="r"]{--accent:#B0302C!important;--accent-dim:rgba(176,48,44,.14)!important;--accent-line:rgba(176,48,44,.45)!important}
+:root:root[data-acento="liturgico"][data-lit="p"]{--accent:#F2A9C4!important;--accent-dim:rgba(242,169,196,.14)!important;--accent-line:rgba(242,169,196,.45)!important;--accion:#F2A9C4!important}
+:root:root[data-theme="light"][data-acento="liturgico"][data-lit="p"]{--accent:#B03A6B!important;--accent-dim:rgba(176,58,107,.14)!important;--accent-line:rgba(176,58,107,.45)!important}

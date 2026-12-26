@@ -14,8 +14,26 @@ export const LUCHAS = [
   { id: "envidia", n: "Envidia", v: "Caridad", t: "Rezá por esa persona y agradecé algo tuyo. Es difícil envidiar a quien encomendás." },
   { id: "mentira", n: "Mentiras", v: "Veracidad", t: "Decí la verdad aunque cueste: a la larga pesa mucho menos." },
 ];
-// Escudo según los días sin caer: [desde cuántos días, clave de color, nombre]
-export const ESCUDOS = [[0, "nada", "Escudo por estrenar"], [1, "madera", "Escudo de madera"], [7, "hierro", "Escudo de hierro"], [30, "plata", "Escudo de plata"], [90, "oro", "Escudo de oro"]];
+// Escudo según los días sin caer: [desde cuántos días, clave (dibujo en assets/escudos/), nombre, en minúscula]
+// 2.49 (Lorenzo, 26/12): hierro 1, bronce 7, plata 30, oro 90, diamante 180 y dominado 365, con los escudos de PixelLab
+export const ESCUDOS = [[0, "nada", "por estrenar"], [1, "hierro", "hierro"], [7, "bronce", "bronce"], [30, "plata", "plata"], [90, "oro", "oro"], [180, "diamante", "diamante"], [365, "dominado", "dominado"]];
+// 2.49 · tres misiones por lucha para subir de escudo (estilo Habitica): cada una cumplida suma un tercio de día al escudo que sigue.
+// Se marcan cada día; las de hoy se guardan en el día (d.vm = {lucha: [1, 0, 1]}).
+export const MISIONES_LUCHA = {
+  pantallas: ["Dejar el celular fuera de la pieza a la noche", "Una hora sin redes, ofrecida a Dios", "Rezar antes de abrir el celular a la mañana"],
+  pureza: ["Rezar tres Avemarías a la Virgen al levantarte", "Ir a dormir sin el celular en la cama", "Cortar en seguida lo que no te hace bien mirar"],
+  vapeo: ["Pasar la mañana sin fumar ni vapear", "Cuando aparezca el ansia, tomar agua y esperar diez minutos", "Contarle a alguien de confianza cómo vas"],
+  alcohol: ["Pasar el día sin tomar alcohol", "Proponer un plan sano con amigos", "Rezar por alguien que lucha con lo mismo"],
+  apuestas: ["No abrir ninguna app de apuestas", "Ahorrar o donar lo que ibas a apostar", "Contarle a alguien de confianza cómo vas"],
+  chismes: ["Decir algo bueno de alguien que no está", "Cambiar de tema cuando empiece un chisme", "Rezar por alguien que te cae mal"],
+  ira: ["Respirar hondo tres veces antes de contestar", "Pedir perdón por un enojo", "Rezar por quien te hizo enojar"],
+  pereza: ["Levantarte a horario", "Ofrecer a Dios el trabajo del día", "Rezar un misterio del Rosario"],
+  soberbia: ["Hacer un servicio sin que nadie se entere", "Agradecerle algo a alguien", "Pedir un consejo y escucharlo de verdad"],
+  gula: ["Comer despacio y sin pantallas", "Dejar un bocado ofrecido a Dios", "No picar entre comidas"],
+  envidia: ["Alegrarte por algo bueno de otro y decírselo", "Agradecer tres cosas tuyas", "Rezar por la persona que envidiás"],
+  mentira: ["Decir la verdad aunque cueste", "Cumplir una promesa chica", "Reconocer un error sin excusas"],
+};
+export const MISIONES_OTRA = ["Rezar un Avemaría por esta lucha", "Hacer un examen de conciencia corto a la noche", "Ofrecer a Dios un sacrificio chico"];
 export const SOS = {
   oracion: "Señor Jesús, ven en mi ayuda. Solo no puedo, pero con Vos sí. Dame fuerza para decir que no y para volver a Vos. María, madre mía, cuidame.",
   pasos: [

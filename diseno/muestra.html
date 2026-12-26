@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scaeli Daily · sistema de diseño</title>
+<meta name="claude:search" content="Muestra del sistema de diseño de una app de oración con pixel art: tipografía, colores con su contraste, botones, filas, hábitos, tarjeta, hoja que sube, barra de pestañas, diálogo del personaje y estados vacío, cargando y error. Se toca todo y se cambia entre modo pergamino y modo negro. Incluye la barra de progreso hacia el próximo escudo y el festejo al subir de rango."><link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/componentes.css">
+<style>
+  /* solo para esta página de muestra: el armado de las secciones (usa nombres de tokens, ningún valor suelto) */
+  @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(../assets/fuentes/inter.woff2) format("woff2")}
+  @font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(../assets/fuentes/ebgaramond.woff2) format("woff2")}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--texto);font:var(--cuerpo);-webkit-text-size-adjust:100%;
+    padding-bottom:calc(var(--barra-alto) + var(--zona-segura-abajo) + var(--espacio-32))}
+  main{padding:0 var(--margen-pantalla)}
+  section{margin-top:var(--espacio-32)}
+  section>.t-titulo-seccion{margin-bottom:var(--espacio-12)}
+  .muestra-intro{margin-top:var(--espacio-8)}
+  .pila{display:flex;flex-direction:column;gap:var(--espacio-12)}
+  .estilo{display:flex;flex-direction:column;gap:var(--espacio-4);padding:var(--espacio-12) 0;border-bottom:1px solid var(--borde)}
+  .estilo:last-child{border-bottom:0}
+  .colores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--espacio-8)}
+  .color{display:flex;flex-direction:column;gap:var(--espacio-4);padding:var(--espacio-12);border-radius:var(--radio-12);background:var(--superficie)}
+  .color i{display:block;height:36px;border-radius:var(--radio-8);border:1px solid var(--borde)}
+  .color b{font:var(--destacado)}
+  .color small{font:var(--nota);color:var(--texto-suave)}
+  .mitad-fila{display:flex;gap:var(--espacio-12);align-items:center}
+  .razon{font:var(--nota);color:var(--texto-suave);margin:var(--espacio-4) 0 0}
+  .lucha{display:flex;flex-direction:column;gap:var(--espacio-12);padding:var(--espacio-16);border-radius:var(--radio-16);background:var(--superficie);box-shadow:var(--sombra)}
+  .lucha-cab{display:flex;align-items:center;gap:var(--espacio-12)}
+  .lucha-cab .px{width:64px;height:64px}
+  .lucha-cab .sig{opacity:var(--apagado)}
+  .lucha-cab .flecha-sig{color:var(--texto-suave);font:var(--titulo-seccion)}
+  .barra-xp{height:14px;border-radius:var(--radio-4);background:var(--superficie-alta);overflow:hidden;border:1px solid var(--borde)}
+  .barra-xp i{display:block;height:100%;width:0;background:var(--accion);transition:width var(--tiempo-corto) var(--curva)}
+  .logros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--espacio-12) var(--espacio-8)}
+  .logros figcaption{white-space:nowrap}
+  .logros figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:var(--espacio-4)}
+  .logros img{width:64px;height:64px}   /* 64 px: el dibujo a su tamaño (en el iPhone, ×3 exacto) */
+  .logros img.falta{opacity:.25;filter:grayscale(1)}
+  .personaje{width:128px;height:128px;display:block;margin:0 auto}
+  .retrato{background-repeat:no-repeat;background-size:256px 256px;background-position:-94px -4px;image-rendering:pixelated}
+  .sin-conexion{display:flex;align-items:center;gap:var(--espacio-8);padding:var(--espacio-8) var(--espacio-12);border-radius:var(--radio-8);background:var(--superficie-alta);font:var(--nota);color:var(--texto-suave)}
+  .interruptor{display:flex;align-items:center;justify-content:space-between;gap:var(--espacio-12);min-height:var(--fila-alto)}
+  .interruptor input{width:44px;height:28px;accent-color:var(--accion)}
+  .icono-falta{display:inline-block;width:32px;height:32px;border-radius:var(--radio-4);background:var(--silueta)}
+  .iconos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--espacio-16) var(--espacio-8)}
+  .iconos figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:var(--espacio-4);text-align:center}
+  .iconos img{width:32px;height:32px}
+  .iconos figcaption{font:var(--etiqueta);color:var(--texto-suave);overflow-wrap:anywhere}
+  textarea{width:100%;min-height:120px;padding:var(--espacio-12);border-radius:var(--radio-12);border:1px solid var(--borde);background:var(--superficie);color:var(--texto);font:var(--cuerpo);resize:none}
+  .ds-festejo b{font:var(--titulo-grande);color:var(--texto)}
+  .ds-festejo p{margin:0;font:var(--cuerpo);color:var(--texto-suave);max-width:300px}
+</style>
+</head>
+<body>
+
+<!-- 9 · Encabezado: volver a la izquierda, título, una acción a la derecha (cambia el modo). Queda fijo al bajar. -->
+<header class="ds-encabezado">
+  <button class="ds-icono-btn" aria-label="Volver" onclick="history.back()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 class="t-titulo">Sistema de diseño</h1>
+  <button class="ds-icono-btn" id="modo" aria-label="Cambiar a modo negro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</header>
+
+<main>
+  <p class="t-nota muestra-intro">Las diez piezas de Daily, armadas solo con los tokens. Tocá todo: los botones, los hábitos, la barra y los festejos. Arriba a la derecha cambiás entre pergamino y negro.</p>
+
+  <!-- diálogo del personaje -->
+  <section>
+    <h2 class="t-titulo-seccion">Diálogo del personaje</h2>
+    <div class="ds-dialogo">
+      <div class="ds-retrato retrato" style="background-image:url(pj_varon.png)" role="img" aria-label="Tu personaje"></div>
+      <p><b>Tu compañero</b>Buen día. ¿Arrancamos con Laudes?</p>
+    </div>
+  </section>
+
+  <!-- tipografía -->
+  <section>
+    <h2 class="t-titulo-seccion">Tipografía: ocho estilos</h2>
+    <div>
+      <div class="estilo"><span class="t-etiqueta">titulo-grande · 34/41</span><span class="t-titulo-grande">12 días</span></div>
+      <div class="estilo"><span class="t-etiqueta">titulo · 28/34</span><span class="t-titulo">Rezar</span></div>
+      <div class="estilo"><span class="t-etiqueta">titulo-seccion · 20/25</span><span class="t-titulo-seccion">Para hoy</span></div>
+      <div class="estilo"><span class="t-etiqueta">destacado · 17/22</span><span class="t-destacado">Santo Rosario</span></div>
+      <div class="estilo"><span class="t-etiqueta">cuerpo · 17/22</span><span class="t-cuerpo">Hoy tocan los misterios gloriosos.</span></div>
+      <div class="estilo"><span class="t-etiqueta">oracion · 20/30</span><span class="t-oracion">Dios te salve, María, llena eres de gracia, el Señor es contigo.</span></div>
+      <div class="estilo"><span class="t-etiqueta">nota · 15/20</span><span class="t-nota">Lo rezaste ayer a las 21:40</span></div>
+      <div class="estilo"><span class="t-etiqueta">etiqueta · 12/16</span><span class="t-etiqueta">LUN MAR MIÉ JUE VIE SÁB DOM</span></div>
+    </div>
+  </section>
+
+  <!-- color -->
+  <section>
+    <h2 class="t-titulo-seccion">Color</h2>
+    <p class="t-nota" style="margin:0 0 var(--espacio-12)">Contraste medido en vivo contra el fondo, con la fórmula de WCAG.</p>
+    <div class="colores" id="colores"></div>
+  </section>
+
+  <!-- íconos pixel de PixelLab -->
+  <section>
+    <h2 class="t-titulo-seccion">Íconos pixel</h2>
+    <p class="t-nota" style="margin:0 0 var(--espacio-12)">Dibujados con PixelLab a 32 × 32 y mostrados a su tamaño, sin suavizado.</p>
+    <div class="iconos" id="iconos"></div>
+  </section>
+
+  <!-- botones -->
+  <section>
+    <h2 class="t-titulo-seccion">Botones</h2>
+    <div class="pila">
+      <button class="ds-boton" id="rezar">Rezar ahora</button>
+      <button class="ds-boton ds-sec">Elegir otra oración</button>
+      <div class="mitad-fila"><button class="ds-texto-btn">Ver todo</button><button class="ds-texto-btn ds-suave">Saltear</button></div>
+      <div><button class="ds-boton" id="guardar">Guardar</button><p class="razon">Tocalo: muestra «Guardando…» en el propio botón.</p></div>
+      <div><button class="ds-boton" disabled>Enviar</button><p class="razon">Desactivado (40 %), y dice por qué: escribí tu intención para enviarla.</p></div>
+    </div>
+  </section>
+
+  <!-- filas -->
+  <section>
+    <h2 class="t-titulo-seccion">Filas</h2>
+    <ul class="ds-lista">
+      <li><button class="ds-fila"><img class="px" data-ico="evangelio" alt=""><span class="ds-txt"><b>Evangelio del día</b><small>Mt 10, 17-22</small></span><span class="ds-fin"><svg class="ds-flecha" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l6 6-6 6"/></svg></span></button></li>
+      <li><button class="ds-fila"><img class="px" data-ico="rosario" alt=""><span class="ds-txt"><b>Santo Rosario</b><small>Misterios gloriosos</small></span><span class="ds-fin"><svg class="ds-flecha" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l6 6-6 6"/></svg></span></button></li>
+      <li><button class="ds-fila"><img class="px" data-ico="horas" alt=""><span class="ds-txt"><b>Liturgia de las Horas</b><small>Ahora: Completas</small></span><span class="ds-fin"><svg class="ds-flecha" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l6 6-6 6"/></svg></span></button></li>
+    </ul>
+  </section>
+
+  <!-- hábitos -->
+  <section>
+    <h2 class="t-titulo-seccion">Hábitos de hoy</h2>
+    <ul class="ds-lista" id="habitos">
+      <li><button class="ds-habito" aria-pressed="false"><span class="ds-txt"><b>Rezar antes de comer</b><small>4 de 7 esta semana</small></span><span class="ds-tilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></li>
+      <li><button class="ds-habito" aria-pressed="false"><span class="ds-txt"><b>Leer un capítulo de la Biblia</b><small>2 de 7 esta semana</small></span><span class="ds-tilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></li>
+      <li><button class="ds-habito" aria-pressed="false"><span class="ds-txt"><b>Ofrecer el trabajo del día</b><small>6 de 7 esta semana</small></span><span class="ds-tilde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></li>
+    </ul>
+    <div class="ds-semana" aria-label="Esta semana: cumplido lunes, martes, miércoles y viernes"><span class="ds-si">L</span><span class="ds-si">M</span><span class="ds-si">M</span><span>J</span><span class="ds-si">V</span><span class="ds-hoy">S</span><span>D</span></div>
+  </section>
+
+  <!-- tarjeta -->
+  <section>
+    <h2 class="t-titulo-seccion">Tarjeta</h2>
+    <button class="ds-tarjeta"><span class="t-etiqueta">PRÓXIMO ENCUENTRO</span><br><span class="t-destacado">Misa y merienda</span><br><span class="t-nota">Martes 29/12, 19:00 · La parroquia</span></button>
+  </section>
+
+  <!-- Mi lucha: la barra tipo Habitica -->
+  <section>
+    <h2 class="t-titulo-seccion">Mi lucha: hacia el próximo escudo</h2>
+    <div class="lucha">
+      <div class="lucha-cab"><img class="px" src="../assets/escudos/plata.png" alt="Escudo de plata"><span class="flecha-sig">→</span><img class="px sig" src="../assets/escudos/oro.png" alt="Próximo: escudo de oro">
+        <span class="ds-txt" style="flex:1"><b class="t-destacado">plata → oro</b><br><small class="t-nota" id="xp-txt">36 de 90 días</small></span></div>
+      <div class="barra-xp" role="progressbar" aria-valuemin="30" aria-valuemax="90" aria-valuenow="36"><i id="xp" style="width:10%"></i></div>
+      <span class="t-etiqueta">LOGROS</span>
+      <div class="logros"><figure><img class="px" src="../assets/escudos/hierro.png" alt="hierro"><figcaption class="t-etiqueta">hierro · 1</figcaption></figure><figure><img class="px" src="../assets/escudos/bronce.png" alt="bronce"><figcaption class="t-etiqueta">bronce · 7</figcaption></figure><figure><img class="px" src="../assets/escudos/plata.png" alt="plata"><figcaption class="t-etiqueta">plata · 30</figcaption></figure><figure><img class="px falta" src="../assets/escudos/oro.png" alt="oro, todavía no"><figcaption class="t-etiqueta">oro · 90</figcaption></figure><figure><img class="px falta" src="../assets/escudos/diamante.png" alt="diamante, todavía no"><figcaption class="t-etiqueta">diamante · 180</figcaption></figure><figure><img class="px falta" src="../assets/escudos/dominado.png" alt="dominado, todavía no"><figcaption class="t-etiqueta">dominado · 365</figcaption></figure></div>
+      <button class="ds-boton ds-sec" id="subir">Probar el festejo grande</button>
+    </div>
+  </section>
+
+  <!-- hoja que sube -->
+  <section>
+    <h2 class="t-titulo-seccion">Hoja que sube</h2>
+    <button class="ds-boton ds-sec" id="abrir-hoja">Escribir una intención</button>
+  </section>
+
+  <!-- estados -->
+  <section>
+    <h2 class="t-titulo-seccion">Vacío, cargando y error</h2>
+    <div class="pila">
+      <div class="ds-vacio" style="background:var(--superficie);border-radius:var(--radio-16)">
+        <img class="px personaje" id="pj-vacio" src="pj_mujer.png" alt="">
+        <span class="t-titulo-seccion">Todavía no hay intenciones</span>
+        <span class="t-nota">Dejá la tuya y rezá por las de tu grupo.</span>
+        <button class="ds-boton">Escribir la primera</button>
+      </div>
+      <div class="pila" aria-label="Cargando" style="padding:var(--espacio-16);background:var(--superficie);border-radius:var(--radio-16)">
+        <div class="mitad-fila"><div class="ds-silueta" style="width:32px;height:32px"></div><div style="flex:1" class="pila"><div class="ds-silueta" style="height:14px;width:70%"></div><div class="ds-silueta" style="height:12px;width:45%"></div></div></div>
+        <div class="mitad-fila"><div class="ds-silueta" style="width:32px;height:32px"></div><div style="flex:1" class="pila"><div class="ds-silueta" style="height:14px;width:60%"></div><div class="ds-silueta" style="height:12px;width:35%"></div></div></div>
+      </div>
+      <div class="ds-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></svg>
+        <div><b>No se pudo guardar la intención</b><p>Revisá la conexión y probá de nuevo.</p><button class="ds-texto-btn" style="padding:0">Probar de nuevo</button></div></div>
+      <div class="sin-conexion" role="status"><span aria-hidden="true">●</span> Sin conexión: tus oraciones siguen andando; el grupo se actualiza al volver la señal.</div>
+    </div>
+  </section>
+
+  <!-- festejos y ajustes de prueba -->
+  <section>
+    <h2 class="t-titulo-seccion">Festejos y vibración</h2>
+    <div class="pila">
+      <button class="ds-boton ds-sec" id="f-chico">Chico: brillito y vibración</button>
+      <button class="ds-boton ds-sec" id="f-mediano">Mediano: el personaje salta</button>
+      <label class="interruptor"><span><b class="t-destacado">Vibración</b><br><span class="t-nota">Se puede apagar en Ajustes</span></span><input type="checkbox" id="vibra" checked></label>
+      <label class="interruptor"><span><b class="t-destacado">Letra al doble</b><br><span class="t-nota">Para probar que nada se corte</span></span><input type="checkbox" id="doble"></label>
+    </div>
+  </section>
+</main>
+
+<!-- 7 · hoja que sube -->
+<div class="ds-velo" id="velo"></div>
+<div class="ds-hoja ds-mitad" id="hoja" role="dialog" aria-label="Escribir una intención" aria-hidden="true">
+  <div class="ds-agarre"></div>
+  <div class="ds-hoja-cab"><button class="ds-texto-btn ds-suave" data-cerrar>Cancelar</button><b>Tu intención</b><button class="ds-texto-btn" data-cerrar>Listo</button></div>
+  <div class="ds-hoja-cuerpo"><textarea placeholder="¿Por qué querés que recemos?"></textarea></div>
+</div>
+
+<!-- festejo grande: pantalla propia, se cierra con un toque -->
+<div class="ds-festejo" id="festejo" role="dialog" aria-label="Subiste de escudo">
+  <span class="ds-rayos"></span>
+  <img class="ds-escudo" src="../assets/escudos/oro.png" alt="">
+  <b>¡Escudo de oro!</b>
+  <p>Noventa días sin caer. Tu personaje estrena su escudo.</p>
+  <span class="t-nota">Tocá para seguir</span>
+</div>
+
+<!-- 8 · barra de abajo -->
+<nav class="ds-barra" aria-label="Secciones">
+  <button aria-current="page"><img class="px" data-ico="hoy" alt=""><span>Hoy</span></button>
+  <button><img class="px" data-ico="rezar" alt=""><span>Rezar</span></button>
+  <button><img class="px" data-ico="dia" alt=""><span>Día</span></button>
+  <button><img class="px" data-ico="yo" alt=""><span>Yo</span></button>
+</nav>
+
+<script>
+/* el juego de íconos, con su nombre */
+const ICONOS=[['hoy','Hoy'],['rezar','Rezar'],['dia','Día'],['yo','Yo'],['grupo','Grupo'],['evangelio','Evangelio'],['rosario','Rosario'],['horas','Horas'],['racha','Racha'],['lucha','Mi lucha'],['examen','Examen'],['novena','Novenas'],['oraciones','Oraciones'],['santo','Santo'],['santoral','Santoral'],['confesion','Confesión'],['adoracion','Adoración'],['biblia','Biblia'],['lectio','Lectio'],['catecismo','Catecismo'],['angelus','Ángelus'],['diarias','Diarias'],['habitos','Hábitos'],['notas','Notas'],['encuentros','Encuentros'],['intenciones','Intenciones'],['desafio','Desafío'],['chat','Chat'],['estrella','Constancia'],['caminos','Caminos'],['retiros','Retiros'],['consagracion','Consagración'],['musica','Música'],['cancionero','Cancionero'],['biblioteca','Biblioteca'],['manana','Mañana'],['noche','Noche'],['cruz','Cruz'],['paloma','Compañero'],['ropa','Ropa'],['peinado','Peinado'],['fondo','Fondo'],['monedas','Monedas'],['tienda','Tienda'],['agua','Agua bendita'],['premio','Premios'],['plus','Scaeli+'],['candado','Candado'],['donar','Ayudar'],['contacto','Contacto'],['salir','Salir'],['ajustes','Ajustes'],['avisos','Avisos'],['buscar','Buscar'],['editar','Editar'],['tilde','Hecho'],['agregar','Agregar'],['corazon','Recé'],['volver','Volver'],['cerrar','Cerrar']];
+document.getElementById('iconos').innerHTML=ICONOS.map(([k,t])=>'<figure><img class="px" data-ico="'+k+'" alt=""><figcaption>'+t+'</figcaption></figure>').join('');
+/* íconos pixel (PixelLab): assets/iconos/<nombre>.png; mientras no estén, un lugar gris del mismo tamaño */
+document.querySelectorAll('img[data-ico]').forEach(im=>{ im.src='../assets/iconos/'+im.dataset.ico+'.png'; im.onerror=()=>{ const s=document.createElement('span'); s.className='icono-falta px'; s.setAttribute('aria-hidden','true'); im.replaceWith(s); }; });
+const raiz=document.documentElement;
+const vibrar=p=>{ if(document.getElementById('vibra').checked&&navigator.vibrate) navigator.vibrate(p); };
+const VIBRA={suave:10,exito:[14,70,22],error:[30,50,30,50,30],seleccion:6};
+/* modo pergamino / negro */
+const LUNA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>', SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
+document.getElementById('modo').onclick=()=>{ const n=raiz.dataset.modo==='negro'; if(n) delete raiz.dataset.modo; else raiz.dataset.modo='negro'; const b=document.getElementById('modo');
+  b.setAttribute('aria-label',n?'Cambiar a modo negro':'Cambiar a modo pergamino'); b.innerHTML=n?LUNA:SOL; pintarColores(); vibrar(VIBRA.seleccion); };
+/* colores con su contraste, medido en vivo */
+const hex=c=>{ const m=c.match(/\d+(\.\d+)?/g); return m?m.slice(0,3).map(Number):[0,0,0]; };
+const lum=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const cr=(a,b)=>{ const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+const prueba=document.createElement('i'); document.body.appendChild(prueba);
+const valor=v=>{ prueba.style.color='var(--'+v+')'; return hex(getComputedStyle(prueba).color); };
+const ROLES=[['fondo','Fondo de toda la app'],['superficie','Bloques'],['superficie-alta','Hojas que se abren'],['texto','Texto principal'],['texto-suave','Texto secundario'],['accion','Botón y tildes'],['oro-texto','Texto dorado'],['exito','Cumplido'],['error','Error'],['borde','Líneas finas']];
+function pintarColores(){ const f=valor('fondo'); document.getElementById('colores').innerHTML=ROLES.map(([k,u])=>{ const c=valor(k), n=cr(c,f);
+  const txt=['texto','texto-suave','oro-texto','exito','error'].includes(k)?n.toFixed(1).replace('.',',')+' : 1':(k==='accion'?'relleno · '+cr(valor('sobre-accion'),c).toFixed(1).replace('.',',')+' : 1 con su texto':'—');
+  return '<div class="color"><i style="background:var(--'+k+')"></i><b>'+k+'</b><small>'+u+' · '+txt+'</small></div>'; }).join(''); }
+pintarColores();
+/* botón que trabaja */
+document.getElementById('guardar').onclick=e=>{ const b=e.currentTarget; b.setAttribute('aria-busy','true'); b.textContent='Guardando…'; setTimeout(()=>{ b.removeAttribute('aria-busy'); b.textContent='Guardado'; vibrar(VIBRA.exito); setTimeout(()=>b.textContent='Guardar',1400); },1300); };
+/* festejo chico: brillito en el tilde */
+function brillito(el){ const r=el.getBoundingClientRect(); for(let i=0;i<8;i++){ const s=document.createElement('span'); s.className='ds-brillo'; const a=i/8*Math.PI*2;
+  s.style.cssText='left:'+(r.left+r.width/2+scrollX-3)+'px;top:'+(r.top+r.height/2+scrollY-3)+'px;--dx:'+Math.round(Math.cos(a)*22)+'px;--dy:'+Math.round(Math.sin(a)*22)+'px';
+  document.body.appendChild(s); setTimeout(()=>s.remove(),520); } }
+document.querySelectorAll('.ds-habito').forEach(h=>h.onclick=()=>{ const on=h.getAttribute('aria-pressed')!=='true'; h.setAttribute('aria-pressed',on);
+  if(on){ brillito(h.querySelector('.ds-tilde')); vibrar(VIBRA.suave); }
+  if([...document.querySelectorAll('.ds-habito')].every(x=>x.getAttribute('aria-pressed')==='true')) setTimeout(festejoMediano,350); });
+document.getElementById('f-chico').onclick=e=>{ brillito(e.currentTarget); vibrar(VIBRA.suave); };
+/* festejo mediano: el personaje salta (1 a 2 segundos) */
+function festejoMediano(){ const pj=document.getElementById('pj-vacio'); pj.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ pj.classList.remove('ds-salta'); void pj.offsetWidth; pj.classList.add('ds-salta'); vibrar(VIBRA.exito); },350); }
+document.getElementById('f-mediano').onclick=festejoMediano;
+/* Mi lucha: la barra se llena (36 → 90) y al llegar, el festejo grande */
+const xp=document.getElementById('xp'); let dias=36; const pintarXP=()=>{ xp.style.width=Math.round((dias-30)/(90-30)*100)+'%'; document.getElementById('xp-txt').textContent=dias+' de 90 días'; };
+pintarXP();
+document.getElementById('subir').onclick=()=>{ dias=90; pintarXP(); setTimeout(()=>{ document.getElementById('festejo').classList.add('ds-abierta'); vibrar(VIBRA.exito); },400); };
+document.getElementById('festejo').onclick=()=>{ document.getElementById('festejo').classList.remove('ds-abierta'); dias=36; pintarXP(); };
+/* hoja que sube */
+const hoja=document.getElementById('hoja'), velo=document.getElementById('velo');
+const abrir=()=>{ hoja.classList.add('ds-abierta'); velo.classList.add('ds-abierta'); hoja.setAttribute('aria-hidden','false'); };
+const cerrar=()=>{ hoja.classList.remove('ds-abierta'); velo.classList.remove('ds-abierta'); hoja.setAttribute('aria-hidden','true'); };
+document.getElementById('abrir-hoja').onclick=abrir; velo.onclick=cerrar; hoja.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=cerrar);
+/* barra de abajo */
+document.querySelectorAll('.ds-barra button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.ds-barra button').forEach(x=>x.removeAttribute('aria-current')); b.setAttribute('aria-current','page'); vibrar(VIBRA.seleccion); });
+/* letra al doble */
+document.getElementById('doble').onchange=e=>{ raiz.style.fontSize=e.target.checked?'212.5%':''; };
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+   Scaeli Daily · TOKENS del sistema de diseño (guía de Lorenzo del 26/12/2026)
+   Un solo archivo con el nombre de cada decisión. El resto del CSS usa el NOMBRE, nunca el número suelto:
+   cambiar el dorado acá lo cambia en toda la app.
+   Tres niveles: 1 · base (el valor crudo) → 2 · rol (para qué se usa; cambia con el modo) → 3 · componente.
+   Modos: pergamino (el principal, sin atributo) y negro (data-modo="negro"). Los dos usan los mismos nombres de rol.
+   Contrastes medidos con la fórmula de WCAG (herramientas/contraste.py) contra «fondo» y «superficie».
+   ════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · BASE: valores crudos, sin uso propio ─────────────────────────────────────────────────── */
+:root{
+  /* pergamino (modo principal) */
+  --pergamino-50:#FBF6EA;   --pergamino-100:#F4ECD8;  --pergamino-200:#EADFC6;  --pergamino-300:#D8CBB0;
+  --tinta-900:#2B1E16;      --tinta-600:#6B5A4A;
+  /* noche (modo negro: los de la 2.46.1) */
+  --noche-900:#0B0B0D;      --noche-800:#151518;      --noche-700:#1E1E22;      --noche-600:#2E2E34;
+  --crema-50:#F4F2ED;       --crema-400:#A39B90;
+  /* dorado: el único acento */
+  --oro-500:#E3B341;        --oro-800:#7A5C0E;
+  /* bordó: solo en el logo */
+  --bordo-600:#7A1F33;
+  /* estados */
+  --verde-700:#2F6B3A;      --verde-300:#7BC98A;      --rojo-700:#A3262A;       --rojo-300:#FF8A80;
+
+  /* espacios: de 4 en 4 (cuanto más lejos, menos relacionadas parecen dos cosas) */
+  --espacio-4:4px;   /* entre ícono y su texto */
+  --espacio-8:8px;   /* separación mínima entre dos cosas que se tocan */
+  --espacio-12:12px; /* dentro de un bloque, entre líneas de una fila */
+  --espacio-16:16px; /* relleno interno de tarjetas y botones */
+  --espacio-20:20px; /* margen lateral de todas las pantallas */
+  --espacio-24:24px; /* entre bloques relacionados */
+  --espacio-32:32px; /* entre secciones distintas */
+  --espacio-48:48px; /* aire alrededor del dibujo protagonista */
+
+  /* radios (escala de Material 3) */
+  --radio-4:4px;     /* etiquetas */
+  --radio-8:8px;     /* chips */
+  --radio-12:12px;   /* botones */
+  --radio-16:16px;   /* tarjetas */
+  --radio-24:24px;   /* hojas que suben desde abajo */
+
+  /* letras: una con carácter (solo títulos) y una limpia para todo lo demás */
+  --letra-caracter:"EB Garamond",Georgia,serif;
+  --letra-limpia:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+
+  /* tiempos del movimiento */
+  --tiempo-toque:120ms; --tiempo-corto:240ms; --tiempo-festejo:1400ms; --curva:cubic-bezier(.2,.8,.2,1);
+}
+
+/* ── 2 · ROLES · modo pergamino (principal) ─────────────────────────────────────────────────────
+   contraste contra fondo / superficie, en ese orden                                                */
+:root{
+  --fondo:var(--pergamino-100);          /* fondo de toda la app                                    */
+  --superficie:var(--pergamino-50);      /* bloques que se separan del fondo                         */
+  --superficie-alta:var(--pergamino-200);/* hojas y ventanas que se abren encima                     */
+  --texto:var(--tinta-900);              /* 13,7 : 1 · 15,0 : 1  (pide 7 : 1)                        */
+  --texto-suave:var(--tinta-600);        /*  5,6 : 1 ·  6,1 : 1  (pide 4,5 : 1)                      */
+  --accion:var(--oro-500);               /* relleno del botón principal, pestaña activa y tildes     */
+  --sobre-accion:var(--tinta-900);       /*  8,3 : 1 sobre el dorado                                 */
+  --oro-texto:var(--oro-800);            /*  5,3 : 1 · 5,8 : 1  texto dorado (el #E3B341 da 1,7 : 1) */
+  --exito:var(--verde-700);              /*  5,4 : 1 · 5,9 : 1  siempre con tilde                    */
+  --error:var(--rojo-700);               /*  6,2 : 1 · 6,8 : 1  siempre con ícono                    */
+  --borde:var(--pergamino-300);          /* adorno: nunca para separar lo importante                 */
+  --sombra:0 2px 4px rgba(43,30,22,.10); /* corta, hacia abajo: la luz viene de arriba               */
+  --velo:rgba(43,30,22,.42);             /* lo que oscurece la pantalla detrás de una hoja           */
+  --apretado:rgba(43,30,22,.08);         /* lo que se toca, al apretarlo                             */
+  --silueta:rgba(43,30,22,.08);          /* las siluetas de «cargando»                               */
+  color-scheme:light;
+}
+
+/* ── 2 · ROLES · modo negro (opción en Ajustes): lo de arriba es más claro, sin sombras ────────── */
+:root[data-modo="negro"]{
+  --fondo:var(--noche-900);
+  --superficie:var(--noche-800);
+  --superficie-alta:var(--noche-700);
+  --texto:var(--crema-50);               /* 17,6 : 1 · 16,3 : 1                                     */
+  --texto-suave:var(--crema-400);        /*  7,2 : 1 ·  6,6 : 1                                     */
+  --accion:var(--oro-500);
+  --sobre-accion:var(--noche-900);       /* 10,1 : 1 sobre el dorado                                */
+  --oro-texto:var(--oro-500);            /* 10,1 : 1 · 9,4 : 1                                      */
+  --exito:var(--verde-300);              /*  9,9 : 1 · 9,2 : 1                                      */
+  --error:var(--rojo-300);               /*  8,6 : 1 · 8,0 : 1                                      */
+  --borde:var(--noche-600);
+  --sombra:none;
+  --velo:rgba(0,0,0,.6);
+  --apretado:rgba(244,242,237,.08);
+  --silueta:rgba(244,242,237,.07);
+  color-scheme:dark;
+}
+
+/* ── TIPOGRAFÍA: ocho estilos y ninguno más ──────────────────────────────────────────────────────
+   Tamaños de Apple (Large Title 34/41, Title 1 28/34, Title 3 20/25, Body 17/22, Subhead 15/20,
+   Caption 1 12/16) en rem: 1rem = el «cuerpo» del teléfono, así todo crece si el usuario agranda la letra
+   (en iPhone, -apple-system-body sigue el tamaño de letra del sistema; en Android, el de Chrome).         */
+html{font-size:106.25%}                                     /* 17 px, si el teléfono no dice otra cosa */
+@supports (font:-apple-system-body){ html{font:-apple-system-body} }
+:root{
+  --titulo-grande:700 2rem/1.206 var(--letra-caracter);     /* 34/41 · saludo de Hoy y número de racha */
+  --titulo:700 1.647rem/1.214 var(--letra-caracter);        /* 28/34 · título de cada pantalla         */
+  --titulo-seccion:600 1.176rem/1.25 var(--letra-limpia);   /* 20/25 · encabezado de un bloque         */
+  --destacado:600 1rem/1.294 var(--letra-limpia);           /* 17/22 · nombre de un hábito u oración   */
+  --cuerpo:400 1rem/1.294 var(--letra-limpia);              /* 17/22 · todo texto de lectura           */
+  --oracion:400 1.176rem/1.5 var(--letra-limpia);           /* 20/30 · texto de las oraciones          */
+  --nota:400 .882rem/1.333 var(--letra-limpia);             /* 15/20 · texto secundario                */
+  --etiqueta:600 .706rem/1.333 var(--letra-limpia);         /* 12/16 · días, pestañas, fechas          */
+}
+
+/* ── 3 · COMPONENTES: las medidas de cada pieza ─────────────────────────────────────────────────── */
+:root{
+  --toque-min:44px;                                         /* todo lo que se toca, al menos 44 × 44   */
+  --boton-principal-alto:52px; --boton-principal-fondo:var(--accion); --boton-principal-texto:var(--sobre-accion); --boton-principal-radio:var(--radio-12);
+  --boton-secundario-alto:52px; --boton-secundario-borde:1.5px solid var(--oro-texto); --boton-secundario-texto:var(--oro-texto);
+  --fila-alto:56px; --fila-icono:32px;
+  --fila-habito-alto:56px; --tilde-tam:28px;
+  --tarjeta-relleno:var(--espacio-16); --tarjeta-radio:var(--radio-16); --tarjeta-fondo:var(--superficie);
+  --hoja-radio:var(--radio-24); --hoja-fondo:var(--superficie-alta);
+  --barra-alto:60px; --barra-icono:32px;                    /* 56–64 más la zona segura del teléfono    */
+  --encabezado-margen:var(--espacio-20);
+  --margen-pantalla:var(--espacio-20);
+  --apagado:.4;                                             /* opacidad de lo desactivado               */
+  --zona-segura-abajo:env(safe-area-inset-bottom,0px); --zona-segura-arriba:env(safe-area-inset-top,0px);
+}

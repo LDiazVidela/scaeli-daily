@@ -1,0 +1,151 @@
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+   Scaeli Daily · COMPONENTES (las diez piezas de la guía del 26/12/2026)
+   Solo usan nombres de css/tokens.css: ningún color, tamaño ni espacio escrito a mano.
+   Una pantalla nueva se arma combinando estas piezas, no inventando otra.
+   ════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── tipografía: los ocho estilos, como clases ── */
+.t-titulo-grande{font:var(--titulo-grande);color:var(--texto);margin:0}
+.t-titulo{font:var(--titulo);color:var(--texto);margin:0}
+.t-titulo-seccion{font:var(--titulo-seccion);color:var(--texto);margin:0}
+.t-destacado{font:var(--destacado);color:var(--texto)}
+.t-cuerpo{font:var(--cuerpo);color:var(--texto)}
+.t-oracion{font:var(--oracion);color:var(--texto)}
+.t-nota{font:var(--nota);color:var(--texto-suave)}
+.t-etiqueta{font:var(--etiqueta);color:var(--texto-suave);letter-spacing:.02em}
+
+/* ── pixel art: siempre nítido, en saltos enteros ── */
+.px{image-rendering:pixelated;image-rendering:crisp-edges;-ms-interpolation-mode:nearest-neighbor}
+.px-32{width:32px;height:32px}
+.px-64{width:64px;height:64px}
+
+/* ── lo que se toca: zona mínima y estado al apretar ── */
+.ds-toque{min-width:var(--toque-min);min-height:var(--toque-min);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* 1 · Botón principal: uno por pantalla, con verbo, nunca para borrar */
+.ds-boton{display:flex;align-items:center;justify-content:center;gap:var(--espacio-8);width:100%;min-height:var(--boton-principal-alto);
+  padding:0 var(--espacio-16);border:0;border-radius:var(--boton-principal-radio);background:var(--boton-principal-fondo);color:var(--boton-principal-texto);
+  font:var(--destacado);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--tiempo-toque) var(--curva),filter var(--tiempo-toque)}
+.ds-boton:active{transform:translateY(2px);filter:brightness(.92)}
+.ds-boton:disabled,.ds-boton[aria-disabled="true"]{opacity:var(--apagado);transform:none;filter:none;cursor:default}
+.ds-boton[aria-busy="true"]{pointer-events:none}
+.ds-boton[aria-busy="true"]::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ds-gira 800ms linear infinite}
+/* 2 · Botón secundario: mismo tamaño, distinto estilo */
+.ds-boton.ds-sec{background:transparent;border:var(--boton-secundario-borde);color:var(--boton-secundario-texto)}
+.ds-boton.ds-sec:active{background:var(--apretado);filter:none}
+/* 3 · Botón de texto: chico a la vista, 44 × 44 al toque */
+.ds-texto-btn{display:inline-flex;align-items:center;justify-content:center;min-width:var(--toque-min);min-height:var(--toque-min);padding:0 var(--espacio-8);
+  border:0;background:none;color:var(--oro-texto);font:var(--destacado);border-radius:var(--radio-8);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ds-texto-btn:active{background:var(--apretado)}
+.ds-texto-btn.ds-suave{color:var(--texto-suave)}
+
+/* 4 · Fila: la pieza que más se repite (Rezar, Día, Grupo, Ajustes) */
+.ds-lista{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.ds-fila{display:flex;align-items:center;gap:var(--espacio-12);width:100%;min-height:var(--fila-alto);padding:var(--espacio-12) var(--espacio-4);
+  border:0;background:none;color:var(--texto);text-align:left;cursor:pointer;border-radius:var(--radio-12);-webkit-tap-highlight-color:transparent}
+.ds-fila:active{background:var(--apretado)}
+.ds-fila>.px{flex:none;width:var(--fila-icono);height:var(--fila-icono)}
+.ds-fila .ds-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ds-fila .ds-txt b{font:var(--destacado);color:var(--texto)}
+.ds-fila .ds-txt small{font:var(--nota);color:var(--texto-suave)}
+.ds-fila .ds-fin{flex:none;color:var(--texto-suave);font:var(--nota);display:flex;align-items:center;gap:var(--espacio-4)}
+.ds-flecha{width:10px;height:16px;flex:none;color:var(--texto-suave)}
+
+/* 5 · Fila de hábito: tocar toda la fila marca; tilde de 28 en una zona de 44 */
+.ds-habito{display:flex;align-items:center;gap:var(--espacio-12);width:100%;min-height:var(--fila-habito-alto);padding:var(--espacio-8) var(--espacio-4);
+  border:0;background:none;color:var(--texto);text-align:left;cursor:pointer;border-radius:var(--radio-12);-webkit-tap-highlight-color:transparent}
+.ds-habito:active{background:var(--apretado)}
+.ds-habito .ds-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ds-habito .ds-txt b{font:var(--destacado)}
+.ds-habito .ds-txt small{font:var(--nota);color:var(--texto-suave)}
+.ds-tilde{flex:none;width:var(--toque-min);height:var(--toque-min);display:flex;align-items:center;justify-content:center;position:relative}
+.ds-tilde::before{content:"";width:var(--tilde-tam);height:var(--tilde-tam);border-radius:var(--radio-8);border:2px solid var(--borde);box-sizing:border-box;background:var(--superficie)}
+.ds-tilde svg{position:absolute;width:18px;height:18px;opacity:0;transform:scale(.6);transition:opacity var(--tiempo-toque),transform var(--tiempo-corto) var(--curva);color:var(--sobre-accion)}
+.ds-habito[aria-pressed="true"] .ds-tilde::before{background:var(--exito);border-color:var(--exito)}
+.ds-habito[aria-pressed="true"] .ds-tilde svg{opacity:1;transform:none;color:var(--superficie)}
+.ds-habito[aria-pressed="true"] .ds-txt small{color:var(--exito)}
+.ds-semana{display:flex;gap:var(--espacio-4);list-style:none;margin:0;padding:0}
+.ds-semana span{display:grid;place-items:center;width:28px;height:28px;box-sizing:border-box;border:2px solid var(--borde);border-radius:var(--radio-4);font:var(--etiqueta);color:var(--texto-suave)}
+.ds-semana span.ds-si{background:var(--exito);border-color:var(--exito);color:var(--fondo)}
+.ds-semana span.ds-hoy{border-color:var(--oro-texto)}
+
+/* 6 · Tarjeta: solo cuando el bloque se toca entero; si no, alcanza con espacio */
+.ds-tarjeta{display:block;width:100%;padding:var(--tarjeta-relleno);border:0;border-radius:var(--tarjeta-radio);background:var(--tarjeta-fondo);box-shadow:var(--sombra);
+  color:var(--texto);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform var(--tiempo-toque) var(--curva)}
+.ds-tarjeta:active{transform:translateY(2px)}
+
+/* 7 · Hoja que sube: Cancelar a la izquierda, Listo a la derecha; nunca una hoja encima de otra */
+.ds-velo{position:fixed;inset:0;background:var(--velo);z-index:40;opacity:0;pointer-events:none;transition:opacity var(--tiempo-corto)}
+.ds-velo.ds-abierta{opacity:1;pointer-events:auto}
+.ds-hoja{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92dvh;display:flex;flex-direction:column;background:var(--hoja-fondo);color:var(--texto);
+  border-radius:var(--hoja-radio) var(--hoja-radio) 0 0;padding:0 var(--margen-pantalla) calc(var(--espacio-20) + var(--zona-segura-abajo));
+  transform:translateY(105%);transition:transform var(--tiempo-corto) var(--curva)}
+.ds-hoja.ds-abierta{transform:none}
+.ds-hoja.ds-mitad{height:50dvh}
+.ds-agarre{width:36px;height:5px;border-radius:3px;background:var(--borde);margin:var(--espacio-8) auto var(--espacio-4)}
+.ds-hoja-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--espacio-8);min-height:var(--toque-min);margin-bottom:var(--espacio-12)}
+.ds-hoja-cab b{font:var(--destacado)}
+.ds-hoja-cuerpo{overflow-y:auto;flex:1}
+
+/* 8 · Barra de abajo: 4 pestañas, ícono pixel lleno en la activa y apagado en las otras, siempre con su palabra */
+.ds-barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);height:calc(var(--barra-alto) + var(--zona-segura-abajo));
+  padding:0 var(--espacio-8) var(--zona-segura-abajo);background:var(--superficie);border-top:1px solid var(--borde)}
+.ds-barra button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:var(--texto-suave);font:var(--etiqueta);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:var(--toque-min)}
+.ds-barra button .px{width:var(--barra-icono);height:var(--barra-icono);opacity:.45;filter:grayscale(1);transition:opacity var(--tiempo-toque),filter var(--tiempo-toque)}
+.ds-barra button[aria-current="page"]{color:var(--texto)}
+.ds-barra button[aria-current="page"] .px{opacity:1;filter:none}
+.ds-barra button:active .px{transform:translateY(1px)}
+
+/* 9 · Encabezado: título a la izquierda a 20 del borde; volver a la izquierda, una acción a la derecha; fijo al bajar */
+.ds-encabezado{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--espacio-4);min-height:56px;
+  padding:calc(var(--zona-segura-arriba) + var(--espacio-4)) var(--espacio-12) var(--espacio-4);background:var(--fondo)}
+.ds-encabezado .t-titulo{flex:1;min-width:0;padding-left:var(--espacio-8)}
+.ds-encabezado.ds-sin-volver .t-titulo{padding-left:calc(var(--margen-pantalla) - var(--espacio-12))}
+.ds-icono-btn{flex:none;display:flex;align-items:center;justify-content:center;width:var(--toque-min);height:var(--toque-min);border:0;border-radius:var(--radio-12);
+  background:none;color:var(--texto);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ds-icono-btn:active{background:var(--apretado)}
+.ds-icono-btn svg{width:22px;height:22px}
+
+/* 10 · Diálogo del personaje: marco pixel (esquinas escalonadas) y retrato a la izquierda; solo para lo que dice el personaje */
+/* marco pixel: la capa de afuera es la línea dorada y la de adentro el papel; las dos con las mismas esquinas escalonadas, así la línea sigue el escalón sin cortes */
+.ds-dialogo{--p:3px;position:relative;isolation:isolate;display:flex;align-items:center;gap:var(--espacio-12);padding:calc(var(--espacio-12) + var(--p)) calc(var(--espacio-16) + var(--p));
+  background:var(--oro-texto);color:var(--texto);clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p),calc(var(--p)*2) var(--p),calc(var(--p)*2) 0,calc(100% - var(--p)*2) 0,calc(100% - var(--p)*2) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) calc(var(--p)*2),100% calc(var(--p)*2),100% calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)*2) calc(100% - var(--p)),calc(100% - var(--p)*2) 100%,calc(var(--p)*2) 100%,calc(var(--p)*2) calc(100% - var(--p)),var(--p) calc(100% - var(--p)),var(--p) calc(100% - var(--p)*2),0 calc(100% - var(--p)*2))}
+.ds-dialogo::before{content:"";position:absolute;inset:var(--p);z-index:-1;background:var(--superficie);clip-path:polygon(0 calc(var(--p)*2),var(--p) calc(var(--p)*2),var(--p) var(--p),calc(var(--p)*2) var(--p),calc(var(--p)*2) 0,calc(100% - var(--p)*2) 0,calc(100% - var(--p)*2) var(--p),calc(100% - var(--p)) var(--p),calc(100% - var(--p)) calc(var(--p)*2),100% calc(var(--p)*2),100% calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)*2),calc(100% - var(--p)) calc(100% - var(--p)),calc(100% - var(--p)*2) calc(100% - var(--p)),calc(100% - var(--p)*2) 100%,calc(var(--p)*2) 100%,calc(var(--p)*2) calc(100% - var(--p)),var(--p) calc(100% - var(--p)),var(--p) calc(100% - var(--p)*2),0 calc(100% - var(--p)*2))}
+.ds-dialogo .ds-retrato{flex:none;width:64px;height:64px;background-color:var(--fondo);image-rendering:pixelated}
+.ds-dialogo p{margin:0;font:var(--cuerpo)}
+.ds-dialogo p b{font:var(--destacado);display:block;color:var(--oro-texto);margin-bottom:2px}
+
+/* ── estados de pantalla: vacío, cargando y error ── */
+.ds-vacio{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--espacio-8);padding:var(--espacio-24) var(--espacio-16)}
+.ds-vacio .t-titulo-seccion{margin-top:var(--espacio-8)}
+.ds-vacio .ds-boton{margin-top:var(--espacio-12)}
+.ds-silueta{background:var(--silueta);border-radius:var(--radio-8);position:relative;overflow:hidden}
+.ds-silueta::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--apretado),transparent);animation:ds-brilla 1300ms ease-in-out infinite}
+.ds-error{display:flex;gap:var(--espacio-12);align-items:flex-start;padding:var(--espacio-16);border-radius:var(--radio-16);background:var(--superficie);box-shadow:var(--sombra)}
+.ds-error svg{flex:none;width:24px;height:24px;color:var(--error)}
+.ds-error b{font:var(--destacado);color:var(--error);display:block}
+.ds-error p{margin:2px 0 var(--espacio-8);font:var(--nota);color:var(--texto-suave)}
+
+/* ── festejos: chico (brillito), mediano (el personaje salta), grande (pantalla propia) ── */
+.ds-brillo{position:absolute;pointer-events:none;width:6px;height:6px;background:var(--accion);animation:ds-chispa 480ms var(--curva) forwards}
+.ds-salta{animation:ds-salto 900ms var(--curva) 2}
+.ds-festejo{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--espacio-16);padding:var(--espacio-32);
+  background:var(--fondo);text-align:center;opacity:0;pointer-events:none;transition:opacity var(--tiempo-corto)}
+.ds-festejo.ds-abierta{opacity:1;pointer-events:auto}
+.ds-festejo .ds-escudo{width:128px;height:128px;image-rendering:pixelated;animation:ds-aparece 700ms var(--curva) both}
+.ds-festejo .ds-rayos{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,var(--accion) 0,transparent 62%);opacity:.28;animation:ds-late 1600ms ease-in-out infinite}
+@keyframes ds-gira{to{transform:rotate(360deg)}}
+@keyframes ds-brilla{to{transform:translateX(100%)}}
+@keyframes ds-chispa{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+@keyframes ds-salto{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}55%{transform:translateY(0)}70%{transform:translateY(-6px)}}
+@keyframes ds-aparece{0%{transform:scale(.3) rotate(-12deg);opacity:0}60%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:none}}
+@keyframes ds-late{50%{transform:scale(1.08);opacity:.4}}
+/* respirar: 2 cuadros, sube y baja un píxel de la escala */
+@keyframes ds-respira{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(calc(var(--escala,3) * -1px))}}
+.ds-respira{animation:ds-respira 1200ms steps(1) infinite}
+/* reducir movimiento: sin animaciones, todo queda en su lugar */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+  .ds-respira,.ds-salta{animation:none!important}
+}

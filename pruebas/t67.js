@@ -21,23 +21,23 @@ const { chromium } = require('playwright');
   // ángel gratis y José ganado por misión
   await A(p, 'acompSet', 'guarda', 600); ok((await PF(p)).acomp === 'guarda' && !!(await p.$('#pjsec img.masc[src*="guarda"]')), 'el ángel de la guarda es gratis');
   await A(p, 'acompSet', 'jose', 600); ok((await PF(p)).acomp === 'jose', 'San José se gana con 10 Evangelios');
-  await A(p, 'acompSet', 'lujan', 700); ok((await PF(p)).acomp === 'jose' && /racha de 30 días con Dios \(llevás 10 de 30\)/.test(await p.evaluate(() => (document.getElementById('probar') || {}).innerText || '')), '2.47: la Virgen de Luján se gana con la racha (10 de 30)');
+  await A(p, 'acompSet', 'lujan', 700); ok((await PF(p)).acomp === 'jose' && /Rezá 30 Rosarios/.test(await p.evaluate(() => (document.getElementById('probar') || {}).innerText || '')), 'la Virgen de Luján muestra su misión (3 de 30)');
   if (await p.$('#probar')) await p.click('#probar [data-x="no"]');
   await A(p, 'tienda', null, 800); const t = await p.evaluate(() => document.querySelector('#sheet').innerText);
-  ok(/Gratis/.test(t) && /Ganado/.test(t) && /Racha: 30 días seguidos · 10 de 30/.test(t), '2.47: gratis, ganado y la racha con progreso'); await A(p, 'cerrar');
+  ok(/Gratis/.test(t) && /Ganado/.test(t) && /Misión: Rezá 30 Rosarios · 3 de 30/.test(t), 'en la Tienda: gratis, ganado y misión con progreso'); await A(p, 'cerrar');
   // misiones especiales y puntos
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(600);
-  ok(!(await p.$('#app .misc:not([data-oculto])')), '2.47: sin misiones especiales a la vista (se siguen calculando)');
+  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(600);
+  ok(!(await p.$('#app .misc')), '2.49: las misiones especiales (puntos del rango) ya no van en Hoy; están en «Tu rango»');
   await A(p, 'comoFunciona', null, 700);
   { const tx = await p.evaluate(() => document.querySelector('#sheet').textContent); const pts = +((tx.match(/(\d+) puntos en los últimos 30 días/) || [])[1] || 0); const hechas = (await p.$$('#sheet .misf.ok')).length;
     ok(hechas >= 1 && pts - 20 * hechas >= 159 && pts - 20 * hechas <= 200, 'las misiones cumplidas suman al rango: ' + pts + ' con ' + hechas + ' cumplidas'); } const c = await p.evaluate(() => document.querySelector('#sheet').textContent);
   ok(/Cómo sumás puntos/.test(c) && /\+20 por cada misión especial/.test(c) && /Misiones especiales de la semana/.test(c), 'Tu rango explica los puntos y muestra las misiones'); await A(p, 'cerrar');
   // tildes en Rezar
   await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(700);
-  const h = await p.$$eval('#app .cov.hecho', l => l.map(e => e.dataset.a)); ok(['misa', 'oraciones', 'santoral', 'rosario', 'evangelio'].every(k => h.includes(k)), 'tienen tilde la Misa, las oraciones, el santoral, el Rosario y el Evangelio: ' + h);
+  const h = await p.$$eval('#app .cov.hecho', l => l.map(e => e.dataset.a)); ok(['oraciones', 'santoral', 'rosario', 'evangelio'].every(k => h.includes(k)), 'tienen tilde (2.49: sin La Misa en Rezar) las oraciones, el santoral, el Rosario y el Evangelio: ' + h);
   // Grupo: el botón de abajo no abre el chat
   await A(p, 'gEjemplo', null, 1500); if (await p.evaluate(() => !!window.DAILY.ACC.cerrarTodo)) await A(p, 'cerrarTodo', null, 400);
-  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400); await p.evaluate(() => window.DAILY.ACC.irGrupo()); await p.waitForTimeout(1000);
+  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400); await p.evaluate(() => window.DAILY.ACC.irGrupo());   /* 2.49 */ await p.waitForTimeout(1000);
   ok(await p.evaluate(() => window.DAILY.get().view === 'grupo' && !window.DAILY.get().sheet) && !!(await p.$('.fogon')), 'Grupo abre la pantalla del grupo (el fogón), no el chat');
   // ropa nueva
   await A(p, 'pjSet', 'prenda|alpargatas', 700); ok((await PF(p)).prenda === 'alpargatas', 'jean y alpargatas, gratis');

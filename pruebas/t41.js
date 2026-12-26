@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A('grupo'); await A('gEjemplo', null, 1300); await A('gTab', 'hoy', 400);   // 2.14: el grupo abre en el chat
 
   // 1 · pestañas
-  ok(await p.evaluate(() => [...document.querySelectorAll('.gtabs button')].map(x => x.textContent.trim()).join('|')) === 'Chat|Desafío|Intenciones|Grupo', 'pestañas: Chat, Desafío, Intenciones y Grupo');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.gtabs button')].map(x => x.textContent.trim()).join('|')) === 'Chat|Encuentros|Intenciones|Desafío', 'pestañas (2.49): Chat, Encuentros, Intenciones y Desafío');
   let t = await SH(); ok(/Próximo encuentro/i.test(t) && /Misa y merienda/.test(t), '«Hoy» muestra el próximo encuentro');
 
   // 2 · chat
@@ -46,7 +46,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok(!(await p.$('.gpan[data-gp="miembros"] [data-a="gInvitar"]')) && await p.$('.gpan[data-gp="ranking"] [data-a="gInvitar"]'), 'invitar y salir pasaron a «Grupo»');
 
   // 4 · encuentros
-  await A('gTab', 'ranking'); t = await SH(); ok(/Encuentros/i.test(t) && /Cantos del grupo/.test(t) && /Constancia de los grupos/i.test(t), '«Grupo»: encuentros, cantos y constancia de los grupos');
+  await A('gTab', 'ranking'); t = await SH(); ok(/Encuentros/i.test(t) && !/Cantos del grupo/.test(t) && /Constancia de los grupos/i.test(t), '«Grupo»: encuentros, cantos y constancia de los grupos');
   await A('encNuevo'); ok(await p.evaluate(() => window.DAILY.get().sheet.view === 'encuentro'), 'formulario de encuentro');
   const manana = await p.evaluate(() => { const d = new Date(Date.now() + 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); });
   await p.fill('input[name=ti]', 'Adoración y guitarreada'); await p.fill('input[name=f]', manana); await p.fill('input[name=h]', '20:30'); await p.fill('input[name=lu]', 'Capilla del colegio');
@@ -62,10 +62,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A('encVoy', 'e4', 500); ok(Object.keys((await G()).muro.find(m => m.id === 'e4').a).length === Object.keys(viejo.a).length, 'y me saca');
   await p.evaluate(() => { const K = 'scaeli-daily-grupos', st = JSON.parse(localStorage.getItem(K)), g = Object.values(st)[0]; g.muro.push({ id: 'p1', k: 'enc', u: 'ej1', n: 'Clari', tx: 'Encuentro: viejo', ti: 'Encuentro viejo', f: '2020-01-01', t: 1 }); localStorage.setItem(K, JSON.stringify(st)); });
   await p.reload(); await p.waitForTimeout(1800); await A('grupo', null, 700); await A('gTab', 'ranking'); ok(!/Encuentro viejo/.test(await SH()), 'los encuentros pasados no se muestran');
-  await p.evaluate(() => window.DAILY.ACC.cerrar()); await p.waitForTimeout(400); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(400); ok(/Próximo encuentro:\s*Adoración y guitarreada/.test(await p.evaluate(() => document.querySelector('.grupoc').innerText)), 'el próximo encuentro también en Yo');
+  await p.evaluate(() => window.DAILY.ACC.cerrar()); await p.waitForTimeout(400); ok(/Próximo encuentro:\s*Adoración y guitarreada/.test(await p.evaluate(() => document.querySelector('.grupoc').innerText)), 'el próximo encuentro también en Hoy');
 
   // 5 · cantos del grupo
-  await A('grupo', null, 600); await A('gTab', 'ranking'); await p.click('[data-a="gCantos"]'); await p.waitForTimeout(500);
+  await A('grupo', null, 600); await A('gTab', 'ranking'); await p.evaluate(() => window.DAILY.ACC.gCantos()); await p.waitForTimeout(500);   /* 2.49: sin botón (Lorenzo sacó Cantos); lo guardado sigue */
   ok(await p.evaluate(() => { const s = window.DAILY.get().sheet; return s.view === 'cancionero' && s.cat === 'grupo'; }) && (await p.$$('.cantos .row')).length === 1 && /lo compartió Clari/.test(await SH()), 'cancionero del grupo con el canto compartido');
   const gid = await p.evaluate(() => document.querySelector('.cantos .row').dataset.p); await A('cantoAbrir', gid);
   ok(/Venimos a tu casa, Señor/.test(await SH()) && !(await p.$('.cletra .cs')) && await p.$('.plusrow[data-a="plus"]'), 'sin Scaeli+: la letra del canto del grupo; los acordes, con Scaeli+');
@@ -77,6 +77,6 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok(await p.$('[data-a="cantoCompartir"][disabled]'), 'no se comparte dos veces');
   await A('cancionero'); await A('cancCat', 'grupo'); ok((await p.$$('.cantos .row')).length === 2, 'el grupo ahora tiene dos cantos');
   await A('cerrar'); await A('grupo', null, 600); await A('gTab', 'muro'); ok(!/Canto del coro/.test(await p.evaluate(() => document.querySelector('.chat').innerText)), 'los cantos no ensucian el chat');
-  await A('gTab', 'ranking'); ok(/2 cantos compartidos/.test(await SH()), 'la pestaña Grupo cuenta los cantos');
+  await A('gTab', 'ranking'); ok(!/cantos compartidos/.test(await SH()), 'la pestaña Encuentros ya no muestra los cantos (2.49)');
   console.log(errs.join('\n')); console.log(fails.length ? 'FALLAS:\n' + fails.join('\n') : 'OK t41');
   await b.close(); process.exit(fails.length || errs.length ? 1 : 0); })();

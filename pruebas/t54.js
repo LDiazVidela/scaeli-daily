@@ -27,27 +27,26 @@ const { chromium } = require('playwright');
   // 2) racha: mañana y pasado, sin caer
   await p.close(); p = await nueva('2026-12-13T10:00:00-03:00');
   await entrar(p, false, { 'daily_settings/profile': { vic: [{ id: 'pantallas', ini: '2026-12-10' }, { id: 'ira', ini: '2026-12-10' }] }, 'daily_days/2026-12-11': { vc: { ira: -1 } }, 't': 0 });
-  await A(p, 'lucha', null, 700); const t3 = await p.$$eval('#sheet .vic', e => e.map(x => x.querySelector('.vnum b').textContent));
+  await A(p, 'lucha', null, 700); const t3 = await p.$$eval('#sheet .vic', e => e.map(x => String(parseInt(x.querySelector('.v5sin').textContent))));   /* 2.49: los días sin caer, debajo de la barra */
   ok(t3[0] === '3' && t3[1] === '2', 'racha desde el inicio (3) y desde la última caída (2): ' + t3.join(','));
-  ok(/Escudo de madera/.test(await SH(p)), 'con días sin caer, el escudo de madera');
+  ok(/hierro\.png/.test(await p.evaluate(() => document.querySelector('#sheet').innerHTML)), 'con días sin caer, el escudo de hierro (2.49)');
   await A(p, 'vicQuitar', 'ira', 500); ok((await p.$$('#sheet .vic')).length === 1, 'se puede dejar de contar una lucha'); await p.close();
   // 3) propia + Hoy no nombra el vicio + XP
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false);
   await A(p, 'lucha', null, 600); await p.fill('#vicPropio', 'Comerme las uñas'); await A(p, 'vicPropio', null, 600);
   ok(/Comerme las uñas/.test(await SH(p)), 'se agrega una lucha propia');
   await A(p, 'cerrar', null, 400); await A(p, 'vicAdd', 'pureza', 400).catch(() => {});
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500);
-  await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(500); const l = await APP(p); ok(/Mi lucha/i.test(l) && !/Comerme|Impureza|pornograf/i.test(l), '2.47: Día muestra «Mi lucha» sin nombrar ningún vicio');
+  const l = await APP(p); ok(/Mi lucha/i.test(l) && !/Comerme|Impureza|pornograf/i.test(l), 'Hoy muestra «Mi lucha» sin nombrar ningún vicio');
   await p.close();
   // 4) crecimiento visible
-  p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 }, 'daily_days/2026-12-10': { m: 1 } }); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('[data-oculto]').forEach(e => e.removeAttribute('data-oculto'))); 
-  ok(await p.$('#app .rangoc') !== null && !(await p.$('#app .pips')), '2.47: Yo tiene la tarjeta de rango, sin puntitos de nivel');
+  p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 }, 'daily_days/2026-12-10': { m: 1 } });
+  ok(await p.$('#app .luchac .v5lbar i') !== null && !(await p.$('#app .progc')), '2.49: en Hoy, el escudo de Mi lucha con su barra (sin la tarjeta de rango)');
   ok(await p.$('#app .hero2 .nvchip') === null && await p.$('#app .hero2.t1') === null, '2.20: sin chip de nivel ni marco en Hoy');
-  ok(/Tu rango de perseverancia/.test(await APP(p)), 'el rango se ve en Yo'); await p.close();
+  ok(/Mi lucha/i.test(await APP(p)) && !/Tu rango/i.test(await APP(p)), '2.49: arriba, Mi lucha (el rango ya no va en Hoy)'); await p.close();
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-06': { m: 1 }, 'daily_days/2026-12-07': { m: 1 }, 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 } });
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('[data-oculto]').forEach(e => e.removeAttribute('data-oculto'))); const nv = await APP(p); ok(!/desbloquea/.test(nv) && /Tu rango/i.test(nv), '2.23: sin niveles'); await p.close();
+  const nv = await APP(p); ok(!/desbloquea/.test(nv) && !/Nivel \d/.test(nv), '2.23: sin niveles en Hoy'); await p.close();
   p = await nueva('2026-12-10T10:00:00-03:00'); await entrar(p, false, { 'daily_days/2026-12-05': { m: 1 }, 'daily_days/2026-12-06': { m: 1 }, 'daily_days/2026-12-07': { m: 1 }, 'daily_days/2026-12-08': { m: 1 }, 'daily_days/2026-12-09': { m: 1 } });
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('[data-oculto]').forEach(e => e.removeAttribute('data-oculto'))); const n3 = await APP(p); ok(!/desbloquea/.test(n3) && /Tu rango/i.test(n3), '2.23: sin avisos de nivel en Hoy'); await p.close();
+  const n3 = await APP(p); ok(!/desbloquea/.test(n3) && !/Tu rango/i.test(n3), '2.23: sin avisos de nivel en Hoy (2.49: y sin el rango)'); await p.close();
   const errores = errs.filter(e => !/liturgiadelashoras|Failed to fetch/.test(e)); if (errores.length) fails.push(...errores);
   const E = errs.filter(e => !/firebase|gstatic|googleapis/i.test(e));
   if (E.length) fails.push(...E.map(e => 'ERROR ' + e));

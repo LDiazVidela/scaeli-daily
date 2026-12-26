@@ -17,10 +17,9 @@
 <meta property="og:locale" content="es_AR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://daily.scaeli.com.ar/assets/og-image.jpg">
-<meta name="theme-color" content="#F4EEDC">
+<meta name="theme-color" content="#F4ECD8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>try{ if(localStorage.getItem("daily_theme")!=="dark") document.documentElement.setAttribute("data-theme","light"); }catch(e){ document.documentElement.setAttribute("data-theme","light"); }</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Scaeli">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -28,17 +27,23 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/v2.css">
 <link rel="stylesheet" href="css/v3.css">
-<link rel="stylesheet" href="css/v4.css">
+<!-- 2.49: el sistema de diseño (guía de Lorenzo del 26/12): tokens, piezas, los ocho estilos de letra y el ajuste fino -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/componentes.css">
+<link rel="stylesheet" href="css/v5-tipos.css">
+<link rel="stylesheet" href="css/v5.css">
+<script>/* el modo antes de pintar: pergamino salvo que se haya elegido el negro */ try{var t=localStorage.getItem("daily_theme");if(t==="dark")document.documentElement.setAttribute("data-modo","negro");else document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 </head>
 <body>
 
 <div class="wrap" id="app"></div>
 
 <nav class="nav" id="nav" aria-label="Secciones" hidden><div class="in">
-  <button data-view="hoy" aria-label="Hoy"><svg class="i no"><use href="#n-hoy"/></svg><svg class="i nf"><use href="#n-hoy-f"/></svg><span>Hoy</span></button>
-  <button data-view="rezar" aria-label="Rezar"><svg class="i no"><use href="#n-rezar"/></svg><svg class="i nf"><use href="#n-rezar-f"/></svg><span>Rezar</span></button>
-  <button data-view="dia" aria-label="Día"><svg class="i no"><use href="#n-dia"/></svg><svg class="i nf"><use href="#n-dia-f"/></svg><span>Día</span></button>
-  <button data-view="yo" aria-label="Yo"><svg class="i no"><use href="#n-yo"/></svg><svg class="i nf"><use href="#n-yo-f"/></svg><span>Yo</span></button>
+  <!-- 2.49: cuatro pestañas con íconos pixel de PixelLab (a Grupo se entra desde Hoy y desde Yo) -->
+  <button data-view="hoy" aria-label="Hoy"><img class="px" src="assets/iconos/hoy.png" width="32" height="32" alt=""><span>Hoy</span></button>
+  <button data-view="rezar" aria-label="Rezar"><img class="px" src="assets/iconos/rezar.png" width="32" height="32" alt=""><span>Rezar</span></button>
+  <button data-view="dia" aria-label="Día"><img class="px" src="assets/iconos/dia.png" width="32" height="32" alt=""><span>Día</span></button>
+  <button data-view="yo" aria-label="Yo"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><span>Yo</span></button>
 
 </div></nav>
 
