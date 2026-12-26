@@ -1,6 +1,6 @@
 # Scaeli Daily · LEEME para seguir en otro chat
 
-Pegale esto al chat nuevo (o decile «leé LEEME-DAILY.md del proyecto»). Estado al **23/11/2026, versión 2.11**.
+Pegale esto al chat nuevo (o decile «leé LEEME-DAILY.md del proyecto»). Estado al **26/12/2026, versión 2.49** (SW v97). Diseño: el sistema de la guía de Lorenzo (ver 2.49 abajo: `css/tokens.css`, `css/componentes.css`, `css/v5-tipos.css`, `css/v5.css`, `js/v5.js`).
 
 ## Qué es
 App de oración diaria de Scaeli (PWA + app nativa con Capacitor), hermana de Scaeli Fit y del juego. Lema «Tu fe, a otro nivel». Español rioplatense con voseo. Estilo (desde 2.0): bordó oscuro y crema («rojo y blanco»), tipografía del sistema, sobrio, católico, con aspecto de app nativa de Apple; pixel art de PixelLab en personaje e ilustraciones (no se retoca por código). Guía visual vigente: doc del proyecto `claude/LEEME-DISENO-2.0.md` (paleta, medidas y lienzo de diseño).
@@ -15,7 +15,7 @@ App de oración diaria de Scaeli (PWA + app nativa con Capacitor), hermana de Sc
 ## Cómo está hecha
 - `index.html` (íconos SVG `<symbol id="i-…">`), `css/app.css` + **`css/v2.css`** (la piel 2.0: se carga después y solo pisa lo visual; los cambios de aspecto van ahí), `js/app.js` (todo: vistas, `ACC` = acciones de `data-a`, `openSheet/renderSheet`), `js/firebase.js` (backend Firestore y local sin cuenta, grupos, `plusBackend`), `js/nativo.js` (Capacitor, RevenueCat), `js/personaje.js`.
 - Datos: `data/juego.js` (ORACIONES con `lat`, CONFESION, misterios…), `data/oraciones_mas.js` (GENERADO por `herramientas/texto_extra.py` desde `herramientas/textos/*.json`), `data/examen.js` (CAPITALES, VIDA, CONF_CIERRE), `data/habitos.js` (126, `g` j/a), `data/cartas.js` (GENERADO por `herramientas/cartas_santos.py`: las 79 cartas del álbum, con `assets/santos/*.png` del juego), `data/novenas.js` + `novenas/` (GENERADOS por `herramientas/novenas_propias.mjs` desde `herramientas/textos/novenas.mjs`), `data/citas.js` (GENERADO por `herramientas/citas.mjs`: meditaciones del Rosario, Lectio de respaldo y pie de Rezar con la Platense; `herramientas/platense.mjs` arma cualquier lectura desde su cita), `data/libros.js` + `libros/`, `biblia/`, `evangelio/`, `horas/`, `data/ordo/` (hay que sumar 2029 antes de fin de 2028).
-- Service worker `sw.js`: **subir `scaeli-daily-vN` en cada entrega** (hoy v58) y `VERSION` en `js/app.js` (hoy "2.11"). `js/audio.js` (2.2): música para rezar con Web Audio y la voz del Rosario guiado.
+- Service worker `sw.js`: **subir `scaeli-daily-vN` en cada entrega** (hoy v97) y `VERSION` en `js/app.js` (hoy "2.49"), y sumar la entrada de `NOVEDADES`. `js/audio.js` (2.2): música para rezar con Web Audio y la voz del Rosario guiado.
 - No cambiar claves internas con «scala»/«scaeli-daily» de localStorage ni de caché.
 
 ## Cómo se prueba (todo verde o no se entrega)
