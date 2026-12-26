@@ -64,7 +64,8 @@ const RAMPAS={clara:["FBDDC4","F2C8A7","E4B08D","CC9573","A97558"],triguena:["EF
 export const TONOS=[["clara","Clara","#F2C8A7"],["base","Media","#F09C6B"],["triguena","Trigueña","#DFA67B"],["morena","Morena","#C4824F"],["oscura","Oscura","#A26340"],["muyoscura","Muy oscura","#824F34"]];
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* 2.1.3: peinados nuevos, los del creador de personajes del juego (herramientas/peinados.py) */
-export const PEINADOS={m:[["base","Medio"],["corto","Corto"],["ondulado","Ondulado"],["rulos","Rulos"],["lacio","Lacio"],["rapado","Rapado"]],
+/* 2.50 (Lorenzo: «sacar rapado»): el Rapado no se ofrece más; quien lo tenía pasa a Medio (los dibujos quedan en la hoja, sin ofrecerse) */
+export const PEINADOS={m:[["base","Medio"],["corto","Corto"],["ondulado","Ondulado"],["rulos","Rulos"],["lacio","Lacio"]],
   f:[["base","Colita"],["suelto","Suelto"],["corto","Carré"],["ondas","Ondas"],["trenza","Trenza"],["flequillo","Flequillo"],["rodete","Rodete"]]};   // rodete: solo la mayor (2.3.1)
 
 /* 2.3.1: edades, todas de PixelLab (herramientas/edades_pixellab.py). Adulto y mayor: la cabeza de la edad (PixelLab editó el
@@ -149,11 +150,17 @@ export function piezasOpc(P){ const Z=META&&META.piezas&&META.piezas[P.sx]; if(!
 const tiene=(P,n)=>{ const C=META&&META[P.hoja]; if(!C||!C[n]) return false; const k=combo(P); return C[n].includes(k.fila); };
 /* tiñe con una rampa los puntos de una máscara (pelo o pantalón) */
 function filaMasc(M,fila){ const mc=document.createElement("canvas"); mc.width=128; mc.height=128; const mx=mc.getContext("2d"); mx.drawImage(M,0,fila*128,128,128,0,0,128,128); return mx.getImageData(0,0,128,128).data; }
-function tenirMasc(x, P, fila, M, R, luz, mArr, rel){ if((!M&&!mArr)||!R) return; const RP=R.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))), [L0,L1]=luz||[10,110], n=RP.length-1;
+function tenirMasc(x, P, fila, M, R, luz, mArr, rel, pelo){ if((!M&&!mArr)||!R) return; const RP=R.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))), [L0,L1]=luz||[10,110], n=RP.length-1;
   const m=mArr||filaMasc(M,fila), im=x.getImageData(0,0,128,128), d=im.data;   // 2.39: o una máscara ya armada (la ropa por piezas)
   /* 2.14: el contorno (los puntos casi negros) queda oscuro, como en el dibujo: si no, el pelo claro del varón quedaba sin borde */
   const B=rel?L0+(L1-L0)*.07:Math.max(L0,24), OS=RP[n].map(v=>Math.round(v*.42));
+  /* 2.50 (Lorenzo: «sigue imperfecto las ondas»): en el pelo, los puntos casi negros de ADENTRO (las sombras entre las ondas del castaño)
+     quedaban negros también en el rubio, el colorado o el castaño claro: se veían mechones negros. Ahora solo el contorno de afuera
+     (el punto que toca el vacío) queda bien oscuro; las sombras de adentro toman el tono más oscuro de la rampa del color elegido,
+     más hondo cuanto más oscuras eran en el dibujo. */
+  const borde=i=>{ const j=i>>2, px=j&127, py=j>>7; return px===0||px===127||py===0||py===127||!d[i-4+3]||!d[i+4+3]||!d[i-512+3]||!d[i+512+3]; };
   for(let i=0;i<d.length;i+=4){ if(m[i]<128||!d[i+3]) continue; const L=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    if(pelo&&L<B&&B>L0&&!borde(i)){ const f=Math.min(1,Math.max(0,(B-L)/(B-L0))); for(let c=0;c<3;c++) d[i+c]=Math.round(RP[n][c]*(1-.38*f)); continue; }
     if(L<B&&luz!==undefined&&B>L0){ /* 2.40: piezas → contorno relativo (en la bombacha negra casi todo quedaba «contorno») */ for(let c=0;c<3;c++) d[i+c]=OS[c]; continue; }
     const t=Math.min(1,Math.max(0,(L1-L)/Math.max(1,L1-B)))*n, a=Math.floor(t), b=Math.min(a+1,n), f=t-a;
     for(let c=0;c<3;c++) d[i+c]=Math.round(RP[a][c]*(1-f)+RP[b][c]*f); }
@@ -192,14 +199,18 @@ export function pintar(cv, perfil, vista, cssObjetivo){
   if(listo){ x.drawImage(listo,0,0); tamano(cv,cssObjetivo); return true; }
   if(P.piezas){ const A=armarPiezas(x,P,k), Z=META.piezas[P.sx];   // 2.39: la ropa por piezas
     tenir(x,P,k.fila,capas(x,P,k,A.piel),A.piel);
-    if(P.pelo!=="base"&&PELO_M[P.hoja]&&RAMPAS_PELO[P.pelo]) tenirMasc(x,P,k.fila,null,RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo,A.pelo);
+    if(P.pelo!=="base"&&PELO_M[P.hoja]&&RAMPAS_PELO[P.pelo]) tenirMasc(x,P,k.fila,null,RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo,A.pelo,0,1);
     if(P.pant!=="base"&&RAMPAS_PANT[P.pant]) tenirMasc(x,P,k.fila,null,RAMPAS_PANT[P.pant],Z.luz["abajo|"+P.abajo],A.abajo,1);
     if(P.ccalzado!=="base"&&RAMPAS_CALZ[P.ccalzado]) tenirMasc(x,P,k.fila,null,RAMPAS_CALZ[P.ccalzado],Z.luz["calzado|"+P.calzado],A.calzado,1); }
   else{
   x.drawImage(HOJA[P.hoja],v*128,k.fila*128,128,128,0,0,128,128);
   tenir(x,P,k.fila,capas(x,P,k));
-  if(P.pelo!=="base"&&tiene(P,"pelo")) tenirMasc(x,P,k.fila,PELO_M[P.hoja],RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo);
+  if(P.pelo!=="base"&&tiene(P,"pelo")) tenirMasc(x,P,k.fila,PELO_M[P.hoja],RAMPAS_PELO[P.pelo],META[P.hoja].luzPelo,null,0,1);
   if(P.pant!=="base"&&tiene(P,"pant")) tenirMasc(x,P,k.fila,PANT_M[P.hoja],RAMPAS_PANT[P.pant],META[P.hoja].luzPant); }
+  /* 2.50 (Lorenzo: «fijate en el video que cambia el tamaño del personaje»): algunos dibujos de PixelLab vinieron corridos en su cuadro
+     (el clergyman, 2 puntos arriba y a la izquierda; varios colores, 1). «cara» en pj.json dice cuánto: el dibujo entero se corre al revés,
+     tal cual, para que la cabeza y los pies queden donde están en los demás y no salte al cambiar de ropa o de estado de vida. */
+  { const [cx,cy]=(!P.piezas&&Array.isArray(k.cara))?k.cara:[0,0]; if(cx||cy){ const im=x.getImageData(0,0,128,128); x.clearRect(0,0,128,128); x.putImageData(im,-cx,-cy); } }
   /* altura: se repiten (alta) o se sacan (baja) tres filas enteras, una del torso y dos de las piernas; la cara y los pies no se tocan */
   if(P.alt!=="media"){ const im=x.getImageData(0,0,128,128), d=im.data; let top=128, bot=-1;
     for(let y=0;y<128;y++) for(let xx=0;xx<128;xx++) if(d[(y*128+xx)*4+3]){ if(y<top) top=y; if(y>bot) bot=y; }

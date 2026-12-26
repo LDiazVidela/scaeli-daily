@@ -270,3 +270,9 @@ img.esc.apagado,.v5logro:not(.on) img{filter:grayscale(1);opacity:.3}
 
 /* ── 15 · reducir movimiento: sin animaciones ── */
 @media (prefers-reduced-motion:reduce){ .v5lbar i,.nav button img.px{transition:none} .v5mediano{animation:none} }
+
+/* ── 16 · 2.50 · el aviso con «Deshacer» (Lorenzo mandó la captura: se salía por la derecha). La regla de v3 (ancho = el texto entero)
+   le ganaba al tope de v2: ahora la caja va de margen a margen, el texto se parte en renglones y el botón queda siempre adentro ── */
+.toast.con-deshacer{width:auto;left:16px;right:16px;max-width:min(440px,calc(100vw - 32px));margin:0 auto;transform:none;display:flex;align-items:center;gap:12px;box-sizing:border-box}
+.toast.con-deshacer>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.toast.con-deshacer>.lnk{flex:none;min-height:44px}

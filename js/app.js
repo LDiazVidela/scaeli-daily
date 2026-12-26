@@ -26,7 +26,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.49";
+export const VERSION="2.50";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -273,7 +273,7 @@ function volverAlLugar(){ try{ const L=JSON.parse(sessionStorage.getItem("daily_
 window.addEventListener("pagehide",recordarLugar); document.addEventListener("visibilitychange",()=>{ if(document.hidden) recordarLugar(); });
 function setStatus(t,bad){ statusTxt=t; const e=$("#status"); if(e){ e.textContent=t; e.style.color=bad?"var(--over)":""; } }
 let deshacerFn=null;
-function toast(t,deshacer){ const e=$("#toast"); deshacerFn=deshacer||null; e.innerHTML=esc(t)+(deshacer?' <button class="lnk" data-a="deshacer">Deshacer</button>':''); e.hidden=false; e.classList.toggle("con-deshacer",!!deshacer); clearTimeout(toast.t); toast.t=setTimeout(()=>{ e.hidden=true; deshacerFn=null; },deshacer?8000:Math.min(9000,Math.max(2200,String(t).length*45))); }   // 2.12: los mensajes largos quedan más tiempo   // 2.4: «Deshacer» queda 8 segundos y se ve como botón
+function toast(t,deshacer){ const e=$("#toast"); deshacerFn=deshacer||null; e.innerHTML='<span>'+esc(t)+'</span>'+(deshacer?'<button class="lnk" data-a="deshacer">Deshacer</button>':''); e.hidden=false; e.classList.toggle("con-deshacer",!!deshacer); clearTimeout(toast.t); toast.t=setTimeout(()=>{ e.hidden=true; deshacerFn=null; },deshacer?8000:Math.min(9000,Math.max(2200,String(t).length*45))); }   // 2.12: los mensajes largos quedan más tiempo   // 2.4: «Deshacer» queda 8 segundos y se ve como botón
 function saludo(){ const h=new Date().getHours(); return h<6?"Buenas noches":h<13?"Buen día":h<20?"Buenas tardes":"Buenas noches"; }
 function cab(ey,t,der){ return '<div class="top"><div class="l"><div class="eyebrow">'+ey+'</div><h1 class="title">'+t+'</h1></div><div class="r">'+(der||'')+'</div></div>'; }
 /* la racha es una vela: encendida si hoy ya la cumpliste, en riesgo si todavía no (se apaga al terminar el día), apagada si la perdiste */
@@ -2672,6 +2672,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.50",["En tu grupo te ven con la ropa y el pelo que tenés puestos ahora.","Tu personaje ya no salta al cambiar de ropa o de estado de vida.","El pelo con ondas toma bien todos los colores."]],
   ["2.49",["Daily estrena diseño: pergamino y, si preferís, el modo negro en Ajustes.","Cuatro pestañas: Hoy, Rezar, Día y Yo. A tu grupo entrás desde Hoy o desde Yo.","Mi lucha con escudos nuevos, de hierro a vicio dominado, y tres misiones por día para subir.","Las Horas te muestran la que toca; a la noche, Completas.","Tu racha cuenta también tus diarias, la Misa, la Lectio y la adoración."]],
   ["2.46.1",["Sin manchas en la cara con el pelo rapado.","Las miniaturas de Ropa muestran tu personaje con tu edad."]],["2.46",["Cada skin entera, tal como la dibujó PixelLab.","Peinados nuevos para cada skin, con la cara de siempre."]],
   ["2.45",["Los pies del personaje, prolijos otra vez."]],
@@ -2851,7 +2852,7 @@ function fondoMigrar(){
 const FOGON_POS=[[.36,.92],[.64,.92],[.24,.95],[.76,.95],[.13,.975],[.87,.975],[.04,.99],[.96,.99]], FOGON_TAM=104;   // 2.41: del más cerca del fuego al más lejos
 const inicioHoy=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); };
 let fogYo=null;   // la uid propia dentro del grupo: la del miembro que coincide con mi ficha
-function esYoMiembro(m){ if(!m) return false; if(m.uid==="local"||m.uid===fogYo) return true; if(fogYo) return false;
+function esYoMiembro(m){ if(!m) return false; if(m.uid==="local"||m.uid===fogYo||(yo()&&m.uid===yo())) return true; if(fogYo) return false;   // 2.50: por la cuenta (antes, por la ficha: con ropa nueva no se reconocía)
   try{ const f=miFicha(); if(f&&f.n===m.n&&JSON.stringify(f.av||{})===JSON.stringify(m.av||{})){ fogYo=m.uid; return true; } }catch(e){} return false; }
 function rezoHoyMiembro(m){ if(!m) return false; if(esYoMiembro(m)) return rezoAlgo(dayOf(hoy()));
   const t0=inicioHoy(); return Array.isArray(m.act)&&m.act.some(a=>Array.isArray(a)&&+a[3]>=t0); }
@@ -3035,7 +3036,7 @@ try{ fogonPintar=function(){ if(view!=="grupo"||sobrio()) return; const ban=docu
   const act7=m=>{ const t0=Date.now()-7*864e5; return esYoMiembro(m)||(Array.isArray(m.act)&&m.act.some(a=>Array.isArray(a)&&+a[3]>=t0)); };
   const pts=m=>esYoMiembro(m)?(()=>{ try{ return +(typeof rangoPuntos==="function"?rangoPuntos():m.rg)||0; }catch(e){ return +m.rg||0; } })():(+m.rg||0);
   const T=grupo.L.slice().sort((a,b)=>(act7(b)-act7(a))||(pts(b)-pts(a))), A=T.filter(act7).slice(0,6), B=T.filter(m=>!act7(m)).slice(0,10-A.length);
-  const firma="p1|"+A.concat(B).map(m=>m.uid+":"+JSON.stringify(m.av||{})+":"+(m.ac||"")+":"+rezoHoyMiembro(m)).join("|");
+  const firma="p1|"+A.concat(B).map(m=>{ const yo1=esYoMiembro(m); return m.uid+":"+JSON.stringify(yo1?pjVisible(profile):(m.av||{}))+":"+(yo1?mascota():(m.ac||""))+":"+rezoHoyMiembro(m); }).join("|");   // 2.50: el propio, con lo que tiene puesto ahora
   if(ban.dataset.fog===firma) return; ban.dataset.fog=firma; ban.classList.add("fog","ronda","parr");
   /* 2.49 (Lorenzo: «sacá la escena del fogón; poné a los miembros parados frente al altar, adentro de una parroquia»): el fondo es el
      interior de la parroquia de PixelLab (herramientas/pixellab_parroquia/) y los personajes, de pie en dos filas frente al altar */
@@ -3096,6 +3097,26 @@ ACC.vicMis=async function(p){ const [id,i]=String(p).split("|"), d=dayOf(hoy()),
 ACC.vibrarSet=function(){ vibrarSet(!vibraOn()); render(); };
 ACC.festejosSet=function(){ festejosSet(!festejosOn()); render(); };
 try{ v5Instalar({get:()=>({view,sheet,profile,pj:(()=>{ try{ return pjVisible(profile); }catch(e){ return profile; } })()})}); }catch(e){}
+
+/* ═════════ 2.50 (Lorenzo, 26/12: «actualizar la ropa que uso en el grupo», «sacar rapado», el aviso cortado, «fijate en el video
+   que cambia el tamaño del personaje», el pelo ondas de la mujer con los colores) ═════════
+   En el grupo, cada uno se ve como se ve en Yo: la ficha lleva todo lo que se ve del personaje (ropa, peinado, edad, piel, color de pelo y
+   de pantalón, barba, cara y altura), con lo que se ve con Scaeli+ o sin él. Las versiones viejas leen sexo, ropa y peinado, como siempre.
+   Se manda sola cada vez que cambia (grupoSync compara con lo último que mandó: si no cambió, no escribe). */
+const FICHA_DEF={edad:"joven",tono:"base",alt:"media",barba:"no",cara:"base",cpelo:"base",pant:"base"};
+function fichaAv(){ const N=PJ.normal(pjVisible(profile||{})||{}), av={sx:N.sx,prenda:N.prenda,peinado:N.peinado};
+  const v={edad:N.edad,tono:N.tono,alt:N.alt,barba:N.barba,cara:N.cara,cpelo:N.pelo,pant:N.pant};
+  Object.keys(v).forEach(k=>{ if(v[k]!=null&&v[k]!==FICHA_DEF[k]) av[k]=v[k]; }); return av; }
+{ const mf2=miFicha; miFicha=function(...a){ const r=mf2.apply(this,a); try{ if(r&&typeof r==="object"&&profile) r.av=fichaAv(); }catch(e){} return r; }; }
+/* Al cambiar algo en Yo (estado de vida, ropa…) la pantalla se vuelve a armar y el fondo y el acompañante desaparecían un instante
+   (la imagen nueva tarda un cuadro en verse): se reusan las imágenes que ya estaban, si son las mismas. */
+const IMG_FIJAS="#app #pjsec img, #app .hero2 img, #app .sbanner img";
+{ const rn9=renderNow; renderNow=function(){ const prev=new Map();
+    try{ document.querySelectorAll(IMG_FIJAS).forEach(i=>{ const s=i.getAttribute("src"); if(s&&i.complete&&i.naturalWidth&&!prev.has(s)) prev.set(s,i); }); }catch(e){}
+    rn9();
+    try{ if(prev.size) document.querySelectorAll(IMG_FIJAS).forEach(n=>{ const s=n.getAttribute("src"), o=prev.get(s); if(!o||o===n||o.isConnected) return; prev.delete(s);
+      [...o.attributes].forEach(a=>{ if(!n.hasAttribute(a.name)) o.removeAttribute(a.name); }); [...n.attributes].forEach(a=>{ if(o.getAttribute(a.name)!==a.value) o.setAttribute(a.name,a.value); }); n.replaceWith(o); }); }catch(e){}
+    try{ if(grupo&&grupo.gid&&profile) grupoSync(); }catch(e){} }; }
 
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};
