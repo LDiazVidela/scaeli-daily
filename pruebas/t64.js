@@ -21,13 +21,15 @@ const { chromium } = require('playwright');
   await A(p, 'evOk', null, 900); await A(p, 'cerrar', null, 500);
   let pf = await PF(p); ok((pf.regalos || []).includes('nino2026') && pf.acomp === 'nino', 'llega el Niño y queda de acompañante');
   ok(!(await p.$('.nino-aviso')), 'ya no está el aviso');
-  ok(await p.evaluate(() => [...document.querySelectorAll('img.masc')].some(i => /nino\.png/.test(i.src) && i.naturalWidth === 64)), 'se ve junto al personaje');
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => [...document.querySelectorAll('img.masc')].some(i => /nino\.png/.test(i.src) && i.naturalWidth === 64)), 'se ve junto al personaje (en Yo)');
   await A(p, 'tienda', null, 900); ok(/Niño Jesús/.test(await p.evaluate(() => document.querySelector('#sheet').innerText)) && !!(await p.$('.tfila.regalo')), 'en la Tienda, como regalo');
   await A(p, 'acompSet', 'nino', 600); ok((await PF(p)).acomp !== 'nino', 'se puede quitar'); await A(p, 'acompSet', 'nino', 600); ok((await PF(p)).acomp === 'nino', 'y volver a poner');
   await A(p, 'cerrar');
   // 3) pasa la Navidad: lo sigue teniendo
   const guardado = await p.evaluate(() => localStorage.getItem('scaeli-daily-local')); await p.context().close();
   p = await nueva('2027-01-10'); await p.goto(R); await p.evaluate(g => { localStorage.clear(); localStorage.setItem('scaeli-daily-local', g); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('daily_plus_prueba', '1'); }, guardado); await p.reload(); await p.waitForTimeout(2200);
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(900);
   ok(await p.evaluate(() => [...document.querySelectorAll('img.masc')].some(i => /nino\.png/.test(i.src))), 'en enero lo sigue teniendo');
   await p.context().close();
   // 4) sin haberlo recibido, en enero no se puede elegir
@@ -38,5 +40,5 @@ const { chromium } = require('playwright');
   ok(await p.evaluate(async () => (await fetch('assets/ilus/daily_fon_belen.png')).ok), 'está su imagen'); await A(p, 'cerrar');
   await A(p, 'pjSet', 'prenda|pastor', 800); ok((await PF(p)).prenda === 'pastor', 'se viste de pastorcito');
   await p.evaluate(() => window.DAILY.openSheet({ view: 'plus' })); await p.waitForTimeout(700);
-  const t = await p.evaluate(() => document.querySelector('#sheet').innerText); ok(!/Scaeli Fit/.test(t) && /Acceso anticipado al juego/.test(t), 'Scaeli+ sin Scaeli Fit y con el juego');
+  const t = await p.evaluate(() => document.querySelector('#sheet').innerText); ok(!/Scaeli Fit/.test(t) && !/juego/i.test(t), '2.47: Scaeli+ sin Scaeli Fit ni promoción del juego');
   await b.close(); const all = [...fails, ...errs]; if (all.length) { console.log('T64 ' + all.join(' | ')); process.exit(1); } console.log('T64 OK'); })();

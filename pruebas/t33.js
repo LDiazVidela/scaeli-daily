@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   await A('evangelio', null, 900); let t = await SH(); ok(/Mt 25/.test(t) && /Biblia Platense/.test(t) && /talentos/.test(t), 'Evangelio con texto Platense'); ok(!/Libro del Pueblo/i.test(t), 'nada del Libro del Pueblo de Dios'); await A('cerrar');
   await A('misa', null, 900); t = await SH(); ok(/Las lecturas completas/i.test(t) && /Biblia Platense/.test(t) && /1 Tes 5,1-6/.test(t), 'Misa: lecturas con la Platense'); await A('cerrar');
   // pie de Rezar
-  await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(500); t = await p.evaluate(() => document.querySelector('#app').innerText); ok(/Venid a Mí todos los agobiados/.test(t), 'pie de Rezar con la Platense');
+  await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(500); t = await p.evaluate(() => document.querySelector('#app').innerText); ok(/«Venid a mí… y Yo os haré descansar»/.test(t), '2.47: pie de Rezar (mí en minúscula, Yo con mayúscula)');
   // oraciones: cánticos de la Platense y traducciones propias
   const ora = await p.evaluate(async () => { const m = await import('/data/oraciones_mas.js'); const g = id => m.ORACIONES_MAS.find(x => x.id === id).es.join(' '); return [g('magnificat'), g('te_deum'), g('veni_creator')]; });
   ok(/Glorifica mi alma al Señor/.test(ora[0]) && /Biblia Platense/.test(ora[0]), 'Magníficat de la Platense'); ok(/Te alabamos, oh Dios; te confesamos Señor/.test(ora[1]) && /Traducción del latín de Scaeli/.test(ora[1]), 'Te Deum propio'); ok(/ven a las almas de los tuyos/.test(ora[2]), 'Veni Creator propio');

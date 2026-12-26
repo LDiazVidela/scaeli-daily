@@ -62,7 +62,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A('encVoy', 'e4', 500); ok(Object.keys((await G()).muro.find(m => m.id === 'e4').a).length === Object.keys(viejo.a).length, 'y me saca');
   await p.evaluate(() => { const K = 'scaeli-daily-grupos', st = JSON.parse(localStorage.getItem(K)), g = Object.values(st)[0]; g.muro.push({ id: 'p1', k: 'enc', u: 'ej1', n: 'Clari', tx: 'Encuentro: viejo', ti: 'Encuentro viejo', f: '2020-01-01', t: 1 }); localStorage.setItem(K, JSON.stringify(st)); });
   await p.reload(); await p.waitForTimeout(1800); await A('grupo', null, 700); await A('gTab', 'ranking'); ok(!/Encuentro viejo/.test(await SH()), 'los encuentros pasados no se muestran');
-  await p.evaluate(() => window.DAILY.ACC.cerrar()); await p.waitForTimeout(400); ok(/Próximo encuentro:\s*Adoración y guitarreada/.test(await p.evaluate(() => document.querySelector('.grupoc').innerText)), 'el próximo encuentro también en Hoy');
+  await p.evaluate(() => window.DAILY.ACC.cerrar()); await p.waitForTimeout(400); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(400); ok(/Próximo encuentro:\s*Adoración y guitarreada/.test(await p.evaluate(() => document.querySelector('.grupoc').innerText)), 'el próximo encuentro también en Yo');
 
   // 5 · cantos del grupo
   await A('grupo', null, 600); await A('gTab', 'ranking'); await p.click('[data-a="gCantos"]'); await p.waitForTimeout(500);

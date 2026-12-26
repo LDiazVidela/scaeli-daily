@@ -9,6 +9,6 @@ const { chromium } = require('playwright');
   await A('novOk','rita|1',500); await A('novena','rita',900); ok((await T()).includes('Hoy ya rezada'),'ya rezada');
   const nv=await p.evaluate(()=>window.DAILY.get().novenas.find(x=>x.id==='rita')); ok(nv&&nv.libre===1&&nv.dias[0]===1,'doc '+JSON.stringify(nv));
   await A('novenas'); ok((await T()).includes('La empezaste vos'),'en curso libre');
-  await A('cerrar'); await p.click('#nav button[data-view="hoy"]'); await p.waitForTimeout(400); ok((await p.textContent('#app')).includes('Santa Rita'),'hoy muestra libre');
+  await A('cerrar'); await p.click('#nav button[data-view="rezar"]'); await p.waitForTimeout(400); ok((await p.textContent('#app')).includes('Santa Rita'),'rezar muestra la novena en curso');   // 2.47: Hoy ya no la muestra; en Rezar, «Novenas» dice cuál va
   await p.screenshot({path:'nov.png'});
   console.log('NOVENAS',errs.join('\n')||'OK'); await b.close(); })();

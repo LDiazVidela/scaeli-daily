@@ -65,7 +65,7 @@ const { chromium } = require('playwright');
   ok(/Recé el día 1/.test(await H()), 'desmarcar el día 1 lo vuelve a abrir');
   await A('retOk', 'retiro7|0');
   await A('cerrar'); await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400);
-  ok(/Retiro de 7 días · día 2 de 7/i.test(await p.evaluate(() => document.querySelector('#app').innerText)), 'Hoy muestra el camino en curso');
+  await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(400); ok(/Retiro de 7 días · día 2/i.test(await p.evaluate(() => document.querySelector('#app').innerText)), '2.47: Rezar muestra el camino en curso');
   // la música
   await A('musica'); ok(await titulo() === 'Rezar con música' && (await p.$$('#sheetIn .musc')).length === 3, 'la música: órgano, noche y campana');
   await A('musSel', 'noche'); await A('musMin', '5'); await A('musPlay', null, 800);

@@ -11,13 +11,13 @@ const { chromium } = require('playwright');
   await p.reload(); await p.waitForTimeout(1300); if (await p.$('#invitado')) { await p.click('#invitado'); await p.waitForTimeout(1000); }
   const A = async (a, q, ms = 450) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
   const HB = () => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('scaeli-daily-local')); const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); return (s['daily_days/' + iso] || {}).hb || {}; });
-  // Hoy: cada hábito tiene «−» y círculo; el «−» anota la caída sin ir a Día
-  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(500);
-  const hoyF = await p.evaluate(() => [...document.querySelectorAll('.habhoy .hrow3')].map(r => [...r.children].map(e => e.dataset.a || e.className.split(' ')[0]).join(',')));
-  ok(hoyF.length === 3 && hoyF.every(x => /habMenos,habMas$/.test(x)), 'Hoy: «−» y círculo en cada hábito, el − a la izquierda: ' + hoyF.join(' | '));
-  await p.click('.habhoy .hrow3 [data-a="habMenos"][data-p="h1"]'); await p.waitForTimeout(500);
-  let hb = await HB(); ok(hb.h1 && hb.h1.m === 1, 'desde Hoy se anota la caída: ' + JSON.stringify(hb.h1));
-  ok(await p.evaluate(() => /1 caída hoy/.test(document.querySelector('.habhoy').innerText) && !!document.querySelector('.habhoy .hmn.on')), 'Hoy muestra «1 caída hoy» y el − en rojo');
+  // 2.47: los hábitos están en Día (Hoy es solo oración): cada hábito tiene «−» y círculo
+  await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(500);
+  const hoyF = await p.evaluate(() => [...document.querySelectorAll('.card.hab .hrow.h3')].map(r => [...r.children].map(e => e.dataset.a || e.className.split(' ')[0]).join(',')));
+  ok(hoyF.length === 3 && hoyF.every(x => /habMenos,habMas$/.test(x)), 'Día: «−» y círculo en cada hábito, el − a la izquierda: ' + hoyF.join(' | '));
+  await p.click('.card.hab .hrow.h3 [data-a="habMenos"][data-p="h1"]'); await p.waitForTimeout(500);
+  let hb = await HB(); ok(hb.h1 && hb.h1.m === 1, 'desde Día se anota la caída: ' + JSON.stringify(hb.h1));
+  ok(await p.evaluate(() => /1 caída hoy/.test(document.querySelector('.card.hab .hrow.h3').closest('.card').innerText) && !!document.querySelector('.card.hab .hmn.on')), 'Día muestra «1 caída hoy» y el − en rojo');
   ok(await p.evaluate(() => [...document.querySelectorAll('.hmn svg use')].every(u => u.getAttribute('href') === '#i-minus') && !!document.querySelector('#i-minus')), 'el − es un dibujo (centrado), no un carácter');
   // Día: el panel de corrección usa signos dibujados y el − queda a la izquierda del +
   await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(400); await A('habEd', 'h1');
@@ -32,7 +32,6 @@ const { chromium } = require('playwright');
   await p.evaluate(() => window.DAILY.ir('mas')); await p.waitForTimeout(400);
   ok(!(await p.$('#app a[href*="scaeli-fit"]')) && !/Ordenar el cuerpo/.test(await p.evaluate(() => document.querySelector('#app').innerText)), 'Más ya no tiene el acceso a Scaeli Fit');
   await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(500);
-  const lap = await p.evaluate(() => { const e = document.querySelector('.hero2 .pjedit'), h = document.querySelector('.hero2'); if (!e || !h) return null; const a = e.getBoundingClientRect(), b = h.getBoundingClientRect(); return [Math.round(a.top - b.top), Math.round(a.left - b.left), getComputedStyle(document.querySelector('.pjbtn'), '::after').display]; });
-  ok(lap && lap[0] <= 16 && lap[1] <= 16 && lap[2] === 'none', '2.3: el lápiz del personaje va en la esquina de la tarjeta: ' + JSON.stringify(lap));
+  ok(!(await p.$('#app .pjbtn')) && !!(await p.$('#app .h4main')), '2.47: Hoy sin el personaje, con la oración del momento');
   console.log(errs.join('\n')); console.log(fails.length ? 'FALLAS:\n' + fails.join('\n') : 'OK t37');
   await b.close(); process.exit(fails.length || errs.length ? 1 : 0); })();

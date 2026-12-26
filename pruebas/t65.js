@@ -19,8 +19,7 @@ const { chromium } = require('playwright');
   await p.click('#acobar [data-x="listo"]'); await p.waitForTimeout(1500);
   let pf = await PF(p); const v = Object.values(pf.acomodo || {})[0]; ok(v && v.x < -0.15 && v.s === 0.8, 'se guarda para ese fondo ' + JSON.stringify(v));
   ok(!(await p.$('#acobar')), 'se cierra la barra');
-  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(700); t = await tr(p, '.hero2 canvas.pj'); ok(/^-/.test(t[0]) && t[1] === '0.8', 'en Hoy también queda acomodado');
-  await p.reload(); await p.waitForTimeout(2200); t = await tr(p, '.hero2 canvas.pj'); ok(t && /^-/.test(t[0]), 'sigue acomodado al volver a abrir');
+  await p.reload(); await p.waitForTimeout(2200); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(800); t = await tr(p, '#pjsec canvas.pj'); ok(t && /^-/.test(t[0]), 'sigue acomodado al volver a abrir');
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(600); await p.click('#pjsec .acolap'); await p.waitForTimeout(300); await p.click('#acobar [data-x="reset"]'); await p.waitForTimeout(500);
   ok(!Object.keys((await PF(p)).acomodo || {}).length, '«Volver a como estaba» lo borra'); t = await tr(p, '#pjsec canvas.pj'); ok(t[1] === '1' && /^0(\.0)?px( 0(\.0)?px)?$/.test(t[0]), 'y vuelve al lugar de siempre ' + t);
   // 2) Probátelo, sin Scaeli+

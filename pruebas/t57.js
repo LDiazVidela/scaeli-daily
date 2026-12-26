@@ -24,11 +24,11 @@ const { chromium } = require('playwright');
   await p.close();
   // 3) Hoy a medida de antes: igual aparece Mi lucha y la vida; sin marco ni chip; sin calendario
   p = await nueva(); await entrar(p, { 'daily_settings/profile': { hoyW: ['santo'] } });
-  const hoy = await APP(p); ok(/Mi lucha/i.test(hoy) && /Tienda: premios|Sin corazones/.test(hoy), 'Hoy con widgets viejos suma Mi lucha y la vida');
-  ok(await p.$('.nvchip') === null && !(await p.$eval('.hero2', e => /\bt\d\b/.test(e.className))), 'sin chip de nivel ni marco de color');
-  ok(!/Nivel \d+ · /.test(hoy) && /Bronce|Hierro|Plata|Oro/i.test(hoy) && /Tu rango/i.test(hoy), 'el rango va solo en su tarjeta');
-  const hx = await p.$eval('.hero2 .pjbtn', e => { const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(); return Math.abs((r.left + r.width / 2) - (h.left + h.width / 2)); }); ok(hx < 6, 'el personaje está centrado (' + hx.toFixed(1) + 'px)');
-  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(700); ok(!/Mi lucha/.test(await APP(p)), 'Mi lucha ya no está en Yo');
+  ok(await p.$('#app .h4main') && !/Mi lucha/.test(await APP(p)), '2.47: Hoy con widgets viejos queda igual, solo oración');
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(700); const hoy = await APP(p); ok(!/Mi lucha/i.test(hoy) && !/Tienda: premios/.test(hoy), '2.47: Yo sin Mi lucha (está en Día) ni la Tienda');
+  ok(await p.$('.nvchip') === null && !(await p.$eval('#pjsec', e => /\bt\d\b/.test(e.className))), 'sin chip de nivel ni marco de color');
+  ok(!/Nivel \d+ · /.test(hoy) && !/Tu rango/i.test(hoy), '2.47: sin rango a la vista');
+  const hx = await p.$eval('#pjsec canvas.pj', e => { const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(); return Math.abs((r.left + r.width / 2) - (h.left + h.width / 2)); }); ok(hx < 6, 'el personaje está centrado (' + hx.toFixed(1) + 'px)');
   await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(700); ok(!/Google Calendar/i.test(await APP(p)), 'sin calendario en Día');
   // 4) Tienda con vista previa de ropa
   await A(p, 'tienda', null, 700); const n = await p.$$('#sheet .tcard canvas.pj'); ok(n.length >= 2, 'la Tienda muestra la ropa de Scaeli+ con vista previa');

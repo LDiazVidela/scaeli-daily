@@ -7,9 +7,9 @@ const { chromium } = require('playwright');
   await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900);
   // Entrada
   let t = await p.evaluate(() => document.querySelector('.login').innerText);
-  ok(/Tu fe, a otro nivel/.test(t) && /Scaeli\s*Daily/.test(t), 'entrada con el lema y la marca: ' + t.slice(0, 80).replace(/\n/g, ' | '));
+  ok(!/Tu fe, a otro nivel/.test(t) && /Scaeli\s*Daily/.test(t), '2.47: entrada con la marca, sin el lema: ' + t.slice(0, 80).replace(/\n/g, ' | '));
   ok(await p.evaluate(() => { const i = document.querySelector('.login .marca img'); return !!i && /icons\/icon-512\.png$/.test(i.src) && i.naturalWidth === 512; }), 'ícono Puerta de luz en la entrada');
-  ok(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(11, 11, 13)', 'fondo negro');
+  ok(await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(244, 238, 220)' && await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light', 'el pergamino es el principal (2.47)');
   ok(await p.evaluate(() => /^-apple-system/.test(getComputedStyle(document.body).fontFamily)), 'tipografía del sistema');
   ok(await p.evaluate(() => Math.round(document.querySelector('#invitado').getBoundingClientRect().height)) === 54, 'botones de la entrada de 54');
   await p.click('#invitado'); await p.waitForTimeout(1100);
@@ -18,10 +18,10 @@ const { chromium } = require('playwright');
   const K = 'scaeli-daily-local';
   // Barra flotante con las cinco secciones y su nombre a la vista
   const nav = await p.evaluate(() => { const n = document.querySelector('#nav .in'), B = [...n.querySelectorAll('button')]; return { h: Math.round(n.getBoundingClientRect().height), n: B.length, vis: B.every(x => getComputedStyle(x.querySelector('span')).display !== 'none'), act: B.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.innerText.trim()).join() }; });
-  ok(nav.h >= 56 && nav.n === 5 && nav.vis && nav.act === 'Hoy', 'barra inferior: ' + JSON.stringify(nav));
+  ok(nav.h >= 56 && nav.n === 4 && nav.vis && nav.act === 'Hoy', 'barra inferior: ' + JSON.stringify(nav));
   // Rangos: 30 días perfectos = 540 = Diamante I, y ya no es el más alto
   const sembrar = async (n) => { await p.evaluate(([K, n]) => { const s = JSON.parse(localStorage.getItem(K) || '{}'); Object.keys(s).filter(k => k.startsWith('daily_days/')).forEach(k => delete s[k]); const pad = x => String(x).padStart(2, '0'); const f = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); s['daily_days/' + f(d)] = { m: 1, r: 1, rn: 1, t: Date.now() }; } localStorage.setItem(K, JSON.stringify(s)); }, [K, n]);
-    await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500);
+    await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('[data-oculto]').forEach(e => e.removeAttribute('data-oculto')));
     return p.evaluate(() => { const c = document.querySelector('.rangoc'); return { t: c.innerText.replace(/\s+/g, ' '), on: c.querySelectorAll('.rgtop .rgd i.on').length, esc: c.querySelectorAll('.rgesc span').length, yo: (c.querySelector('.rgesc span.yo') || {}).innerText, img: (c.querySelector('.rgtop img.escudo') || {}).src || '', nat: (c.querySelector('.rgtop img.escudo') || {}).naturalWidth, faltan: c.querySelectorAll('.rgesc span.falta').length }; }); };
   let r = await sembrar(30);
   ok(/Diamante I\b/.test(r.t) && /\b540 puntos/.test(r.t) && /faltan 50 puntos para Celestial III/.test(r.t) && r.on === 3 && r.yo === 'Diamante' && r.faltan === 2, '30 días: Diamante I, 540, tres puntitos: ' + JSON.stringify(r).slice(0, 220));
@@ -48,11 +48,11 @@ const { chromium } = require('playwright');
   await A('oracion', 1); t = await p.evaluate(() => document.querySelector('#sheet').innerText); ok(/Pater noster/i.test(t), 'el Padrenuestro en latín: ' + t.slice(0, 60).replace(/\n/g, ' | '));
   await A('oraLat', 0); t = await p.evaluate(() => document.querySelector('#sheet').innerText); ok(/Padre nuestro/i.test(t), 'se puede volver al español ahí mismo');
   await p.evaluate(() => window.DAILY.closeSheet()); await p.waitForTimeout(200);
-  await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === 'light' && await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(255, 255, 255)', 'modo claro en blanco');
+  await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.documentElement.getAttribute('data-theme')) !== 'light' && await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(11, 11, 13)', 'en Ajustes, el modo negro como opción (2.47)');
   await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(400);
   // Lo que se instala
   const sw = await p.evaluate(() => fetch('sw.js').then(r => r.text())); ok(/scaeli-daily-v(3[4-9]|[4-9][0-9])/.test(sw) && /data\/retiros\.js/.test(sw) && /js\/audio\.js/.test(sw) && /assets\/cartas\//.test(sw) && /css\/v2\.css/.test(sw) && /assets\/rangos\//.test(sw) && /"biblioteca","donar","grupo","camino"/.test(sw), 'el service worker guarda lo nuevo');
-  const mf = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json())); ok(mf.theme_color === '#0B0B0D' && mf.background_color === '#0B0B0D', 'manifest en negro');
+  const mf = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json())); ok(mf.theme_color === '#F4EEDC' && mf.background_color === '#F4EEDC', 'manifest en pergamino (2.47)');
   { const vf = (require('fs').readFileSync(__dirname + '/../js/app.js', 'utf8').match(/VERSION="([\d.]+)"/) || [])[1];
     ok(vf && await p.evaluate(() => import('./js/app.js').then(m => m.VERSION)) === vf, 'versión ' + vf); }
   console.log('T31', errs.concat(fails).join('\n') || 'OK'); await b.close(); })();

@@ -5,6 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900);
+  await p.evaluate(() => localStorage.setItem('daily_prueba_editor', '1')); await p.reload(); await p.waitForTimeout(900);   // 2.47: el editor completo, para probarlo
   await p.click('#invitado'); await p.waitForTimeout(2200);
   const A = async (a, q, ms = 450) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
   ok(!(await p.evaluate(() => window.DAILY.get().sheet)), 'quien entra por primera vez no ve «Novedades»');
@@ -58,8 +59,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400);
   await A('evOk', undefined, 600); await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('.cov.hecho[data-a="evangelio"] .covok')), 'el Evangelio leído lleva el tilde en su portada (2.14: en Rezar)'); await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400);
-  const hz = await p.evaluate(() => document.querySelector('.momento').innerText);
-  ok(!/Leer · 5 min|Volver a leer/.test(hz), 'el inicio ya no ofrece el Evangelio leído: ' + hz.replace(/\s+/g, ' ').slice(0, 80));
+  const hz = await p.evaluate(() => document.querySelector('.h4main').innerText);
+  ok(!/Leer · 5 min|Volver a leer/.test(hz) && await p.evaluate(() => !!document.querySelector('.h4t[data-a="evangelio"] .h4ok')), '2.47: el inicio no repite el Evangelio y su acceso lleva el tilde: ' + hz.replace(/\s+/g, ' ').slice(0, 80));
   // Liturgia de las Horas: qué es y para qué sirve
   await A('horas'); t = await p.evaluate(() => document.querySelector('#sheetIn').innerText);
   ok(/oración oficial de la Iglesia/.test(t) && /¿Para qué sirve\?/.test(t) && await p.$('#sheetIn details.lhque[open]'), 'Horas: explicación abierta la primera vez');

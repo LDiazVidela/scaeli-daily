@@ -1,7 +1,7 @@
 // Scaeli Daily · rezar todos los días. Hermana de Scaeli Fit (misma base, misma cuenta) y del juego Scaeli.
 import { gruposBackend, gruposLocal, plusBackend } from "./firebase.js";
 import { login, logout, watchAuth, finishRedirect, userBackend, localBackend, calendarioToken, borrarCuenta } from "./firebase.js";
-import { pushActivar, pushDesactivar, idToken } from "./firebase.js";
+import { pushActivar, pushDesactivar, idToken, evento } from "./firebase.js";
 import { AVISOS_URL } from "./avisos-url.js";   // 2.11: el servidor de avisos (Cloudflare); la escribe sola .github/workflows/avisos.yml
 import { esNativo, plataforma, pedirPermisoAvisos, programarAvisosNativos, comprasDisponibles, comprasDetalle, comprasIniciar, comprasEstado, comprasPlanes, comprar, restaurarCompras, donacionesProductos, donar } from "./nativo.js";
 import { VIRTUDES, PISTAS_VIRTUD, CAMINOS } from "../data/plus.js";
@@ -25,7 +25,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.46.1";
+export const VERSION="2.47";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -600,11 +600,11 @@ function rezarItems(){ const d=dayOf(hoy()); const nv=novenaEnCurso(); const lh=
 function renderRezar(){ const T=rezarItems(), by={}; T.forEach(x=>{ by[x[0]]=x; });
   // 2.28: como Hallow: una tarjeta destacada y, debajo, secciones con carrusel (el dibujo arriba, el título abajo)
   const dest=by.camino||by.rosario, usados=new Set([dest[0]]);
-  const G=[["Para hoy",["evangelio","palabra","horas","examen","misa"]],["Rezar",["rosario","oraciones","novenas","adoracion","musica","confesion"]],["Para ir más hondo",["retiros","notas","biblia","libros","cancionero","santoral"]]];
+  const G=[["Para hoy",["evangelio","palabra","santo","horas","examen","misa"]],["Rezar",["rosario","oraciones","novenas","adoracion","musica","confesion"]],["Para ir más hondo",["retiros","biblia","libros","santoral"]]];   /* 2.47: sin Cancionero; Mis notas va a Día; el santo del día, en «Para hoy» */
   G.forEach(g=>g[1].forEach(k=>{ if(by[k]&&!usados.has(k)) usados.add(k); }));
   const resto=T.filter(x=>!usados.has(x[0])).map(x=>x[0]); if(resto.length) G[2][1]=G[2][1].concat(resto);
   const sec=(t,ks)=>{ const L=ks.map(k=>by[k]).filter(x=>x&&x!==dest); return L.length?'<section class="rsec"><h2 class="rsect">'+t+'</h2><div class="carr">'+L.map(x=>cov(x[0],x[1],x[2],x[3],x[6],"mini",x[5])).join("")+'</div></section>':""; };
-  return cab("Rezar","¿Cómo querés<br>rezar hoy?",rachaChip())+'<div class="covers">'+cov(dest[0],dest[1],dest[2],dest[3],dest[6],"w dest",dest[5])+'</div>'+
+  return cab("Rezar","¿Cómo querés<br>rezar hoy?","")+   /* 2.47: la racha solo en Hoy */'<div class="covers">'+cov(dest[0],dest[1],dest[2],dest[3],dest[6],"w dest",dest[5])+'</div>'+
    G.map(g=>sec(g[0],g[1])).join("")+
    '<p class="hint rpie">'+esc(PIE_REZAR[0])+' <span class="muted">'+esc(PIE_REZAR[1])+'</span></p>'; }
 
@@ -987,8 +987,12 @@ function grupoAbrir(gid){ grupoCerrar(); if(!gid||!grupoBE) return; grupo={gid,m
     grupo.meta=meta; grupo.L=L; if(meta&&!muroUnsub&&grupoBE.watchMuro) muroUnsub=grupoBE.watchMuro(gid,M=>{ const antes=muro.length&&muro[0].id; muro=(M||[]).filter(m=>!m.k); if(sheet&&sheet.view==="grupo"){ renderSheetQuieto(); if(muro.length&&muro[0].id!==antes) chatAbajo(); if(chatFoco){ chatFoco=false; const i=document.querySelector('#sheet form[data-f="muro"] input'); if(i) i.focus({preventScroll:true}); } } else render(); muroPodar(); });
     if(meta&&!extraUnsub&&grupoBE.watchExtra) extraUnsub=grupoBE.watchExtra(gid,X=>{ gExtra=X||[]; if(sheet&&["grupo","cancionero","canto"].includes(sheet.view)) renderSheetQuieto(); else render(); });
     if(meta&&L&&L.length&&!L.some(x=>x.uid===(user&&user.uid))&&!grupo.saliendo){ grupo.saliendo=1; grupoDejar().catch(()=>{}); toast("Ya no estás en el grupo «"+meta.n+"»"); return; } rankEscuchar(); rankPublicar(); render(); if(sheet&&sheet.view==="grupo") renderSheetQuieto(); grupoSync(); premiosRevisar(); }); }
-function muroPodar(){ if(!grupo.meta||grupo.meta.creador!==yo()) return; if(muro.length>150) muro.slice(150).forEach(m=>grupoBE.borrarMsg(grupo.gid,m.id).catch(()=>{}));
-  const viejo=addDays(hoy(),-30); gExtra.filter(m=>m.k==="enc"&&m.f&&m.f<viejo).forEach(m=>grupoBE.borrarMsg(grupo.gid,m.id).catch(()=>{})); }   // el chat guarda los últimos 150; los encuentros se borran un mes después
+/* 2.47: sin reentrar (el modo sin cuenta avisa al borrar y volvía a podar lo mismo: «Maximum call stack size exceeded») */
+let muroPodando=false; const muroBorrados=new Set();
+function muroPodar(){ if(muroPodando||!grupo.meta||grupo.meta.creador!==yo()) return; muroPodando=true;
+  try{ const borrar=m=>{ if(muroBorrados.has(m.id)) return; muroBorrados.add(m.id); grupoBE.borrarMsg(grupo.gid,m.id).catch(()=>{}); };
+    if(muro.length>150) muro.slice(150).forEach(borrar);
+    const viejo=addDays(hoy(),-30); gExtra.filter(m=>m.k==="enc"&&m.f&&m.f<viejo).forEach(borrar); }finally{ muroPodando=false; } }   // el chat guarda los últimos 150; los encuentros se borran un mes después
 function grupoCerrar(){ rankCerrar(); if(extraUnsub){ try{ extraUnsub(); }catch(e){} extraUnsub=null; } gExtra=[]; if(muroUnsub){ try{ muroUnsub(); }catch(e){} muroUnsub=null; muro=[]; } if(grupo.unsub){ try{ grupo.unsub(); }catch(e){} } grupo={gid:null,meta:null,L:null,unsub:null,err:""}; gUltimo=""; }
 const yo=()=>user&&user.uid;
 function rankingDe(lun){ const L=(grupo.L||[]).map(x=>({...x,pts:((x.s||{})[lun]||{}).p||0})).sort((a,b)=>b.pts-a.pts||String(a.n).localeCompare(String(b.n))); let r=0, prev=null; L.forEach((x,i)=>{ if(x.pts!==prev){ r=i+1; prev=x.pts; } x.rank=r; }); return L; }
@@ -2271,8 +2275,12 @@ function endSession(){ nivelAntes=null; retiros={}; gOtros=[]; rosVoz=false; ros
    2.11: en la web los manda el servidor de avisos (llegan con la app cerrada; avisosSync). Las tareas con hora se avisan solo con la app
    abierta, desde el service worker (en Android Chrome «new Notification» no está permitido). En la app de Android, todo lo programa el teléfono. */
 let avisosT=[];
+const TAREAS_FECHA=false;   // 2.47: tareas con fecha ocultas (los datos quedan); en true vuelven la tarjeta y sus avisos
 function programarAvisos(){ avisosT.forEach(clearTimeout); avisosT=[];
-  if(esNativo()){ programarAvisosNativos(recordatorios,propositos); return; }
+  /* 2.47 (Lorenzo, 25/12): las tareas con fecha se ocultan; programarAvisosNativos cancela todo lo pendiente y vuelve a programar solo
+     los recordatorios de oración, así que los avisos de tareas que ya estaban en el teléfono se borran. Las tareas quedan guardadas. */
+  if(esNativo()){ programarAvisosNativos(recordatorios,TAREAS_FECHA?propositos:[]); return; }
+  if(!TAREAS_FECHA){ avisosSync(); return; }
   avisosSync();
   if(!recordatorios.on||!("Notification" in window)||Notification.permission!=="granted"||!navigator.serviceWorker) return;
   propositos.filter(p=>!p.ok&&p.f===hoy()&&p.hr).forEach(p=>{ const [h,m]=p.hr.split(":").map(Number); const d=new Date(); d.setHours(h,m,0,0); if(d>new Date()) avisosT.push(setTimeout(()=>{ navigator.serviceWorker.ready.then(r=>r.showNotification(p.t,{body:"Tarea de hoy · "+p.hr,icon:"icons/icon-192.png",tag:"tarea-"+p.id,data:{link:"./"}})).catch(()=>{}); },d-new Date())); }); }
@@ -2636,13 +2644,13 @@ document.addEventListener("focusout",()=>{ if(dirty){ dirty=false; setTimeout(()
 $("#scrim").addEventListener("click",()=>ACC.cerrar());
 document.addEventListener("toggle",e=>{ const d=e.target; if(sheet&&d&&d.classList&&d.classList.contains("camtodo")) sheet.todo=d.open; },true);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sheet&&!document.querySelector(".dlg")) ACC.cerrar(); });
-try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.setAttribute("data-theme","light"); }catch(e){}
+try{ if(localStorage.getItem("daily_theme")!=="dark") document.documentElement.setAttribute("data-theme","light"); else document.documentElement.removeAttribute("data-theme"); }catch(e){ document.documentElement.setAttribute("data-theme","light"); }   // 2.47 (decisión final de Lorenzo, 25/12 21:27): el pergamino es el principal; el negro, opción en Ajustes
 /* 2.3: avisos de actualización (Lorenzo: «cada vez que actualicemos la app tiene que aparecer un aviso, ya que la están usando personas»).
    1) Con la app abierta: si llega una versión nueva (el service worker nuevo toma el control), un aviso fijo «Hay una versión nueva · Actualizar».
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
-  ["2.46.1",["Sin manchas en la cara con el pelo rapado.","Las miniaturas de Ropa muestran tu personaje con tu edad."]],["2.46",["Cada skin entera, tal como la dibujó PixelLab.","Peinados nuevos para cada skin, con la cara de siempre."]],
+  ["2.47",["Scaeli Daily, más limpia: en Hoy, la oración del momento, el Evangelio y tus accesos.","Cuatro pestañas: Hoy, Rezar, Día y Yo. Mi lucha ahora está en Día, junto a tus hábitos.","Fondo pergamino con dorado. Si preferís el modo negro, apagá «Pergamino» en Ajustes.","Letra de lectura más grande, y con «Aa» la agrandás todavía más."]],["2.46.1",["Sin manchas en la cara con el pelo rapado.","Las miniaturas de Ropa muestran tu personaje con tu edad."]],["2.46",["Cada skin entera, tal como la dibujó PixelLab.","Peinados nuevos para cada skin, con la cara de siempre."]],
   ["2.45",["Los pies del personaje, prolijos otra vez."]],
   ["2.44",["Tu personaje vuelve a verse como antes.","El fogón del grupo, más limpio."]],
   ["2.43",["Color de ojos para tu personaje (Scaeli+).","El color de pelo ya no deja mechones ni puntitos de otro color.","Más peinados: el joven adulto y los conjuntos de ella los tienen todos.","Anteojos nuevos, finos.","El fogón del grupo en ronda, y medalla para el grupo que va primero."]],
@@ -2793,7 +2801,7 @@ function probar(c,v,nombre,nota){ document.getElementById("probar")?.remove(); i
   const ac0=ACC.acompSet; ACC.acompSet=async function(p,...a){ const x=ACOMPS.find(m=>m[0]===p);
     if(x&&!esPlus()&&!sobrio()){
       if(acompLibre(p)&&profile){ const pr={...profile,acomp:profile.acomp===p?null:p}; profile=pr; try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} render(); return; }   // 2.38: gratis o ganado con una misión
-      const M=acompMision(p); probar("acomp",p,x[1],M?"Se gana con una misión: "+M[2]+" (llevás "+Math.min(M[1],misionCuenta(M[0]))+" de "+M[1]+"). O venite a Scaeli+ y lo tenés ya.":""); return; }
+      const M=acompMision(p); probar("acomp",p,x[1],M?"Se gana con la racha: "+M[2]+" (llevás "+Math.min(M[1],misionCuenta(M[0]))+" de "+M[1]+"). O venite a Scaeli+ y lo tenés ya.":""); return; }
     return ac0.apply(this,[p,...a]); };
   const fs0=ACC.fondoSet; if(fs0) ACC.fondoSet=async function(p,...a){ const bt=document.querySelector('.fondo.plus[data-p="'+String(p).replace(/"/g,"")+'"]');
     if(bt&&!esPlus()&&!sobrio()){ probar("fondo",p,(bt.querySelector("b")||{}).textContent||""); return; } return fs0.apply(this,[p,...a]); }; }
@@ -3025,5 +3033,160 @@ function medallaRetocar(){ if(view!=="grupo"||!profile||!grupo||!grupo.gid||sobr
   if(!n){ b?.remove(); return; } const h='<span class="gmedi" aria-hidden="true"></span>'+(n===1?"Medalla de constancia":n+" medallas de constancia");
   if(!b){ b=document.createElement("span"); b.className="gmed"; gt.appendChild(b); } if(b.innerHTML!==h) b.innerHTML=h; b.setAttribute("aria-label",(n===1?"Una medalla":n+" medallas")+" de constancia: semanas en que el grupo fue primero"); }
 { const rn8=renderNow; renderNow=function(){ rn8(); try{ medallaRetocar(); }catch(e){} }; try{ window.__medalla=medallaRetocar; }catch(e){} }
+/* 2.47 · REDISEÑO «app de oración profesional» (Lorenzo, 25/12: «simplificar y unificar lo que ya existe, sin funciones nuevas»).
+   Hoy: una sola cosa principal, la oración que toca según la hora (heroTexto: mañana, Ángelus, Evangelio a la tarde, noche; si ya está
+   rezada, la siguiente), y debajo cuatro accesos: Evangelio, Rosario, Liturgia de las Horas y la racha. Lo demás se mudó:
+   personaje, rango, misiones, corazones, Mi lucha y grupo → Yo; santo del día → Rezar; hábitos y notas → Día. La barra tiene 4
+   pestañas (Hoy, Rezar, Día, Yo): Grupo es una sección de Yo. Sin «Personalizar Hoy»; el aviso de Navidad (24 y 25) queda debajo de los accesos.
+   Estilos: css/v4.css (un solo sistema). Letra de lectura agrandable (Aa en las hojas de lectura). */
+const HOY_VIEJO=renderHoy;
+/* las misiones especiales de la semana las arma el Hoy de antes: se toman de ahí para mostrarlas en Yo */
+function misionesYo(){ try{ return espHTML(true)||""; }catch(e){ return ""; } }
+{ const rh3=HOY_VIEJO; renderHoy=function(){ let vj=""; try{ vj=rh3()||""; }catch(e){}   // lo de siempre (carga el Evangelio y los regalos del día); de su HTML solo se toma el aviso de Navidad (24 y 25)
+  const nav=(typeof vj==="string"&&(vj.match(/<button class="nino-aviso"[\s\S]*?<\/button>/)||[""])[0])||"";
+  const d=dayOf(hoy()), L=tiempoLit(), mo=momento(), ev=evHoy, lh=horaLHahora(), LHn=LH_HORAS.find(x=>x[0]===lh)||["","",""], lhOk=!!((d.h||{})[lh]);
+  const racha=rachaDe(rezoAlgo), mis=MISTERIOS[misteriosHoy()];
+  const t=(a,p,ico,tit,sub,ok)=>'<button class="h4t" data-a="'+a+'"'+(p?' data-p="'+p+'"':'')+'><span class="h4i">'+ic(ico)+'</span><span class="h4n"><b>'+tit+'</b><small>'+sub+'</small></span>'+(ok?'<span class="h4ok" aria-label="Hecho">'+ic("check")+'</span>':'')+'</button>';
+  return '<div class="hoy4">'+cab(cap(fLarga(hoy()))+' · '+esc(L.n),saludo(),'<button class="iconbtn irmas" data-a="irMas" aria-label="Ajustes y más">'+ic("gear")+'</button>')+
+   '<section class="h4main">'+h4hero(mo,d,ev)+'</section>'+
+   /* plan final (Lorenzo, 25/12 21:04): el Evangelio, primer acceso y el más grande; después Rosario y Horas, la racha, y el grupo a la vista */
+   '<div class="h4grid">'+
+    t("evangelio","","book","Evangelio del día",ev&&ev.evangelio?esc(citaCorta(ev.evangelio.cita))+(ev.evangelio.titulo?" · "+esc(ev.evangelio.titulo):""):"Del día",d.e).replace('class="h4t"','class="h4t h4ev"')+
+    t("rosario","","rosary","Santo Rosario",esc(mis?mis.n:"Los misterios de hoy"),d.r)+
+    t("horas","","hour","Liturgia de las Horas","Ahora: "+esc(LHn[1]),lhOk)+
+    t("irDia","","flame","Racha",racha+(racha===1?" día con Dios":" días con Dios"),false).replace('class="h4t"','class="h4t h4ra"')+
+   '</div>'+grupoAcceso()+nav+'</div>'; }; }
+/* el grupo, a la vista desde Hoy (debajo de los accesos) y dentro de Yo: la misma tarjeta, que lleva al fogón del grupo */
+function grupoAcceso(){ let gr=""; try{ gr=(grupoCardHTML()||"").replace('class="card grupoc" data-a="grupo"','class="card grupoc" data-a="irGrupo"'); }catch(e){}
+  return gr||'<button class="row yomas yogrupo" data-a="irGrupo"><span class="gi">'+ic("group")+'</span><span class="n"><b>Grupo de perseverancia</b><small>Rezar con otros: desafío, intenciones y chat</small></span>'+ic("right")+'</button>'; }
+/* la oración del día según la hora: a la mañana y a la noche, tu oración; al mediodía y a la tarde, el Ángelus (se reza a las 6, a las 12
+   y a las 18). El Evangelio ya tiene su acceso: no se repite arriba. Rezada, queda el «Amén» con el tilde. */
+function h4hero(mo,d,ev){ const m=mo==="tarde"?"mediodia":mo;
+  if(!heroYa(m,d)) return heroTexto(m,d,ev,1);
+  return '<div class="tx hecho"><div class="eyebrow">'+ic("check")+' Ya rezaste '+(m==="manana"?"la oración de la mañana":m==="noche"?"la oración de la noche":"el Ángelus")+'</div><p class="q">«Todo lo que respira alabe al Señor»</p><button class="ghost" data-a="irDia">Ver tu día</button></div>'; }
+/* Grupo, dentro de Yo: la barra marca Yo mientras se ve el grupo */
+ACC.irGrupo=function(){ try{ if(sheet&&ACC.cerrarTodo) ACC.cerrarTodo(); }catch(e){} irA("grupo"); };
+function navRetocar(){ const n=document.querySelector("#nav"); if(!n) return; const yo=n.querySelector('button[data-view="yo"]'); if(view==="grupo"&&yo){ n.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current")); yo.setAttribute("aria-current","page"); } }
+/* Yo: el grupo arriba; corazones, Mi lucha y el rango (lo que antes estaba en Hoy) después del personaje */
+{ const ry=renderYo; renderYo=function(){ let h=ry(); if(typeof h!=="string") return h;
+    let gr=""; try{ gr=(actBanner()||"")+(grupoCardHTML()||"").replace('class="card grupoc" data-a="grupo"','class="card grupoc" data-a="irGrupo"'); }catch(e){}   // lleva a la pantalla del grupo (el fogón), como la pestaña de antes   // la tarjeta del grupo de siempre (lo nuevo del grupo, la meta), ahora en Yo
+    if(!gr) gr='<button class="row yomas yogrupo" data-a="irGrupo"><span class="gi">'+ic("group")+'</span><span class="n"><b>Grupo</b><small>Rezar con otros: desafío, intenciones y chat</small></span>'+ic("right")+'</button>';
+    /* Lorenzo (25/12): primero el personaje; una sola entrada a la Tienda (la de monedas y corazones) y una sola a Ajustes (el engranaje
+       de arriba); la racha solo en Hoy */
+    try{ const rc=rachaChip(); if(rc) h=h.split(rc).join(""); }catch(e){}
+    h=h.replace(/<button class="row yomas" data-a="irMas">[\s\S]*?<\/button>/,"");
+    if(!sobrio()) h=h.replace(/<button class="row yomas" data-a="tienda">[\s\S]*?<\/button>/,"");
+    /* plan final (25/12 21:04): sin Tienda ni monedas a la vista, sin misiones especiales ni rango, sin promoción del juego;
+       Mi lucha pasa a Día. En Yo queda el personaje, el grupo, los logros, los premios y Tu camino. */
+    let extra=gr;
+    const ancla='<div class="sect">Se gana jugando Scaeli</div>';
+    h=h.includes(ancla)?h.replace(ancla,extra+ancla):h+extra;
+    return h; }; }
+/* Rezar: la cita del final (Lorenzo, 25/12) */
+try{ PIE_REZAR[0]="«Venid a mí… y Yo os haré descansar»"; }catch(e){}
+/* Rezar: sin el Cancionero (Lorenzo: «sacaría cancionero») ni Mis notas (van a Día); el santo del día, en «Para hoy» */
+{ const ri=rezarItems; rezarItems=function(){ const T=ri().filter(x=>x[0]!=="cancionero"&&x[0]!=="notas"); const mm=hoy().slice(5), s=SANTOS[mm];
+    if(s&&!T.some(x=>x[0]==="santo")){ const i=T.findIndex(x=>x[0]==="palabra"); T.splice(i+1,0,["santo","santo",esc(s[0].split(",")[0]),"Santo del día",0,"",!!dayOf(hoy()).s]); } return T; }; }
+/* Día: Mis notas junto a Mis oraciones y el diario (un solo lugar para escribir) */
+{ const rd=renderDia; renderDia=function(){ let h=rd(); if(typeof h!=="string") return h; const n=notasL().length;
+    const nb='<button class="card plusmas orlink" data-a="notas">'+ic("pen")+'<span class="n"><b>Mis notas</b><small>'+(n?n+(n===1?" nota":" notas")+" · tu libro de oración":"Tu libro de oración: lo que no querés olvidar")+'</small></span>'+ic("right")+'</button>';
+    /* plan final (25/12 21:04): Día = Diarias, Hábitos, Mi lucha y Escribir (Mi lucha, junto a Hábitos; las tareas con fecha, ocultas) */
+    if(!sobrio()){ let lu=""; try{ lu=luchaHoyHTML()||""; }catch(e){} if(lu){ const k=h.indexOf('<div class="sect diaesc">')>=0?h.indexOf('<div class="sect diaesc">'):h.indexOf('<button class="card plusmas orlink" data-a="misOraciones">'); h=k>=0?h.slice(0,k)+lu+h.slice(k):h+lu; } }
+    return h.replace('<button class="card plusmas orlink" data-a="misOraciones">','<div class="sect diaesc">Escribir</div>'+nb+'<button class="card plusmas orlink" data-a="misOraciones">'); }; }
+/* letra de lectura: tres tamaños (Aa en las hojas que tienen lectura), se guarda en este teléfono */
+const LEC=["1","2","3"]; let lecN="1"; try{ const v=localStorage.getItem("daily_lec"); if(LEC.includes(v)) lecN=v; }catch(e){}
+document.documentElement.setAttribute("data-lec",lecN);
+ACC.lecTam=function(){ lecN=LEC[(LEC.indexOf(lecN)+1)%LEC.length]; document.documentElement.setAttribute("data-lec",lecN); try{ localStorage.setItem("daily_lec",lecN); }catch(e){}
+  toast(lecN==="1"?"Letra normal":lecN==="2"?"Letra grande":"Letra muy grande"); };
+function lecRetocar(){ const s=document.querySelector("#sheetIn"); if(!s||!s.offsetParent&&document.querySelector("#sheet")?.hidden) return;
+  const hay=s.querySelector(".lecturas p, .fq, .ofull, .otext, .ptx, .lecin p"); const b=s.querySelector(".lecbtn");
+  if(!hay){ b?.remove(); return; } if(b) return;
+  const x=s.querySelector('[data-a="cerrar"], .x, .iconbtn'); const btn=document.createElement("button"); btn.className="iconbtn lecbtn"; btn.setAttribute("data-a","lecTam"); btn.setAttribute("aria-label","Tamaño de la letra"); btn.textContent="Aa";
+  (x&&x.parentElement?x.parentElement:s).insertBefore(btn,x||null); }
+try{ new MutationObserver(()=>{ try{ lecRetocar(); }catch(e){} }).observe(document.getElementById("sheet")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]}); }catch(e){}
+/* Día (Lorenzo, 25/12): la fecha como 25/12/2026 y la hora en 24 h, sin importar el idioma del teléfono. El campo sigue siendo el
+   nativo (abre el calendario o el reloj del sistema); encima se muestra el valor con este formato. */
+function fmtVal(i){ const v=i.value||""; if(i.type==="date"){ const m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?m[3]+"/"+m[2]+"/"+m[1]:"dd/mm/aaaa"; }
+  const m=v.match(/^(\d{2}):(\d{2})/); return m?m[1]+":"+m[2]:"--:--"; }
+function fmtRetocar(raiz){ (raiz||document).querySelectorAll('input[type="date"],input[type="time"]').forEach(i=>{
+    let s=i.nextElementSibling; if(!s||!s.classList.contains("fmtv")){ const w=document.createElement("span"); w.className="fmtw"; i.before(w); w.appendChild(i);
+      s=document.createElement("span"); s.className="fmtv"; s.setAttribute("aria-hidden","true"); i.after(s); i.classList.add("fmtin");
+      const up=()=>{ const tv=fmtVal(i); if(s.textContent!==tv) s.textContent=tv; s.classList.toggle("vacio",!i.value); }; i.addEventListener("input",up); i.addEventListener("change",up); }
+    const tv=fmtVal(i); if(s.textContent!==tv) s.textContent=tv; s.classList.toggle("vacio",!i.value); if(i.parentElement&&!i.parentElement.classList.contains("fmtcaja")) i.parentElement.classList.add("fmtcaja"); }); }
+/* Evangelio y lecturas en párrafos: un bloque largo se corta en párrafos de dos o tres oraciones (sin tocar el texto) */
+function parrafosRetocar(){ const s=document.querySelector("#sheetIn .lecturas"); if(!s) return;
+  s.querySelectorAll(":scope > p:not(.novsrc):not([data-pz])").forEach(p=>{
+    if(p.children.length||p.textContent.length<380){ p.setAttribute("data-pz","1"); return; }
+    const t=p.textContent, cortes=[]; let ab=0, ini=0;
+    for(let k=0;k<t.length;k++){ const c=t[k]; if(c==="«"||c==="“") ab++; else if((c==="»"||c==="”")&&ab>0) ab--;
+      if(ab===0&&/[.!?]/.test(c)&&t[k+1]===" "&&/[«“¡¿A-ZÁÉÍÓÚÑ]/.test(t[k+2]||"")&&k-ini>=240){ cortes.push(t.slice(ini,k+1)); ini=k+2; } }
+    cortes.push(t.slice(ini)); const ult=cortes.length>1&&cortes[cortes.length-1].length<90?cortes.pop():"";
+    if(ult) cortes[cortes.length-1]+=" "+ult;
+    if(cortes.length<2){ p.setAttribute("data-pz","1"); return; }
+    const fr=document.createDocumentFragment(); cortes.forEach(x=>{ const q=document.createElement("p"); q.setAttribute("data-pz","1"); q.textContent=x; fr.appendChild(q); });
+    p.replaceWith(fr); }); }
+try{ new MutationObserver(()=>{ try{ parrafosRetocar(); fmtRetocar(document.getElementById("sheetIn")); }catch(e){} }).observe(document.getElementById("sheet")||document.body,{childList:true,subtree:true}); }catch(e){}
+/* plan final (25/12 21:04): sin ninguna promoción de Scaeli Game ni de la Tienda y las monedas, en pantallas y hojas */
+const PROMO_TXT=[[/Scaeli Fit y el juego/g,"Scaeli Fit"],[/\s*Los ves grandes en la Tienda\./g,""],[/\s*También lo comprás en la Tienda\./g,""],
+  [/Tienda sin tope y todas tus luchas/g,"Todas tus luchas y hábitos"],[/Yo → Ropa/g,"Yo"],[/El doble de monedas, rosarios y colores exclusivos en la Tienda, todas las luchas/g,"Rosarios y colores exclusivos, todas las luchas"]];
+function promoRetocar(raiz){ if(!raiz||!raiz.querySelectorAll) return;
+  if(raiz.matches&&raiz.matches(".juegop")){ raiz.remove(); return; }
+  raiz.querySelectorAll(".juegop").forEach(e=>e.remove());
+  [...(raiz.matches&&raiz.matches('[data-a="comoFunciona"]')?[raiz]:[]),...raiz.querySelectorAll('[data-a="comoFunciona"]')].forEach(e=>e.setAttribute("data-oculto",""));   // «Cómo funciona» explicaba rango, monedas y misiones (ocultos)
+  [...(raiz.matches&&raiz.matches(".benef")?[raiz]:[]),...raiz.querySelectorAll(".benef")].forEach(x=>x.querySelectorAll("b").forEach(b=>{ if(/al juego/i.test(b.textContent)){ const it=b.closest(".benef"); if(it&&it.querySelectorAll("b").length===1) it.remove(); else (b.parentElement||b).remove(); } }));
+  if(!raiz.isConnected) return;
+  const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT); let n; const L=[]; while((n=w.nextNode())) if(/juego|Tienda|→ Ropa/.test(n.nodeValue)) L.push(n);
+  L.forEach(t=>{ let v=t.nodeValue; PROMO_TXT.forEach(([r,s])=>{ v=v.replace(r,s); }); if(v!==t.nodeValue) t.nodeValue=v; }); }
+try{ promoRetocar(document.body); new MutationObserver(ms=>{ try{ ms.forEach(m=>m.addedNodes.forEach(x=>{ if(x.nodeType===1) promoRetocar(x); else if(x.nodeType===3&&x.parentElement) promoRetocar(x.parentElement); })); }catch(e){} }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+/* la pantalla de entrada, sin el lema (Lorenzo, 25/12) */
+function lemaRetocar(){ document.querySelectorAll(".pie > h1").forEach(h=>{ if(/a otro nivel/i.test(h.textContent)) h.remove(); });
+  /* Ajustes: el claro se llama «Pergamino» (el principal); apagado, queda el negro */
+  const sw=document.querySelector('.swt[data-a="tema"]'); if(sw&&sw.getAttribute("aria-label")!=="Pergamino"){ const r=sw.closest(".row"); const b=r&&r.querySelector(".n b"), sm=r&&r.querySelector(".n small");
+    if(b) b.textContent="Pergamino"; if(sm) sm.textContent="Apagalo para el modo negro"; sw.setAttribute("aria-label","Pergamino"); } }
+/* 2.47 · Qué secciones se usan (Lorenzo, 25/12: «que la app registre qué sección se abre, sin datos personales»).
+   Solo el nombre de la sección, como evento de Google Analytics («sec_evangelio», «pant_yo»…): sin textos, sin nombres, sin
+   intenciones, sin el uid. Un evento por sección y por pantalla cada vez que se abre (las pantallas, solo al cambiar).
+   No corre en las pruebas automáticas ni en «Probar sin cuenta» sin conexión (evento() no hace nada si Analytics no arrancó).
+   Se ve en Firebase → Analytics → Eventos (cada sección con su cantidad de veces y de usuarios). Interruptor: MEDIR_SECCIONES. */
+const MEDIR_SECCIONES=true;
+const SECCIONES=["evangelio","rosario","horas","examen","novenas","retiros","camino","lucha","tienda","irGrupo","grupo","oraciones","palabra","biblia",
+  "libros","misa","santoral","santo","adoracion","musica","confesion","notas","progreso","catecismo","cancionero","irDia","irMas","acomodar","lecTam"];
+let ultPant="";
+function medirSec(n){ if(!MEDIR_SECCIONES) return; try{ evento(("sec_"+n).replace(/[^a-zA-Z0-9_]/g,"").slice(0,40)); }catch(e){} }
+try{ SECCIONES.forEach(k=>{ const f=ACC[k]; if(typeof f!=="function"||f.__medida) return; const g=function(...a){ medirSec(k); return f.apply(this,a); }; g.__medida=1; ACC[k]=g; }); }catch(e){}
+function medirPant(){ if(!MEDIR_SECCIONES) return; try{ const v=(window.DAILY&&window.DAILY.get&&window.DAILY.get().view)||""; if(v&&v!==ultPant){ ultPant=v; evento(("pant_"+v).replace(/[^a-zA-Z0-9_]/g,"").slice(0,40)); } }catch(e){} }
+/* ── 2.47 · plan final (Lorenzo, 25/12 21:04) ──
+   Se oculta, sin borrar datos: Tienda y monedas a la vista (lo comprado sigue funcionando), las tareas con fecha (TAREAS_FECHA), las
+   misiones especiales y el rango, y toda promoción de Scaeli Game. El personaje: un compañerito para elegir entre pocos, varón o mujer,
+   sin el editor de cuerpo, pelo, edad, piel ni altura (lo que cada uno ya eligió se respeta y se sigue dibujando igual). */
+function planRetocar(){ const A=document.getElementById("app"); if(!A) return;
+  /* ocultos y no borrados: el rango y las misiones se siguen calculando igual (data-oculto; las pruebas los destapan para revisarlos) */
+  if(view==="yo"){ A.querySelectorAll(".vidac, .misc, .rangoc, [data-a=\"comoFunciona\"]").forEach(e=>e.setAttribute("data-oculto","")); A.querySelectorAll(".juegop").forEach(e=>e.remove());
+    A.querySelectorAll(":scope > .sect").forEach(s=>{ if(/jugando Scaeli/i.test(s.textContent)){ const n=s.nextElementSibling; if(n&&n.classList.contains("tiles")) n.remove(); s.remove(); } }); }
+  if(view==="dia"&&!TAREAS_FECHA){ A.querySelectorAll(".card.hab").forEach(c=>{ const t=(c.querySelector(".eyebrow, .sect, b, h3")||c).textContent.trim(); if(/^Tareas/.test(t)) c.remove(); }); } }
+/* compañeritos: pocos y enteros (las skins de PixelLab tal cual), varón y mujer; si alguien tenía otra, se sigue mostrando y queda elegida */
+/* las pruebas automáticas del editor completo (cuerpo, pelo, ropa por partes) lo destapan con localStorage daily_prueba_editor=1: el editor
+   sigue existiendo por dentro para respetar lo que cada uno ya eligió */
+const PJ_COMPLETO=(()=>{ try{ return localStorage.getItem("daily_prueba_editor")==="1"; }catch(e){ return false; } })();
+if(PJ_COMPLETO) document.documentElement.setAttribute("data-pjfull","");
+const POCOS={m:["base","remera","buzo","deportiva","colegio","elegante","gaucho","abrigo","monaguillo","pastor"],f:["base","remera","buzo","deportiva","colegio","gaucho","abrigo","monaguillo","elegante","verano","pastor"]};
+{ const rp0=ropaPanelHTML; ropaPanelHTML=function(panel){ const h=rp0(panel); if(h==null||typeof document==="undefined"||PJ_COMPLETO) return h;
+    try{ const sx=(PJ.normal(profile||{}).sx==="f")?"f":"m", ok=POCOS[sx]; const T=document.createElement("div"); T.innerHTML=h;
+      const bts=[...T.querySelectorAll("button.pzt")].filter(b=>{ const p=b.dataset.p||"", k=p.split("|")[1]?p.split("|")[1].split(":")[0]:"", c=p.split("|")[0];
+        if(c!=="arriba"&&c!=="prenda") return false; return ok.includes(k)||b.getAttribute("aria-pressed")==="true"; });
+      bts.sort((a,b)=>{ const ka=(a.dataset.p.split("|")[1]||"").split(":")[0], kb=(b.dataset.p.split("|")[1]||"").split(":")[0]; const ia=ok.indexOf(ka), ib=ok.indexOf(kb); return (ia<0?99:ia)-(ib<0?99:ib); });
+      return '<div class="eyebrow">Tu compañerito</div><div class="pzgrid pocos">'+bts.map(b=>b.outerHTML).join("")+'</div>'; }catch(e){ return h; } }; }
+/* los compañeros que se ganaban con misiones (San José, Santa Teresita, la Virgen de Luján) se ganan con la racha; quien ya los había ganado los conserva */
+const RACHA_ACOMP={teresita:7,jose:14,lujan:30};
+function mejorRacha(){ const ks=Object.keys(days||{}).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)&&x<=hoy()&&rezoAlgo(dayOf(x))).sort(); let best=0, run=0, prev=null;
+  ks.forEach(k=>{ const t=Date.parse(k+"T12:00:00"); run=(prev!==null&&Math.round((t-prev)/864e5)===1)?run+1:1; prev=t; if(run>best) best=run; }); return best; }
+{ const am0=acompMision, mc0=misionCuenta;
+  acompMision=function(k){ const n=RACHA_ACOMP[k]; return n?["racha",n,"Llegá a una racha de "+n+" días con Dios","días de racha"]:am0(k); };
+  misionCuenta=function(k){ return k==="racha"?mejorRacha():mc0(k); };
+  acompLibre=function(k){ if(k==="guarda") return true; const M=acompMision(k); if(M&&misionCuenta(M[0])>=M[1]) return true; const V=am0(k); return !!(V&&mc0(V[0])>=V[1]); };
+  const ae0=acompEtiqueta; acompEtiqueta=function(k){ const h=ae0(k); if(!RACHA_ACOMP[k]||esPlus()) return h; return acompLibre(k)?'<em class="plusb gratis">Ganado</em>':String(h).replace("Misión: ","Racha: ").replace(/Llegá a una racha de (\d+) días con Dios/,"$1 días seguidos"); }; }
+{ const rn9=renderNow; renderNow=function(){ rn9(); try{ navRetocar(); }catch(e){} try{ planRetocar(); }catch(e){} try{ medirPant(); }catch(e){} try{ fmtRetocar(document.getElementById("app")); }catch(e){} try{ lemaRetocar(); }catch(e){} }; }
+try{ lemaRetocar(); new MutationObserver(()=>{ try{ lemaRetocar(); }catch(e){} }).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};

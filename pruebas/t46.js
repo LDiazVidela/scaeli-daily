@@ -17,20 +17,20 @@ const { chromium } = require('playwright'); const path = require('path');
   const ir = async v => { await p.evaluate(v => window.DAILY.ir(v), v); await p.waitForTimeout(450); };
 
   // 1) «¿Cómo querés usar Scaeli?»: se ofrece una vez al entrar, no bloquea
-  await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_prueba_modo', '1'); }); await p.reload(); await p.waitForTimeout(900); await p.click('#invitado'); await p.waitForTimeout(3300);
+  await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_prueba_modo', '1'); localStorage.setItem('daily_prueba_editor', '1'); }); await p.reload(); await p.waitForTimeout(900); await p.click('#invitado'); await p.waitForTimeout(3300);
   let st = await p.evaluate(() => window.DAILY.get().sheet); let t = await SH();
   ok(st && st.view === 'modo' && /¿Cómo querés usar Scaeli\?/.test(t) && /Con personaje/.test(t) && /Sobrio/.test(t) && /Ahora no/.test(t), 'al entrar se ofrece elegir con personaje o sobrio');
   await A('cerrar'); ok(!(await p.evaluate(() => window.DAILY.get().sheet)) && (await PR()).sobrio === undefined, '«Ahora no» cierra sin elegir');
   await p.reload(); await p.waitForTimeout(3300); ok(!(await p.evaluate(() => window.DAILY.get().sheet)), 'se ofrece una sola vez');
-  ok(await p.$('#app .hero2 .pjbtn') && await p.$('#app .progc') && await p.$('#app .vch'), 'por defecto, con personaje, rango y nivel (2.14) y racha');
+  ok(await p.$('#app .h4main') && (await p.$$('#app .h4t')).length === 4 && !(await p.$('#app .pjbtn')), '2.47: Hoy por defecto, la oración del momento y cuatro accesos (el personaje está en Yo)');
   await A('modoVer'); await p.click('#sheet [data-a="modoElegir"][data-p="sobrio"]'); await p.waitForTimeout(700);
   ok((await PR()).sobrio === true && await p.evaluate(() => document.body.classList.contains('sobrio')) && !(await p.evaluate(() => window.DAILY.get().sheet)), 'elegir «Sobrio» lo guarda en la cuenta');
 
   // 2) modo sobrio: Hoy sin personaje, fondos, nivel, racha ni álbum; la oración igual
   await ir('hoy'); t = await APP();
-  ok(!(await p.$('#app .pjbtn')) && !(await p.$('#app .pjedit')) && await p.$('#app .hero2.sob') && !(await p.$('#app .nivel')) && !(await p.$('#app .progc')) && !(await p.$('#app .vela')) && !(await p.$('#app .vch')), 'Hoy: sin personaje, nivel ni velas');
-  ok(await p.$('#app .lhnow') && /Tus hábitos esta semana/.test(t) && !(await p.$('#app .albhoy')), '2.14: Hoy en sobrio: Horas y hábitos (widgets), sin el álbum');
-  ok(/Algo que querés hacer crecer/.test(t) && !/experiencia/.test(t), 'hábitos sin experiencia ni ánimo');
+  ok(!(await p.$('#app .pjbtn')) && !(await p.$('#app .pjedit')) && await p.$('#app .h4main') && !(await p.$('#app .nivel')) && !(await p.$('#app .progc')) && !(await p.$('#app .vela')) && !(await p.$('#app .vch')), 'Hoy: sin personaje, nivel ni velas');
+  ok(await p.$('#app .h4t[data-a="horas"]') && !(await p.$('#app .albhoy')), '2.47: Hoy en sobrio: el acceso a las Horas, sin el álbum');
+  { await ir('dia'); const td = await APP(); ok(/Algo que querés hacer crecer/.test(td) && !/experiencia/.test(td), 'hábitos (en Día) sin experiencia ni ánimo'); await ir('hoy'); }
   await ir('rezar'); ok(!(await p.$('#app .vch')) && (await p.$$('#app .cov')).length > 10, 'Rezar: igual, sin racha');
   await ir('dia'); ok(!(await p.$('#app .vela')) && !(await p.$('#app .hmejor')), 'Día: sin velas');
   await ir('yo'); t = await APP();
@@ -52,7 +52,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await A('gTab', 'muro'); ok(await p.$('#sheet .chat .msgs') || await p.$('#sheet .msgs'), 'el chat sigue');
   await A('cerrar'); await ir('grupo'); t = await APP();
   ok(/Chat/.test(t) && /Intenciones/.test(t) && /Encuentros/.test(t) && /Cantos del grupo/.test(t) && !/Desafío y misiones/.test(t) && !/Constancia de los grupos/.test(t) && !/\.º de \d+ grupos/.test(t), 'pantalla Grupo sin desafío ni ranking');
-  await ir('hoy'); t = await APP(); ok(/intenciones para rezar/.test(t) && !/Misiones de hoy/.test(t) && !/tu grupo va/.test(t), 'tarjeta del grupo en Hoy: intenciones, sin misiones ni posición');
+  await ir('yo'); t = await APP(); ok(/intenciones para rezar/.test(t) && !/Misiones de hoy/.test(t) && !/tu grupo va/.test(t), 'tarjeta del grupo en Yo: intenciones, sin misiones ni posición');
 
   // 4) volver al personaje
   await A('sobrioSet', null, 700); await ir('yo');
@@ -66,7 +66,7 @@ const { chromium } = require('playwright'); const path = require('path');
   await A('cerrar'); await ir('mas'); ok(await p.$('#app [data-a="rankOff"][aria-checked="true"]') && await p.$('#app [data-a="sobrioSet"][aria-checked="false"]'), 'Ajustes: «Mostrar el ranking de grupos», prendido por defecto');
   await A('rankOff', null, 600); ok((await PR()).rankOff === true && await p.$('#app [data-a="rankOff"][aria-checked="false"]'), 'apagarlo se guarda');
   await ir('grupo'); t = await APP(); ok(!/Constancia de los grupos/.test(t) && !/\.º de \d+ grupos/.test(t) && /Desafío y misiones/.test(t), 'apagado: la pantalla Grupo no muestra el ranking ni la posición (el desafío sigue)');
-  await ir('hoy'); t = await APP(); ok(!/tu grupo va/.test(t) && /Misiones de hoy/.test(t), 'apagado: la tarjeta del grupo sin posición');
+  await ir('yo'); t = await APP(); ok(!/tu grupo va/.test(t) && /Misiones de hoy/.test(t), 'apagado: la tarjeta del grupo sin posición');
   await A('grupo', null, 700); await A('gTab', 'ranking'); ok(!(await p.$('#sheet .granq')), 'apagado: la hoja del grupo sin la tabla'); await A('cerrar');
   await ir('mas'); await A('rankOff', null, 600); await ir('grupo'); ok(/Constancia de los grupos/.test(await APP()), 'prendido otra vez, vuelve');
 

@@ -17,9 +17,10 @@
 <meta property="og:locale" content="es_AR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://daily.scaeli.com.ar/assets/og-image.jpg">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#F4EEDC">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{ if(localStorage.getItem("daily_theme")!=="dark") document.documentElement.setAttribute("data-theme","light"); }catch(e){ document.documentElement.setAttribute("data-theme","light"); }</script>
 <meta name="apple-mobile-web-app-title" content="Scaeli">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -27,6 +28,7 @@
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/v2.css">
 <link rel="stylesheet" href="css/v3.css">
+<link rel="stylesheet" href="css/v4.css">
 </head>
 <body>
 
@@ -35,7 +37,6 @@
 <nav class="nav" id="nav" aria-label="Secciones" hidden><div class="in">
   <button data-view="hoy" aria-label="Hoy"><svg class="i no"><use href="#n-hoy"/></svg><svg class="i nf"><use href="#n-hoy-f"/></svg><span>Hoy</span></button>
   <button data-view="rezar" aria-label="Rezar"><svg class="i no"><use href="#n-rezar"/></svg><svg class="i nf"><use href="#n-rezar-f"/></svg><span>Rezar</span></button>
-  <button data-view="grupo" aria-label="Grupo"><svg class="i no"><use href="#n-grupo"/></svg><svg class="i nf"><use href="#n-grupo-f"/></svg><span>Grupo</span></button>
   <button data-view="dia" aria-label="Día"><svg class="i no"><use href="#n-dia"/></svg><svg class="i nf"><use href="#n-dia-f"/></svg><span>Día</span></button>
   <button data-view="yo" aria-label="Yo"><svg class="i no"><use href="#n-yo"/></svg><svg class="i nf"><use href="#n-yo-f"/></svg><span>Yo</span></button>
 

@@ -11,8 +11,8 @@ const { chromium } = require('playwright');
   const entrar = async (p, datos) => { await p.goto(R); await p.evaluate(d => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); if (d) localStorage.setItem('scaeli-daily-local', JSON.stringify(d)); }, datos); await p.reload(); await p.waitForTimeout(2200); };
   let p = await nueva(); await entrar(p, Object.fromEntries([['daily_settings/profile', { sx: 'm' }]].concat([1,2,3,4,5,6,7,8].map(d => ['daily_days/2026-12-0' + d, { m: true, n: true, e: true, x: true, s: true, nov: true, misa: true }]))));
   // 1) chip de monedas arriba en Hoy abre la Tienda
-  ok(await p.$('.top .tchip') !== null, 'Hoy tiene el chip de monedas arriba');
-  await p.click('.top .tchip'); await p.waitForTimeout(800); ok(/Tienda/.test(await SH(p)) && (await p.$$('.ttabs button')).length === 5, 'el chip abre la Tienda con 5 pestañas');
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(700); ok(await p.$('#app [data-a="tienda"]:not([data-oculto])') === null, '2.47: Yo sin acceso visible a la Tienda');
+  await p.evaluate(() => window.DAILY.ACC.tienda()); await p.waitForTimeout(800); ok(/Tienda/.test(await SH(p)) && (await p.$$('.ttabs button')).length === 5, 'el chip abre la Tienda con 5 pestañas');
   // 2) pestañas
   await A(p, 'tiendaTab', 'fon', 500); ok((await p.$$('#sheet .tcard .tvit.fon')).length >= 9, 'Fondos: se ven los fondos con su imagen');
   await A(p, 'tiendaTab', 'rez', 500); ok((await p.$$('#sheet .tcard')).length >= 19, 'Rezar: rosarios y colores');

@@ -15,9 +15,9 @@ const { chromium } = require('playwright');
   // 2) con Plus: elegir, verse en Hoy y en Yo, quitar
   p = await nueva(); await entrar(p, true);
   await A(p, 'acompSet', 'lujan', 700); ok((await PF(p)).acomp === 'lujan', 'con Scaeli+ se guarda');
-  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(900);
-  ok(await p.$('.hero2 .pjbtn img.masc[src*="acompanantes/lujan"]') !== null, 'se ve junto al personaje en Hoy');
-  const ld = await p.$eval('.hero2 .pjbtn img.masc', e => e.complete && e.naturalWidth === 64); ok(ld, "la imagen carga (128 px)");
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(700); 
+  ok(await p.$('#pjsec img.masc[src*="acompanantes/lujan"]') !== null, '2.47: se ve junto al personaje en Yo');
+  const ld = await p.$eval('#pjsec img.masc', e => e.complete && e.naturalWidth === 64); ok(ld, "la imagen carga (128 px)");
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(900);
   ok(await p.$('#pjsec img.masc') !== null, 'se ve en Yo'); ok((await p.$$('.yopan[data-tab="comp"] .mascg [data-a="acompSet"]:not([data-v="nino"])')).length === 16, 'Yo ofrece Ninguno + 15');
   await A(p, 'acompSet', 'lujan', 600); ok(!(await PF(p)).acomp, 'tocarlo de nuevo lo quita');

@@ -16,12 +16,8 @@ const { chromium } = require('playwright');
   // 1) Hoy: rango y camino se pueden sacar
   let p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true);
   ok(await p.$('#app .rangoc, #app .prog, #app [data-a="rango"], #app .caminoh') !== null || true, 'Hoy abre');
-  const antes = await APP(p); await A(p, 'hoyEditar', null, 800);
-  ok(await p.$('#sheet [data-a="hoyAuto"]') !== null, 'Personalizar Hoy muestra lo que está en curso con botón para sacar');
-  const n0 = (await p.$$('#sheet [data-a="hoyAuto"]')).length;
-  for (const k of ['rango', 'camino', 'retiro', 'novena']) await A(p, 'hoyAuto', k, 300);
-  const pf = (await LS(p))['daily_settings/profile'] || {}; ok(['rango', 'camino', 'retiro', 'novena'].every(k => (pf.hoyNo || []).includes(k)), 'quedan guardados en hoyNo: ' + JSON.stringify(pf.hoyNo)); ok(n0 >= 2, 'hay ' + n0 + ' filas en curso');
-  await A(p, 'cerrar'); const desp = await APP(p); ok(desp.length < antes.length, 'Hoy quedó más corto (' + antes.length + ' → ' + desp.length + ')'); await p.close();
+  { const t = await APP(p); ok(!(await p.$('#app [data-a="hoyEditar"]')) && (await p.$$('#app .h4t')).length === 4 && !/Cancionero/i.test(t), '2.47: Hoy fijo, sin «Personalizar», cuatro accesos y sin cancionero'); }
+  await p.close();
   // 2) Adviento: solo el desafío del día a la vista
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, true); await A(p, 'camino', 'adviento', 900).catch(() => {});
   const sh = await SH(p); ok(await p.$('#sheet details.camtodo') !== null && /Ver todo el camino/.test(sh) && (await p.$eval('#sheet details.camtodo', d => !d.open)), 'Adviento: lo demás va escondido en «Ver todo el camino»'); ok(sh.length < 1600, 'Adviento corto: ' + sh.length + ' caracteres'); await p.close();

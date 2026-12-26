@@ -1,0 +1,165 @@
+/* 2.47 · UN SOLO SISTEMA DE DISEÑO (Lorenzo, 25/12: «que se vea y se use tan limpia como una app de oración profesional»).
+   Colores, decisión final (Lorenzo, 25/12 21:27): el pergamino (#F4EEDC, texto casi negro) es el principal; el negro (#0B0B0D, tarjetas
+   #16161A, texto marfil #F4EEDC) es la opción en Ajustes. Dorado #E3B341 para botones y acentos en los dos. El bordó, solo en el logo.
+   Dos letras: EB Garamond (títulos) y la del sistema (texto). Tres tamaños: --t1 títulos, --t2 subtítulos, --t3 texto.
+   La lectura (Evangelio, oraciones) va en --lec, que se agranda con «Aa». Un margen (20 px), un radio (20 px), una sombra.
+   Sin pixel art en la interfaz de oración: las portadas de Rezar quedan (decisión de Lorenzo); en las hojas de oración, no. */
+:root,:root:not([data-theme="light"]){
+  --bg:#0B0B0D; --ink2:rgba(244,238,220,.86); --rosa:#F4EEDC; --bordo:#E3B341; --bordo2:#E3B341; --surface:#16161A; --inset:#202026; --track:#2A2A31; --ink:#F4EEDC; --muted:rgba(244,238,220,.62);
+  --line:rgba(244,238,220,.07); --line2:rgba(244,238,220,.12);
+  --accent:#E3B341; --accent-ink:#0B0B0D; --accent-dim:rgba(227,179,65,.14); --accent-line:rgba(227,179,65,.4); --ok:#E3B341; --brand:#0B0B0D; --brand2:#16161A;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --serif:"EB Garamond",Georgia,serif;
+  --t1:30px; --t2:20px; --t3:15px; --lec:20px; --r:20px; --m:20px; --sombra:0 10px 28px rgba(0,0,0,.4);
+  color-scheme:dark }
+:root[data-theme="light"]{
+  --bg:#F4EEDC; --ink2:rgba(27,24,19,.86); --rosa:#1B1813; --bordo:#E3B341; --bordo2:#E3B341; --surface:#FBF8EF; --inset:#EFE7D2; --track:#E4DAC0; --ink:#1B1813; --muted:rgba(27,24,19,.62);
+  --line:rgba(27,24,19,.07); --line2:rgba(27,24,19,.12); --accent:#E3B341; --accent-ink:#1B1813; --brand:#1B1813; --brand2:#FBF8EF; --accent-dim:rgba(227,179,65,.2); --accent-line:rgba(180,134,30,.5);
+  --sombra:0 8px 24px rgba(60,45,15,.10); color-scheme:light }
+:root[data-lec="2"]{--lec:23px} :root[data-lec="3"]{--lec:26px}
+
+html,body{background:var(--bg)}
+body{font-family:var(--font);font-size:var(--t3);color:var(--ink);letter-spacing:0;padding-left:max(var(--m),env(safe-area-inset-left,0px));padding-right:max(var(--m),env(safe-area-inset-right,0px))}
+
+/* tres tamaños, nada más */
+#app *,#sheetIn *,.nav *,.toast{font-size:var(--t3)!important;font-family:var(--font)}
+.title,#app h1,#sheetIn h1,#sheetIn h2.st,#sheetIn h2.fh,.stat .v{font-size:var(--t1)!important;font-family:var(--serif)!important;font-weight:500;line-height:1.1;letter-spacing:0}
+.rsect,.sect,#sheetIn h3,#app h2,#app h3,.q,.cov b,.momento .q,.tsech h4,#sheetIn .shtop b,#app .h4main .q{font-size:var(--t2)!important;font-family:var(--serif)!important;font-weight:500;line-height:1.3;letter-spacing:0}
+.eyebrow{color:var(--accent);letter-spacing:.04em;text-transform:none;font-weight:600}
+.muted,small,.hint{color:var(--muted)}
+/* la lectura, grande y cómoda */
+#sheetIn .lecturas p,#sheetIn .fq,#sheetIn .ofull,#sheetIn .otext,#sheetIn .ptx{font-size:var(--lec)!important;font-family:var(--serif)!important;line-height:1.6;color:var(--ink)}
+
+/* mucho aire, tarjetas iguales y sin recuadros de más */
+.wrap{gap:var(--m)}
+.card,.row.yomas,.h4t,.lhnow,.camhoy,.tile,.juegop,.card.momento,.mcard,.sbanner,.cov{border:0!important;border-radius:var(--r)!important;box-shadow:var(--sombra);background-color:var(--surface)}
+.card{padding:var(--m)}
+.card .card,.card .row,.list .row{box-shadow:none}
+.list .row,.hrow{border-color:var(--line)!important}
+.inset,input[type=text],input[type=date],input[type=time],textarea,select{border:0!important;border-radius:14px;background:var(--inset);color:var(--ink)}
+.chip,.chips button,.seg button{border:0!important}
+.seg{background:var(--inset);border:0!important;border-radius:999px}
+.seg button[aria-pressed="true"],.seg button.on{background:var(--accent)!important;color:var(--accent-ink)!important}
+.chips button{background:var(--inset)}
+.chips button[aria-pressed="true"],.chips button.on{background:var(--accent);color:var(--accent-ink)}
+
+/* botones: el principal, dorado; los demás, sin borde */
+.primary,.primary.ink{background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important;box-shadow:none;font-weight:600}
+.ghost{border:0!important;background:var(--line2);color:var(--ink)}
+.ghost.g{background:var(--line2);color:var(--ink)}
+.iconbtn{border:0!important}
+.lnk{color:var(--accent)}
+
+/* la barra de abajo: 4 pestañas fijas, con nombre, iguales en toda la app */
+.nav{background:var(--bg);padding:6px 0 calc(6px + var(--sab));border-top:1px solid var(--line)}
+.nav .in{max-width:560px;background:none;border:0!important;border-radius:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button,.nav button[aria-current="page"]{width:auto;height:52px;padding:0;flex-direction:column;gap:3px;background:none!important;color:var(--muted);border-radius:0}
+.nav button span{display:block;font-size:12px!important;font-weight:500}
+.nav button[aria-current="page"]{color:var(--accent)!important}
+.nav button svg.i{width:24px;height:24px}
+
+/* HOY: una sola cosa principal y cuatro accesos */
+.hoy4{display:flex;flex-direction:column;gap:var(--m)}
+.h4main{background:var(--surface);border-radius:var(--r);box-shadow:var(--sombra);padding:28px var(--m) var(--m);display:flex;flex-direction:column}
+.h4main .tx{display:flex;flex-direction:column;gap:12px}
+.h4main .q{margin:0;color:var(--ink)}
+.h4main .ghost{height:52px;width:100%;justify-content:center;background:var(--accent)!important;color:var(--accent-ink)!important;font-weight:600;margin-top:8px}
+.h4main .ghost svg{stroke:var(--accent-ink)}
+.h4grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.h4t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:left;padding:18px;min-height:128px;border:0;color:var(--ink)}
+.h4i{width:36px;height:36px;border-radius:999px;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.h4i svg.i{width:20px;height:20px}
+.h4n{display:flex;flex-direction:column;gap:3px}
+.h4n b{font-weight:600}
+.h4n small{color:var(--muted)}
+.h4ok{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:999px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
+.h4ok svg.i{width:14px;height:14px;stroke-width:2.6}
+
+/* las hojas de oración: azul noche liso, sin dibujos */
+.sheet,.sheet.full,:root[data-theme="light"] .sheet.full{background:var(--bg)!important}
+.sheet .sbanner{background:none!important;box-shadow:none;min-height:0;height:auto;display:flex;justify-content:flex-end;gap:8px;padding:6px 0}
+.sheet .sbanner>img,.sheet .sbanner>.g,.sheet .sbanner>i.bg2{display:none!important}
+.sheet .sbanner .iconbtn{position:static}
+/* misterios del Rosario: con su portada (Lorenzo, 25/12), el texto con aire adentro */
+.sheet .mcard{height:140px;background:#000!important}
+.sheet .mcard img{opacity:.92}
+.sheet .mcard .c{position:absolute;left:16px;right:16px;bottom:14px;color:#F4EEDC}
+.sheet .mcard .c small{color:rgba(244,238,220,.82)!important}
+.sheet .mcard .ok{top:12px;right:12px}
+#sheetIn:has(.rosin) .ftop .ft{display:none}
+.sheet .mcard[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+.lecbtn{font-family:var(--serif)!important;font-weight:600;color:var(--ink);background:var(--line2)!important;width:40px;height:40px;border-radius:999px}
+.sect.diaesc{margin:4px 0 -8px}
+.yogrupo .gi{color:var(--accent)}
+
+/* 2.47 · los colores ganados (premios) siguen mandando sobre el dorado */
+html:root[data-acento="oro"]{--accent:#E3C26E;--accent-dim:rgba(227,194,110,.12);--accent-line:rgba(227,194,110,.45);--ok:#E3C26E}
+html:root[data-theme="light"][data-acento="oro"]{--accent:#A7841F;--accent-dim:rgba(167,132,31,.1);--accent-line:rgba(167,132,31,.45);--ok:#A7841F}
+html:root[data-acento="mariano"]{--accent:#8DB4F2;--accent-dim:rgba(141,180,242,.12);--accent-line:rgba(141,180,242,.45);--ok:#8DB4F2}
+html:root[data-theme="light"][data-acento="mariano"]{--accent:#2F63B8;--accent-dim:rgba(47,99,184,.1);--accent-line:rgba(47,99,184,.45);--ok:#2F63B8}
+html:root[data-acento="rubi"]{--accent:#EE7D8C;--accent-dim:rgba(238,125,140,.12);--accent-line:rgba(238,125,140,.45);--ok:#EE7D8C}
+html:root[data-theme="light"][data-acento="rubi"]{--accent:#B5293F;--accent-dim:rgba(181,41,63,.1);--accent-line:rgba(181,41,63,.45);--ok:#B5293F}
+html:root[data-acento="plata"]{--accent:#CBD4E0;--accent-dim:rgba(203,212,224,.12);--accent-line:rgba(203,212,224,.45);--ok:#CBD4E0}
+html:root[data-theme="light"][data-acento="plata"]{--accent:#5D6B7E;--accent-dim:rgba(93,107,126,.1);--accent-line:rgba(93,107,126,.45);--ok:#5D6B7E}
+html:root[data-acento="lila"]{--accent:#BBA2EE;--accent-dim:rgba(187,162,238,.12);--accent-line:rgba(187,162,238,.45);--ok:#BBA2EE}
+html:root[data-theme="light"][data-acento="lila"]{--accent:#6E4BB8;--accent-dim:rgba(110,75,184,.1);--accent-line:rgba(110,75,184,.45);--ok:#6E4BB8}
+/* aviso de Navidad dentro de Hoy: tarjeta como las demás, sin borde */
+.hoy4 .nino-aviso{display:flex;align-items:center;gap:14px;width:100%;margin-top:var(--m);padding:14px 16px;border:0!important;border-radius:var(--r);background:var(--surface);box-shadow:var(--sombra);color:var(--ink);text-align:left;font:inherit}
+.hoy4 .nino-aviso img{width:56px;height:56px;image-rendering:pixelated;flex:none}
+.hoy4 .nino-aviso span{flex:1;display:flex;flex-direction:column;gap:2px}
+.hoy4 .nino-aviso small{color:var(--muted)}
+/* claro: el dorado de los botones queda igual; el dorado de los textos chicos, más hondo para que se lea sobre marfil */
+:root[data-theme="light"] .eyebrow,:root[data-theme="light"] .h4i svg,:root[data-theme="light"] .lnk,:root[data-theme="light"] .nav button[aria-current="page"]{color:#8A6612!important}
+:root[data-theme="light"] .h4i{background:rgba(227,179,65,.18)}
+:root[data-theme="light"] .nav{background:var(--bg)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* tira de días del Evangelio: sin recuadros, el día elegido en dorado */
+.evtira button{border:0!important;background:var(--inset)!important}
+.evtira button[aria-selected="true"]{background:var(--accent)!important;color:var(--accent-ink)!important}
+.evtira button[aria-selected="true"] small{color:var(--accent-ink)!important}
+/* con la letra más grande, los textos chicos de las filas bajan de renglón en vez de salirse */
+.food small{white-space:normal!important}
+/* sin bordó ni azul: las historias y la insignia del equipo, en negro con un toque de dorado */
+.story[class*="bg-"]{background:linear-gradient(180deg,#2A2414,#141210 60%,#0B0B0D)!important}
+.ins.eq{background:linear-gradient(160deg,#3A2F14,#16161A)!important;border-color:rgba(227,179,65,.4)!important;color:#E3B341!important}
+/* Horas: «¿Qué es?» con una sola flechita (la del ícono) */
+.sheet details.lhque>summary::after{display:none!important}
+.sheet details.lhque>summary{padding-right:0}
+/* Día: fecha 25/12/2026 y hora en 24 h (el valor se muestra encima del campo nativo) */
+.fmtw{position:relative;display:block}
+.fmtw input.fmtin{color:transparent!important;-webkit-text-fill-color:transparent}
+.fmtw input.fmtin::-webkit-datetime-edit{opacity:0}
+.fmtw .fmtv{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;pointer-events:none;color:var(--ink);font:inherit;font-size:var(--t3);font-variant-numeric:tabular-nums;letter-spacing:.02em;text-transform:none}
+.fmtw .fmtv.vacio{color:var(--muted)}
+/* la barra, lisa: sin el vidrio de antes (el «saturate» teñía de amarillo el pergamino) */
+.nav .in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;background:none!important}
+:root[data-theme="light"] .login a{color:#8A6612}
+.rpie .muted{white-space:nowrap}
+
+/* misterios: el texto siempre legible sobre la portada */
+.sheet .mcard .g{display:block!important;position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(20,8,11,0) 10%,rgba(20,8,11,.6) 50%,rgba(20,8,11,.94))!important}
+.sheet .mcard .c{text-shadow:0 1px 3px rgba(0,0,0,.6);z-index:2}
+#sheetIn .mcard .c small,#sheetIn .mcard .c b{color:#F4EEDC!important}
+
+/* ── 2.47 · plan final (Lorenzo, 25/12 21:04) ── */
+/* Hoy: el Evangelio, primer acceso y el más grande; la racha, en una fila; el grupo a la vista debajo */
+.h4grid .h4t.h4ev{grid-column:1 / -1;flex-direction:row;align-items:center;gap:16px;min-height:0;padding:22px 20px}
+.h4grid .h4t.h4ev .h4n{flex:1}
+.h4grid .h4t.h4ev .h4i{width:56px;height:56px;flex:none}
+.h4grid .h4t.h4ev .h4n b{font-family:var(--serif)!important;font-size:var(--t2)!important}
+.h4grid .h4t.h4ra{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:0;gap:14px}
+.h4grid .h4t.h4ra .h4n{flex:1}
+.hoy4 > .grupoc,.hoy4 > .yogrupo,.hoy4 > .nino-aviso{margin-top:12px!important;margin-bottom:0}
+/* Yo: un solo panel con el compañerito (varón o mujer, pocas skins enteras) y la compañía; sin cuerpo, pelo, edad, piel ni altura */
+:root:not([data-pjfull]) .yotabs{display:none!important}
+:root:not([data-pjfull]) .yoed{display:flex;flex-direction:column}
+:root:not([data-pjfull]) .yoed .yopan,:root:not([data-pjfull]) .yoed .yopan[hidden]{display:contents!important}
+:root:not([data-pjfull]) .yoed .yopan[data-tab="pelo"]{display:none!important}
+:root:not([data-pjfull]) .yoed .yopan[data-tab="cuerpo"] > *:not(:nth-child(1)):not(:nth-child(2)):not(label){display:none!important}
+:root:not([data-pjfull]) .yoed .yopan[data-tab="cuerpo"] > :nth-child(1),:root:not([data-pjfull]) .yoed .yopan[data-tab="cuerpo"] > :nth-child(2){order:1}
+:root:not([data-pjfull]) .yoed .yopan[data-tab="ropa"] > *{order:2}
+:root:not([data-pjfull]) .yoed .yopan[data-tab="comp"] > *{order:3}
+:root:not([data-pjfull]) .yoed .yopan[data-tab="cuerpo"] > label{order:4}
+:root:not([data-pjfull]) .yoed .eyebrow{margin-top:18px}
+:root:not([data-pjfull]) .yoed > .yopan[data-tab="cuerpo"] > .eyebrow:first-child{margin-top:0}
+:root:not([data-pjfull]) .yopan[data-tab="ropa"] > .eyebrow:first-of-type::after{content:none!important}
+.luchac{padding:20px!important}
+[data-oculto]{display:none!important}

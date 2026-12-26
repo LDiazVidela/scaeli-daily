@@ -5,22 +5,23 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
   await p.goto('http://localhost:8765/index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(900);
+  await p.evaluate(() => localStorage.setItem('daily_prueba_editor', '1')); await p.reload(); await p.waitForTimeout(900);   // 2.47: el editor completo, para probarlo
   await p.click('#invitado'); await p.waitForTimeout(2200);
   const A = async (a, q, ms = 450) => { await p.evaluate(([a, q]) => window.DAILY.ACC[a](q), [a, q]); await p.waitForTimeout(ms); };
   const T = () => p.evaluate(() => document.querySelector('#app').innerText);
   const app = fs.readFileSync(__dirname + '/../js/app.js', 'utf8'), sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8'), fb = fs.readFileSync(__dirname + '/../js/firebase.js', 'utf8');
   // 1 · la barra: Hoy, Rezar, Grupo, Día, Yo
   const nav = await p.evaluate(() => [...document.querySelectorAll('#nav button')].map(x => x.dataset.view).join(','));
-  ok(nav === 'hoy,rezar,grupo,dia,yo', 'barra: ' + nav);
-  await p.click('#nav button[data-view="grupo"]'); await p.waitForTimeout(600); let t = await T();
+  ok(nav === 'hoy,rezar,dia,yo', '2.47: barra de 4 (el grupo está en Yo): ' + nav);
+  await p.click('#nav button[data-view="yo"]'); await p.waitForTimeout(400); await p.click('#app [data-a="irGrupo"], #app .grupoc'); await p.waitForTimeout(600); let t = await T();
   ok(await p.evaluate(() => window.DAILY.get().view === 'grupo') && /grupo/i.test(t) && await p.$('#app [data-a="grupo"]'), 'sin grupo: la pantalla invita a crear o unirse');
   await A('gEjemplo', undefined, 900); await A('cerrar'); await p.evaluate(() => window.DAILY.ir('grupo')); await p.waitForTimeout(600); t = await T();
   ok((await p.$$('#app .gmenu .gfila')).length >= 5 && /Chat/.test(t) && /Intenciones/.test(t) && /Encuentros/.test(t) && /Cantos del grupo/.test(t) && /Constancia de los grupos/.test(t), 'con grupo: chat, intenciones, desafío, encuentros, cantos y ranking a un toque');
   await p.click('#app .gmenu .gfila'); await p.waitForTimeout(600); ok(await p.evaluate(() => { const s = window.DAILY.get().sheet; return s && s.view === 'grupo'; }), 'la primera fila abre el grupo'); await A('cerrar');
   ok(/<symbol id="i-send"[^>]*><path d="M12 19V5"/.test(fs.readFileSync(__dirname + '/../index.html', 'utf8')), 'ícono de enviar nuevo (flecha)');
   // 2 · Más vive dentro de Yo
-  await p.click('#nav button[data-view="yo"]'); await p.waitForTimeout(500); ok(await p.$('#app .yomas') && await p.$('#app .irmas'), 'Yo: «Ajustes y más»');
-  await p.click('#app .yomas[data-a="irMas"]'); await p.waitForTimeout(500); t = await T();
+  await p.click('#nav button[data-view="yo"]'); await p.waitForTimeout(500); ok(await p.$('#app .irmas') && !(await p.$('#app .yomas[data-a="irMas"]')) && (await p.$$('#app [data-a="tienda"]:not([data-oculto])')).length === 0, '2.47: Yo con una sola entrada a Ajustes (el engranaje) y sin la Tienda a la vista');
+  await p.click('#app .irmas'); await p.waitForTimeout(500); t = await T();
   ok(await p.evaluate(() => window.DAILY.get().view === 'mas') && /Recordatorios/i.test(t) && /Mensajes del grupo/i.test(t), 'abre Más, con los recordatorios y los avisos del grupo (2.11)');
   ok(await p.evaluate(() => document.querySelector('#nav button[data-view="yo"]').getAttribute('aria-current') === 'page' || document.querySelector('#nav button[data-view="yo"]').classList.contains('on') || document.querySelector('#nav button[data-view="yo"]').getAttribute('aria-pressed') === 'true'), 'en Más queda marcado Yo');
   await A('irYo'); ok(await p.evaluate(() => window.DAILY.get().view === 'yo'), 'y se vuelve a Yo');

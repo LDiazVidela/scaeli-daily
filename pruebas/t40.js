@@ -42,7 +42,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok(((await hb(dias[5])) || {}).p === 1 && !(await hb(dias[6])), 'el hábito queda anotado ayer y no hoy');
   ok(await p.$('.toast.con-deshacer .lnk'), 'el aviso trae «Deshacer»'); await p.click('.toast .lnk'); await p.waitForTimeout(500);
   ok(!((await hb(dias[5])) || {}).p, '«Deshacer» saca el toque equivocado');
-  await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(400);
+  await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(400);
   ok(await p.evaluate(() => { const c = document.querySelector('.hck:not(.on)'); if (!c) return false; const col = getComputedStyle(c).color.match(/\d+/g).map(Number), bg = getComputedStyle(document.body).backgroundColor.match(/\d+/g).map(Number); return Math.abs(col[0] - bg[0]) + Math.abs(col[1] - bg[1]) + Math.abs(col[2] - bg[2]) > 150; }), 'el «+» del hábito se ve en modo oscuro');
 
   // 4 · el grupo con pestañas
@@ -71,7 +71,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   ok(C.CANTOS.length >= 25 && new Set(C.CANTOS.map(x => x.id)).size === C.CANTOS.length && C.CANTOS.every(x => x.t && x.a && x.l && (x.cat.length || (x.mo || []).length) && x.cat.every(c => C.CANTOS_CAT.some(k => k[0] === c))), 'cancionero: ' + C.CANTOS.length + ' cantos con título, autor, letra y categoría');
   ok(C.CANTOS.every(x => (x.l.match(/\[([^\]]+)\]/g) || []).every(c => /^\[[A-G][#b]?(m|7|m7|maj7|sus4|dim)?(\/[A-G][#b]?)?\]$/.test(c))), 'todos los acordes están bien escritos');
   ok(C.CANTOS.filter(x => /\[/.test(x.l)).every(x => x.ton), 'los cantos con acordes dicen su tono');
-  await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(500); ok(await p.$('.cov[data-a="cancionero"]'), 'portada del Cancionero en Rezar');
+  await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(500); ok(!(await p.$('.cov[data-a="cancionero"]')), '2.47: el Cancionero ya no está en Rezar (Lorenzo: «sacaría cancionero»); se sigue abriendo desde el grupo');
   await A('cancionero'); await A('cancCat', ''); ok((await p.$$('.cantos .row')).length >= C.CANTOS.length, 'lista completa');
   await p.fill('#cancQ', 'estrella de paz'); await p.waitForTimeout(500); ok((await p.$$('.cantos .row')).length === 1, 'busca por la letra');
   await A('cantoAbrir', 'noche-de-paz'); ok(!(await p.$('.cletra .cs')) && /Noche de paz, noche de amor/.test(await SH()) && await p.$('.plusrow[data-a="plus"][data-p="cancionero"]'), 'sin Scaeli+: la letra completa y la invitación a los acordes');

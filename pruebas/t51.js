@@ -17,10 +17,11 @@ const { chromium } = require('playwright');
 
   // 1) Hoy: rango y nivel arriba, sin ánimo; widgets por defecto; se fija el Evangelio, se saca el santo, se ordena
   let p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false);
+  await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('[data-oculto]').forEach(e => e.removeAttribute('data-oculto')));   // 2.47: el rango está en Yo (Hoy es solo oración)
   let t = await APP(p);
-  ok(await p.$('#app .progc') && /Tu rango/i.test(t) && /faltan \d+ puntos para/.test(t) && /rezar hoy suma 10/.test(t) && !/nivel/i.test(await p.$eval('#app .progc', e => e.innerText)), '2.23: Hoy muestra solo el rango, con la barra y lo que falta (sin niveles)');
+  ok(/Tu rango/i.test(t) && /faltan \d+ puntos para/i.test(t), '2.23: Yo muestra el rango, con la barra y lo que falta');
   ok(!/[áa]nimo/i.test(t) && !/Tu año con Dios/.test(t), 'sin ánimo ni «Tu año con Dios» en Hoy');
-  ok(await p.$('#app [data-a="hoyEditar"]'), 'botón «Personalizar Hoy»');
+  ok(!(await p.$('#app [data-a="hoyEditar"]')), '2.47: sin «Personalizar Hoy»');
   await A(p, 'comoFunciona', null, 700); t = await SH(p);
   ok(/Tu rango/.test(t) && /cada 5 se desbloquea/i.test(t) && /Rezar suma puntos/.test(t), 'Cómo funciona: el rango primero, y los desbloqueos cada 5 días');
   await A(p, 'cerrar'); await A(p, 'hoyEditar', null, 700); t = await SH(p);
@@ -45,14 +46,14 @@ const { chromium } = require('playwright');
 
   // 3) niveles: 5 días con Dios = nivel 2; 7 días = nivel 2 con 2 de 5
   const dias = {}; for (let i = 1; i <= 7; i++) dias['daily_days/2026-11-' + String(20 + i).padStart(2, '0')] = { r: 1 };
-  p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false, dias); t = await APP(p);
+  p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false, dias); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('[data-oculto]').forEach(e => e.removeAttribute('data-oculto'))); t = await APP(p);
   ok(/Tu rango/i.test(t) && /Bronce|Hierro/.test(t), 'con 7 días con Dios: sigue el rango (Bronce o Hierro)');
   await p.close();
 
   // 4) grupo: tocar Grupo abre el chat; los apartados están arriba; el resto vuelve al chat
   p = await nueva('2026-11-30T10:00:00-03:00'); await entrar(p, false);
   await A(p, 'grupo', null, 600); await A(p, 'gEjemplo', null, 1500); await A(p, 'cerrar', null, 400); await ir(p, 'hoy');
-  await p.click('.nav button[data-view="grupo"]'); await p.waitForTimeout(1000);
+  await p.evaluate(() => window.DAILY.ACC.irGrupo()); await p.waitForTimeout(1000);
   ok(await p.evaluate(() => window.DAILY.get().view === 'grupo' && !window.DAILY.get().sheet), 'tocar Grupo abre la pantalla del grupo, no el chat (2.38)');
   await p.evaluate(() => window.DAILY.ACC.grupoEn('muro')); await p.waitForTimeout(900);
   let s = await p.evaluate(() => window.DAILY.get().sheet || {});

@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
   t=await SH(); ok(/Quitar la portada/.test(t),'enlace quitar'); await A('gPortadaQuitar',null,500); st=await p.evaluate(()=>JSON.parse(localStorage.getItem('scaeli-daily-grupos'))); g=Object.values(st)[0]; ok(!g.meta.portada,'portada quitada');
   // 6 · aviso en Hoy
   await A('cerrar'); await p.evaluate(()=>{ localStorage.setItem('daily_muro_visto','1'); const K='scaeli-daily-grupos'; const st=JSON.parse(localStorage.getItem(K)); const g=Object.values(st)[0]; g.muro.unshift({id:'n1',u:'ej0',n:'Juan',tx:'Recemos por la misión',t:Date.now()}); localStorage.setItem(K,JSON.stringify(st)); });
-  await p.reload(); await p.waitForTimeout(1500); t=await T(); if(!/Juan escribió/.test(t)) console.log('HOY', t.slice(t.indexOf('parroquia')-40, t.indexOf('parroquia')+300)); ok(/Juan\s*escribió: «Recemos por la misión»/.test(t),'aviso «X escribió» en Hoy');
+  await p.reload(); await p.waitForTimeout(1500); await p.evaluate(()=>window.DAILY.ir('yo')); await p.waitForTimeout(400); t=await T(); if(!/Juan escribió/.test(t)) console.log('HOY', t.slice(t.indexOf('parroquia')-40, t.indexOf('parroquia')+300)); ok(/Juan\s*escribió: «Recemos por la misión»/.test(t),'aviso «X escribió» en Yo');
   await A('grupo',null,600); await A('gTab','muro',300); await A('cerrar'); t=await T(); ok(!/Juan escribió/.test(t),'al abrir el grupo el aviso se da por visto');
   // 7 · pantalla completa: pie estático
   await p.evaluate(()=>window.DAILY.ir('rezar')); await p.waitForTimeout(300); await A('lectioYa',null,600); const pos=await p.evaluate(()=>getComputedStyle(document.querySelector('.fpie')).position); ok(pos==='static','pie de pantalla completa estático: '+pos);

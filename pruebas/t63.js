@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   await A('cerrarTodo'); await A('adoracion'); ok(await p.evaluate(() => (document.querySelector('#adoTxt') || {}).value) === 'Jesús, te quiero.', 'cerrada y vuelta a abrir, el borrador sigue');
   await A('adoPaso', 1); await A('adoPaso', 1); await A('adoPaso', 1); await A('adoOk', null, 700); ok(await p.evaluate(() => !localStorage.getItem('daily_ado_borrador')), '«Amén» guarda y borra el borrador');
   // Mis notas
-  await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(500); ok(/Mis notas/.test(await p.evaluate(() => document.body.innerText)), 'tarjeta Mis notas en Rezar');
+  await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(500); ok(/Mis notas/.test(await p.evaluate(() => document.body.innerText)), '2.47: tarjeta Mis notas en Día');
   await A('notas'); await A('notaNueva'); await p.fill('#notaTi', 'Propósito'); await p.fill('#notaTx', 'Rezar el Rosario en familia.'); await A('atras', null, 700);
   let pr = await p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-local'))['daily_settings/profile'] || {});
   ok(await V() === 'notas' && (pr.notas || []).length === 1 && pr.notas[0].ti === 'Propósito', 'la nota se guarda sola al volver');

@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
   await A('novenas'); const nid = await p.$eval('#sheetIn [data-a="novena"]', e => e.dataset.p); await A('novena', nid); const nb=await p.$('#sheetIn [data-a="novOk"]'); if(nb){ await A('novOk', await nb.evaluate(e=>e.dataset.p),400); ok((await p.evaluate(()=>window.DAILY.get().novenas)).length>0,'novena'); }
   await A('examen'); for(let i=0;i<4;i++) await A('exPaso','1'); await A('exOk'); ok((await p.evaluate(()=>window.DAILY.get().days))[k].x,'examen');
   await A('confesion'); await A('confNinos','1'); await A('misa'); await A('misaOk');
-  for (const v of ['hoy','rezar','grupo','dia','yo']) { await p.click(`#nav button[data-view="${v}"]`); await p.waitForTimeout(300); }
+  for (const v of ['hoy','rezar','dia','yo']) { await p.click(`#nav button[data-view="${v}"]`); await p.waitForTimeout(300); }
   // personaje: todas las combinaciones sin errores
   await p.click('#nav button[data-view="yo"]');
   for (const sx of ['m','f']) { await A('pjSet','sx|'+sx); const pr=sx==='m'?['base','remera:azul','buzo:bordo','camisa:negro','sotana','clergyman','seminarista']:['base','remera:blanco','buzo:azul','pollera:bordo','consagrada','caridad','dominica','carmelita']; const pe=sx==='m'?['base','corto','largo']:['base','suelto','corto'];
@@ -34,8 +34,8 @@ const { chromium } = require('playwright');
   await p.fill('form[data-f="habito"] input','No quejarme'); await p.press('form[data-f="habito"] input','Enter'); await p.waitForTimeout(300);
   console.log('S3'); const hid=await p.$eval('[data-a="habMas"]',e=>e.dataset.p); await A('habMas',hid); await A('habMas',hid); await A('deshacer'); await A('habEd',hid); await A('habAj',hid+'|m|1');
   const hb=(await p.evaluate(()=>window.DAILY.get().days))[k].hb[hid]; ok(hb.p===1&&hb.m===1,'habito '+JSON.stringify(hb));
-  await p.fill('form[data-f="prop"] input[name="t"]','Llamar'); await p.fill('form[data-f="prop"] input[name="hr"]','18:30'); await p.click('form[data-f="prop"] button[type="submit"]'); await p.waitForTimeout(300);
-  console.log('S4'); ok((await p.textContent('#app')).includes('18:30'),'tarea con hora');
+  // 2.47 (plan final de Lorenzo): las tareas con fecha se ocultan (los datos quedan) y Mi lucha está en Día junto a Hábitos
+  console.log('S4'); ok(!(await p.$('form[data-f="prop"]')) && !/\bTareas\b/.test(await p.textContent('#app')) && !!(await p.$('#app .luchac')), '2.47: Día sin tareas con fecha, con Mi lucha');
   ok(!/Google Calendar/i.test(await p.textContent('#app')),'2.20: sin calendario en Día');
   // exportar e importar
   await p.evaluate(()=>window.DAILY.ir('mas'));
