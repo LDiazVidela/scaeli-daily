@@ -276,3 +276,108 @@ img.esc.apagado,.v5logro:not(.on) img{filter:grayscale(1);opacity:.3}
 .toast.con-deshacer{width:auto;left:16px;right:16px;max-width:min(440px,calc(100vw - 32px));margin:0 auto;transform:none;display:flex;align-items:center;gap:12px;box-sizing:border-box}
 .toast.con-deshacer>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .toast.con-deshacer>.lnk{flex:none;min-height:44px}
+
+/* ── 17 · 2.51 · un solo rango (Hoy, Yo, Grupo y su hoja), corazones, el personaje que pierde el color, «S+», la Tienda y «Acomodar» ── */
+/* el rango en Hoy: la insignia con su barra, qué hacer para subir y, abajo, los corazones */
+.card.rgh{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;width:100%;text-align:left;padding:14px 16px;color:var(--texto)}
+.rgh .rgi{grid-row:1;align-self:start}
+.rgh .n{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rgh .n b{font:var(--titulo-seccion)!important;color:var(--texto)}
+.rgh .n small{color:var(--texto-suave)}
+.rgh .n small.rgsube{color:var(--oro-texto)}
+.rgh .n small.rgsube b{font:inherit!important;font-weight:700!important;color:inherit}
+.rgh .rgpie{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--borde)}
+.rgh .rgpie small{color:var(--texto-suave)}
+.rgcor{display:inline-flex;gap:2px;align-items:center}
+.rgcor img{width:32px;height:32px;image-rendering:pixelated}
+.rgcor img.off{filter:grayscale(1);opacity:.32}
+.rgcor.chico img{width:32px;height:32px}
+.rgi img.escudo.px,.rgfila .rgi img,.placa .rgi img{image-rendering:pixelated}
+.rgmini{display:inline-block;width:16px;height:16px;vertical-align:-3px;image-rendering:pixelated}
+/* el personaje pierde el color con los corazones (5 → todo el color · 0 → gris) y, con el premio, el aura */
+.hero2 canvas.pj,#pjsec canvas.pj,.extranio .ds-retrato canvas{filter:saturate(var(--pj-sat,1));transition:filter .6s var(--curva)}
+:root.pj-aura .hero2 canvas.pj,:root.pj-aura #pjsec canvas.pj{filter:saturate(var(--pj-sat,1)) drop-shadow(0 0 2px rgba(255,226,140,.95)) drop-shadow(0 0 10px rgba(255,205,96,.6))}
+.ds-dialogo.extranio{margin:12px 0}
+/* Yo: el nombre con el rango y el título; el marco dorado (premio del rango Plata) */
+.placa{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 16px;border:0;border-radius:var(--radio-16);background:var(--superficie);box-shadow:var(--sombra);color:var(--texto);text-align:left}
+.placa .n{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.placa .n b{font:var(--destacado)!important}
+.placa .n small{color:var(--texto-suave)} .placa .n small i,.grow .rgn i{font-style:italic;color:var(--oro-texto)}
+.placa.rgmarco{box-shadow:0 0 0 2px #D9A92E,0 0 0 4px #F6D774,var(--sombra)}
+.yohero.rgmarco2{box-shadow:0 0 0 3px #D9A92E,0 0 0 6px #F6D774!important}
+.rgmarcoav{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px #D9A92E,0 0 0 4px #F6D774}
+/* la hoja «Tu rango» y la de las monedas */
+.rgsheet .rgtop{display:flex;align-items:center;gap:16px}
+.rgsheet .rgtop .n{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.rgsheet .rgtop .rgtit{color:var(--oro-texto);font-style:italic}
+.rgsheet .rgtop small{color:var(--texto-suave)}
+.rglist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
+.rglist li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--borde)}
+.rglist li:last-child{border-bottom:0}
+.rglist li img{image-rendering:pixelated}
+.rglist li span small{color:var(--texto-suave)}
+.rglist li b{color:var(--exito);font-variant-numeric:tabular-nums}
+.rglist.resta li b{color:var(--error)}
+.rgcor.grande{margin-top:8px}
+.rgprot,.tprot{display:flex;align-items:center;gap:12px}
+.rgprot .n,.tprot .n{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.rgprot .n small,.tprot .n small{color:var(--texto-suave)}
+.rgprot .ghost{flex:none;height:44px;padding:0 14px}
+.tprot img{image-rendering:pixelated}
+.rgfila{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--borde)}
+.rgfila:last-of-type{border-bottom:0}
+.rgfila:not(.ok) .rgi img{filter:grayscale(1);opacity:.55}
+.rgfila .n{display:flex;flex-direction:column;gap:2px}
+.rgfila .n small{color:var(--texto-suave)}
+.rgfila.yo .n b{color:var(--oro-texto)}
+.rgfila .rgpr{grid-column:2;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.rgfila .rgpr small{color:var(--texto-suave)}
+.rgfila.ok .rgpr b{color:var(--exito)}
+.rgfila .rgpr b{display:flex;align-items:center;gap:6px}
+.rgfila .rgpr b svg{width:16px;height:16px;flex:none}
+.rgfila .rgusar{height:44px;margin-top:4px;padding:0 14px}
+.rgfila .rgusar[aria-pressed="true"]{border-color:var(--exito);color:var(--exito)}
+.mntop{display:flex;align-items:center;gap:14px}
+.mntop div{display:flex;flex-direction:column;gap:4px}
+.mntop small{color:var(--texto-suave)}
+.tbolsa .tmon .lnk{margin-top:6px;color:var(--oro-texto);font-weight:600}
+/* 7 · Scaeli+: una etiqueta dorada chiquita, no un círculo que parezca un botón */
+.splus{position:absolute;top:6px;right:6px;display:inline-block;padding:3px 5px;border-radius:var(--radio-4);font:700 .625rem/1 var(--letra-limpia);font-style:normal;letter-spacing:.03em;color:#3A2A05;background:linear-gradient(180deg,#F7DC7E,#D9A92E);box-shadow:0 1px 0 #8A6512}
+.pzt{position:relative}
+.yopan[data-tab="ropa"] > .eyebrow:first-of-type{font-size:inherit!important}
+.yopan[data-tab="ropa"] > .eyebrow:first-of-type::after{content:none!important}
+/* 8 · Tienda: Elegir y Quitar centrados en la tarjeta, con el texto centrado; «Gratis» en dorado */
+.tfila .ti{align-items:center!important;text-align:center;width:100%}
+.tfila .buy{align-self:center!important;justify-content:center;min-width:128px;margin-left:auto;margin-right:auto;text-align:center}
+.plusb.gratis{background:rgba(227,179,65,.14)!important;color:var(--oro-texto)!important;border-color:var(--oro-texto)!important}
+/* 11 · «Acomodar»: el panel con los colores de cada modo (en pergamino se veía negro, con letras oscuras), botones a lo ancho */
+.acobar{background:var(--superficie)!important;color:var(--texto)!important;border:1px solid var(--borde);box-shadow:var(--sombra)}
+.acobar .seg{background:var(--superficie-alta)!important}
+.acobar .seg button{color:var(--texto)!important;background:transparent!important;border:0!important}
+.acobar .seg button[aria-pressed="true"]{background:var(--accion)!important;color:var(--sobre-accion)!important}
+.acotam,.acotam span{color:var(--texto)!important}
+.acobar .hint{color:var(--texto-suave)!important;opacity:1!important}
+.acobtns{flex-direction:column-reverse}
+.acobtns button{flex:none!important;height:52px!important;width:100%;white-space:nowrap}
+.acobtns .ghost{background:transparent!important;color:var(--oro-texto)!important;border:2px solid var(--oro-texto)!important}
+/* los colores «Vitral» (premio del rango Oro) */
+:root:root[data-acento="vitral"]{--accent:#7FA8E0!important;--accent-dim:rgba(127,168,224,.14)!important;--accent-line:rgba(127,168,224,.45)!important;--accion:#7FA8E0!important}
+:root:root[data-theme="light"][data-acento="vitral"]{--accent:#2C5A94!important;--accent-dim:rgba(44,90,148,.14)!important;--accent-line:rgba(44,90,148,.45)!important;--oro-texto:#2C5A94!important}
+/* el pie del chat del grupo (Lorenzo, 27/12: la franja clara cortada y el botón de enviar pegado al borde): de borde a borde,
+   la caja de texto y los dos botones del mismo alto (44, la medida de los botones chicos), enviar redondo en el dorado de la acción */
+.chat .cpie{margin:auto -4px 0!important;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px))!important;background:var(--superficie-alta)!important;border-top:1px solid var(--borde);box-shadow:none!important}
+.chat .cbox{gap:10px!important;align-items:center!important}
+.chat .cbox input{height:44px!important;border-radius:22px!important;background:var(--superficie)!important;border:1px solid var(--borde)!important;color:var(--texto)!important;font-size:1rem}
+.chat .cbox input::placeholder{color:var(--texto-suave);opacity:1}
+.chat .cbox .iconbtn{flex:none;width:44px!important;height:44px!important;border-radius:50%!important;display:grid;place-items:center;padding:0!important}
+.chat .cbox .iconbtn.acc{background:var(--accion)!important;color:var(--sobre-accion)!important;border:0!important}
+.chat .cbox .cbell{background:transparent!important;color:var(--texto-suave)!important;border:0!important}
+.chat .cbox .cbell.on{color:var(--oro-texto)!important;background:var(--superficie-alta)!important}
+.chat .cbox .iconbtn .i{width:22px;height:22px}
+/* la hoja de la confesión empezada: ver o empezar una nueva */
+.hojaya .hojab{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:4px}
+.hojaya.arriba{margin:0 0 14px;text-align:left;justify-content:flex-start;background:var(--superficie);border:1px solid var(--borde)}
+.hojaya.arriba > span:first-child{align-items:flex-start}.hojaya.arriba svg{flex:none;margin-top:2px;color:var(--exito)}
+/* el pie del chat toma el mismo color que la hoja (en pergamino las hojas van en el fondo) */
+.chat .cpie{background:var(--chat-pie,var(--superficie-alta))!important}
+:root[data-theme="light"] .sheet{--chat-pie:var(--fondo)}

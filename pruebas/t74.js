@@ -106,7 +106,7 @@ const { chromium } = require('playwright');
   p = await nueva(); await entrar(p, { 'daily_settings/profile': { sx: 'm', vic: [{ id: 'pereza', ini: ini(36) }] } });
   await A(p, 'lucha', null, 800);
   let lu = await p.evaluate(() => { const s = document.querySelector('#sheet'); return { par: (s.querySelector('.v5par') || {}).innerText, cu: (s.querySelector('.v5cuenta') || {}).innerText, esc: (s.querySelector('.v5rango img.esc') || {}).getAttribute?.('src'), mis: [...s.querySelectorAll('[data-a="vicMis"]')].map(x => x.innerText.split('\n')[0]), log: s.querySelectorAll('.v5logro.on').length, logT: s.querySelectorAll('.v5logro').length, txt: s.innerText }; });
-  ok(/plata\s*→\s*oro/i.test(lu.par) && /36 de 90 días/.test(lu.cu) && /plata\.png/.test(lu.esc), 'plata → oro: 36 de 90 días, con el escudo de PixelLab (' + lu.par + ' · ' + lu.cu + ')');
+  ok(/medalla de 30 días\s*→\s*90 días/i.test(lu.par) && /36 de 90 días/.test(lu.cu) && /plata\.png/.test(lu.esc), '2.51: medalla de 30 → 90 días: 36 de 90 días, con el escudo de PixelLab (' + lu.par + ' · ' + lu.cu + ')');
   ok(lu.mis.length === 3 && /Levantarte a horario/.test(lu.mis[0]), 'tres misiones propias de la pereza (' + lu.mis.join(' | ') + ')');
   ok(lu.logT === 6 && lu.log === 3, 'los seis escudos en Logros, tres ganados (' + lu.log + ')');
   ok(/hierro|bronce|plata|oro|diamante|dominado/.test(lu.txt) && !/Escudo de [A-Z]|Madera|madera/.test(lu.txt), 'los rangos en minúscula, sin madera');
@@ -122,7 +122,7 @@ const { chromium } = require('playwright');
   for (let i = 0; i < 3; i++) { await p.evaluate(i => window.DAILY.ACC.vicMis('pereza|' + i), i); await p.waitForTimeout(350); }
   await p.waitForTimeout(700);
   const fe = await p.evaluate(() => { const f = document.querySelector('#v5festejo'); return f ? { t: f.innerText, img: f.querySelector('img').getAttribute('src'), vis: getComputedStyle(f).opacity } : null; });
-  ok(fe && /¡Escudo de plata!/.test(fe.t) && /plata\.png/.test(fe.img), 'al subir, el festejo grande con el escudo nuevo (' + (fe && fe.t.split('\n')[0]) + ')');
+  ok(fe && /¡Medalla de 30 días!/.test(fe.t) && /puntos a tu rango/.test(fe.t) && /plata\.png/.test(fe.img), 'al subir, el festejo grande con la medalla nueva y lo que suma al rango (' + (fe && fe.t.split('\n')[0]) + ')');
   await p.click('#v5festejo'); await p.waitForTimeout(500); ok(!(await p.$('#v5festejo')), 'el festejo se cierra con un toque');
   ok(await p.evaluate(() => window.DAILY.get().profile.vicEsc.pereza) === 3, 'el escudo ganado queda anotado');
   // caer: la cuenta vuelve a 0, los escudos quedan en Logros y el personaje anima a seguir
@@ -136,7 +136,7 @@ const { chromium } = require('playwright');
   p = await nueva(); await entrar(p, { 'daily_settings/profile': { sx: 'm', vic: [{ id: 'pureza', ini: ini(8) }] } });
   const hl = await p.evaluate(() => { const c = document.querySelector('#app .luchac'); return c ? { t: c.innerText, img: (c.querySelector('img.esc') || {}).getAttribute?.('src') } : null; });
   ok(!(await p.$('#app .progc')) && !!(await p.$('#app .luchac .v5lbar i')), 'en Hoy un solo sistema: el escudo de Mi lucha con su barra, sin el rango');
-  ok(hl && /bronce\.png/.test(hl.img) && /bronce\s*→\s*plata: 8 de 30 días/i.test(hl.t) && !/pureza|Impureza/i.test(hl.t), 'Mi lucha en Hoy con el escudo y la cuenta, sin nombrar el vicio (' + (hl && hl.t.replace(/\s+/g, ' ')) + ')');
+  ok(hl && /bronce\.png/.test(hl.img) && /Próxima medalla: 30 días · 8 de 30/i.test(hl.t.replace(/\s+/g, ' ')) && !/pureza|Impureza/i.test(hl.t), 'Mi lucha en Hoy con el escudo y la cuenta, sin nombrar el vicio (' + (hl && hl.t.replace(/\s+/g, ' ')) + ')');
   await p.context().close();
 
   await b.close();

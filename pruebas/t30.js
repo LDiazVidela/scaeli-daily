@@ -33,10 +33,12 @@ const { chromium } = require('playwright');
   // Rango
   await p.evaluate(([K]) => { const s = JSON.parse(localStorage.getItem(K)); const pad = n => String(n).padStart(2, '0'); const f = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); for (let i = 0; i < 30; i++) { const d = new Date(); d.setDate(d.getDate() - i); s['daily_days/' + f(d)] = { m: 1, r: 1, rn: 1, t: Date.now() }; } localStorage.setItem(K, JSON.stringify(s)); }, [K]);
   await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); t = await p.evaluate(() => document.querySelector('.rangoc').innerText.replace(/\s+/g, ' '));
-  ok(/Diamante I\b/.test(t) && /540 puntos/.test(t) && /faltan 50 puntos para Celestial III/.test(t), 'rango Diamante I con 540 (desde la 2.0 siguen Celestial y Glorioso, que hasta 2.9 era Divino): ' + t.replace(/\n/g, ' | ').slice(0, 120));
+  // 2.51: una sola escalera por puntos (lo que rezás suma); 30 días de mañana + Rosario
+  const pt = t => +((t.match(/([\d.]+) puntos/) || [])[1] || '-1').replace(/\./g, ''); const p30 = pt(t);
+  ok(p30 > 0 && /Tu rango/i.test(t) && !/perseverancia|Últimos 30 días/i.test(t), '2.51: un solo rango, ' + p30 + ' puntos: ' + t.slice(0, 120));
   await p.evaluate(([K]) => { const s = JSON.parse(localStorage.getItem(K)); Object.keys(s).filter(k => k.startsWith('daily_days/')).sort().slice(0, 20).forEach(k => delete s[k]); localStorage.setItem(K, JSON.stringify(s)); }, [K]);
   await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500); t = await p.evaluate(() => document.querySelector('.rangoc').innerText.replace(/\s+/g, ' '));
-  ok(/Plata II\b/.test(t) && /180 puntos/.test(t) && /faltan 10 puntos para\s+Plata I\b/.test(t), '10 días + racha 10 + 10 rosarios = 180, Plata II: ' + t.replace(/\n/g, ' | ').slice(0, 160));
+  ok(pt(t) < p30 && /Te faltan/.test(t), 'con menos días, menos puntos: ' + pt(t));
   ok(await p.$('.rangoc img.escudo') !== null, 'insignia del rango');
   // Ranking de grupos
   await A('grupo'); await A('gEjemplo', null, 1500); await A('gTab','hoy',300);   /* 2.14: el grupo abre en el chat */ t = await SH(); ok(/Constancia de los grupos/i.test(t) && /de 7 grupos/.test(t) && /Los de la parroquia \(tu grupo\)/.test(t), 'ranking de grupos (2.10: «Constancia de los grupos») con el mío: ' + t.slice(t.indexOf('Constancia de los grupos'), t.indexOf('Constancia de los grupos') + 400).replace(/\n/g, ' | '));

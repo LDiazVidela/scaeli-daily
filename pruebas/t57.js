@@ -24,9 +24,9 @@ const { chromium } = require('playwright');
   await p.close();
   // 3) Hoy a medida de antes: igual aparece Mi lucha y la vida; sin marco ni chip; sin calendario
   p = await nueva(); await entrar(p, { 'daily_settings/profile': { hoyW: ['santo'] } });
-  const hoy = await APP(p); ok(/Mi lucha/i.test(hoy) && /Tienda: premios|Sin corazones/.test(hoy), 'Hoy con widgets viejos suma Mi lucha y la vida');
+  const hoy = await APP(p); ok(/Mi lucha/i.test(hoy) && !!(await p.$('#app .rgh .rgcor')), 'Hoy con widgets viejos suma Mi lucha, y los corazones van junto al rango (2.51)');
   ok(await p.$('.nvchip') === null && !(await p.$eval('.hero2', e => /\bt\d\b/.test(e.className))), 'sin chip de nivel ni marco de color');
-  ok(!/Nivel \d+ · /.test(hoy) && !/Tu rango/i.test(hoy) && !!(await p.$('#app .luchac')), '2.49: en Hoy, un solo sistema (Mi lucha), sin el rango');
+  ok(!/Nivel \d+ · /.test(hoy) && (hoy.match(/Tu rango/gi) || []).length === 1 && (await p.$$('#app .card.rgh')).length === 1, '2.51: en Hoy, un solo rango');
   const hx = await p.$eval('.hero2 .pjbtn', e => { const r = e.getBoundingClientRect(), h = e.parentElement.getBoundingClientRect(); return Math.abs((r.left + r.width / 2) - (h.left + h.width / 2)); }); ok(hx < 6, 'el personaje está centrado (' + hx.toFixed(1) + 'px)');
   await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(700); ok(!/Mi lucha/.test(await APP(p)), 'Mi lucha ya no está en Yo');
   await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(700); ok(!/Google Calendar/i.test(await APP(p)), 'sin calendario en Día');

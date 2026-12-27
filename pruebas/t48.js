@@ -41,7 +41,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await A(p, 'cerrar'); await p.reload(); await p.waitForTimeout(1500);
   await A(p, 'exConf'); s = await p.evaluate(() => window.DAILY.get().sheet); t = await SH(p);
   ok(s.modo === 'man' && await p.$('#sheet [data-a="confModo"][data-p="man"][aria-pressed="true"]'), 'al volver a entrar, sigue por Mandamientos');
-  ok(/Tenés una hoja empezada: 3 cosas anotadas/.test(t) && /Seguir el examen/.test(t), 'avisa que hay una hoja empezada');
+  ok(/Tenés una hoja de hoy: 3 cosas anotadas/.test(t) && /Empezar una nueva/.test(t) && /Seguir el examen/.test(t), 'avisa que hay una hoja empezada (2.51: de qué día es, y se puede empezar una nueva)');
   await A(p, 'confModo', 'vida'); await A(p, 'hojaVer'); t = await SH(p);
   ok(/Primer mandamiento/.test(t) && /Tercer mandamiento/.test(t) && /Me cuesta perdonar a mi hermano/.test(t) && /hace 4 semanas/.test(t), 'aunque cambie a «Mi vida», la hoja junta lo marcado por Mandamientos');
 

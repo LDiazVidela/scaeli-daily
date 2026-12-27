@@ -34,8 +34,8 @@ const { chromium } = require('playwright');
   await p.fill('form[data-f="habito"] input','No quejarme'); await p.press('form[data-f="habito"] input','Enter'); await p.waitForTimeout(300);
   console.log('S3'); const hid=await p.$eval('[data-a="habMas"]',e=>e.dataset.p); await A('habMas',hid); await A('habMas',hid); await A('deshacer'); await A('habEd',hid); await A('habAj',hid+'|m|1');
   const hb=(await p.evaluate(()=>window.DAILY.get().days))[k].hb[hid]; ok(hb.p===1&&hb.m===1,'habito '+JSON.stringify(hb));
-  await p.fill('form[data-f="prop"] input[name="t"]','Llamar'); await p.fill('form[data-f="prop"] input[name="hr"]','18:30'); await p.click('form[data-f="prop"] button[type="submit"]'); await p.waitForTimeout(300);
-  console.log('S4'); ok((await p.textContent('#app')).includes('18:30'),'tarea con hora');
+  // 2.51: la app ya no tiene tareas
+  console.log('S4'); ok(!(await p.$('form[data-f="prop"]'))&&!/Agregar tarea/.test(await p.textContent('#app')),'2.51: sin tareas en Día');
   ok(!/Google Calendar/i.test(await p.textContent('#app')),'2.20: sin calendario en Día');
   // exportar e importar
   await p.evaluate(()=>window.DAILY.ir('mas'));

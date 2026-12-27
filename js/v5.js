@@ -35,7 +35,7 @@ export const sinMovimiento = () => { try { return matchMedia("(prefers-reduced-m
 export function vibrar(tipo) {
   if (!vibraOn()) return;
   try { const h = plugin("Haptics"); if (h) { if (tipo === "exito" || tipo === "error") h.notification({ type: tipo === "exito" ? "SUCCESS" : "ERROR" }); else if (tipo === "seleccion") h.selectionChanged(); else h.impact({ style: "LIGHT" }); return; } } catch (e) {}
-  try { if (navigator.vibrate) navigator.vibrate(VIBRA[tipo] || 10); } catch (e) {}
+  try { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; if (navigator.vibrate) navigator.vibrate(VIBRA[tipo] || 10); } catch (e) {}   // 2.51: sin tocar la pantalla todavía (un festejo al abrir) no se vibra
 }
 export function vibrarSet(on) { lsSet("daily_vibrar", on ? "1" : "0"); if (on) vibrar("seleccion"); }
 export function festejosSet(on) { lsSet("daily_festejos", on ? "1" : "0"); }

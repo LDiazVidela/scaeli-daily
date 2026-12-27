@@ -23,14 +23,15 @@ const { chromium } = require('playwright');
   const sembrar = async (n) => { await p.evaluate(([K, n]) => { const s = JSON.parse(localStorage.getItem(K) || '{}'); Object.keys(s).filter(k => k.startsWith('daily_days/')).forEach(k => delete s[k]); const pad = x => String(x).padStart(2, '0'); const f = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); s['daily_days/' + f(d)] = { m: 1, r: 1, rn: 1, t: Date.now() }; } localStorage.setItem(K, JSON.stringify(s)); }, [K, n]);
     await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('yo')); await p.waitForTimeout(500);
     return p.evaluate(() => { const c = document.querySelector('.rangoc'); return { t: c.innerText.replace(/\s+/g, ' '), on: c.querySelectorAll('.rgtop .rgd i.on').length, esc: c.querySelectorAll('.rgesc span').length, yo: (c.querySelector('.rgesc span.yo') || {}).innerText, img: (c.querySelector('.rgtop img.escudo') || {}).src || '', nat: (c.querySelector('.rgtop img.escudo') || {}).naturalWidth, faltan: c.querySelectorAll('.rgesc span.falta').length }; }); };
-  let r = await sembrar(30);
-  ok(/Diamante I\b/.test(r.t) && /\b540 puntos/.test(r.t) && /faltan 50 puntos para Celestial III/.test(r.t) && r.on === 3 && r.yo === 'Diamante' && r.faltan === 2, '30 días: Diamante I, 540, tres puntitos: ' + JSON.stringify(r).slice(0, 220));
-  ok(r.esc === 8 && /assets\/rangos\/diamante\.png$/.test(r.img) && r.nat === 64, 'escalera de ocho e insignia de PixelLab: ' + r.esc + ' ' + r.img.slice(-30) + ' ' + r.nat);
-  r = await sembrar(40); ok(/Celestial III\b/.test(r.t) && /\b590 puntos/.test(r.t) && r.on === 1 && r.yo === 'Celestial', 'racha de 40: Celestial III con 590 y un puntito: ' + r.t.slice(0, 120));
-  r = await sembrar(68); ok(/Celestial I\b/.test(r.t) && /\b730 puntos/.test(r.t) && r.on === 3, 'racha de 68: Celestial I con 730: ' + r.t.slice(0, 120));
-  r = await sembrar(110); ok(/Glorioso I\b/.test(r.t) && !/Divino/.test(r.t) && /\b940 puntos/.test(r.t) && /rango más alto/.test(r.t) && r.on === 3 && r.faltan === 0 && /divino\.png$/.test(r.img), 'racha de 110: Glorioso I (el dibujo sigue siendo divino.png) con 940, el más alto: ' + r.t.slice(0, 140));
-  r = await sembrar(400); ok(/\b940 puntos/.test(r.t), 'tope de 940 aunque la racha siga: ' + r.t.slice(0, 90));
-  r = await sembrar(10); ok(/Plata II\b/.test(r.t) && /\b180 puntos/.test(r.t) && r.on === 2, 'los rangos de antes no cambian (10 días = Plata II, 180): ' + r.t.slice(0, 100));
+  // 2.51: un solo rango (la misma escalera que en Hoy): ocho escalones por puntos totales, sin «de perseverancia» ni «últimos 30 días»
+  const U = [0, 300, 1000, 2500, 5000, 9000, 15000, 25000], N = ['Hierro', 'Bronce', 'Plata', 'Oro', 'Platino', 'Diamante', 'Celestial', 'Glorioso'];
+  const pts = r => +((r.t.match(/([\d.]+) puntos/) || [])[1] || '-1').replace(/\./g, '');
+  const esper = n => { let i = 0; while (i + 1 < U.length && n >= U[i + 1]) i++; return N[i]; };
+  let r = await sembrar(30); const p30 = pts(r);
+  ok(p30 > 0 && r.yo === esper(p30) && new RegExp('Tu rango ' + esper(p30), 'i').test(r.t) && !/perseverancia|Últimos 30 días/i.test(r.t), '30 días: ' + p30 + ' puntos = ' + esper(p30) + ': ' + JSON.stringify(r).slice(0, 220));
+  ok(r.esc === 8 && new RegExp('assets/rangos/' + esper(p30).toLowerCase() + '\\.png$').test(r.img) && r.nat === 64 && r.on === 0, 'escalera de ocho e insignia de PixelLab, sin puntitos: ' + r.esc + ' ' + r.img.slice(-30) + ' ' + r.nat);
+  r = await sembrar(110); const p110 = pts(r); ok(p110 > p30 && r.yo === esper(p110), 'con más días, más puntos: ' + p110 + ' = ' + esper(p110));
+  r = await sembrar(10); const p10 = pts(r); ok(p10 < p30 && r.yo === esper(p10) && /Te faltan/.test(r.t), '10 días: ' + p10 + ' = ' + esper(p10));
   // Portadas propias (los caminos guiados son de Scaeli+: se activa el gancho de prueba solo para mirar la portada)
   await p.evaluate(() => localStorage.setItem('daily_plus_prueba', '1'));
   for (const [view, extra, nom] of [['libros', {}, 'biblioteca'], ['donar', {}, 'donar'], ['grupo', {}, 'grupo'], ['camino', {}, 'plus_adviento'], ['camino', { p: 'navidad' }, 'camino']]) {

@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   // 2) pestañas
   await A(p, 'tiendaTab', 'fon', 500); ok((await p.$$('#sheet .tcard .tvit.fon')).length >= 9, 'Fondos: se ven los fondos con su imagen');
   await A(p, 'tiendaTab', 'rez', 500); ok((await p.$$('#sheet .tcard')).length >= 19, 'Rezar: rosarios y colores');
-  await A(p, 'tiendaTab', 'vida', 500); ok(/Vela votiva/.test(await SH(p)), 'Corazones: velas y agua bendita');
+  await A(p, 'tiendaTab', 'prot', 500); ok(/Protector de rango/.test(await SH(p)) && !/Vela votiva/.test(await SH(p)), '2.51: Protector de rango (los corazones ya no se venden)');
   await A(p, 'tiendaTab', 'prem', 500); await A(p, 'premIdea', '0', 600); ok((((await LS(p))['daily_settings/profile'] || {}).prem || []).length === 1, 'una idea de premio se agrega con un toque');
   // 3) comprar un fondo con monedas
   await A(p, 'tiendaComprar', 'fon:fon_jardin', 700); const it = ((await LS(p))['daily_settings/premios'] || {}).items || []; ok(it.includes('fon:fon_jardin'), 'el fondo se compra con monedas');

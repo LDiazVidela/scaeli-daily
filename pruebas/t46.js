@@ -87,6 +87,6 @@ const { chromium } = require('playwright'); const path = require('path');
 
   // 7) «Glorioso»: cambia el nombre, no el dibujo
   const esc = await p.$$eval('#app .rgesc span', L => L.map(x => [x.textContent.trim(), x.querySelector('img').getAttribute('src')]));
-  ok(esc.length === 8 && esc[7][0] === 'Glorioso' && /divino\.png$/.test(esc[7][1]) && !/Divino/.test(await APP()) && /de Hierro a Glorioso/.test(await APP()), 'el octavo rango se llama Glorioso (dibujo: divino.png)');
+  ok(esc.length === 8 && esc[7][0] === 'Glorioso' && /divino\.png$/.test(esc[7][1]) && !/Divino/.test(await APP()) && await p.$('#app .rgesc[aria-label$="Glorioso"]'), 'el octavo rango se llama Glorioso (dibujo: divino.png)');
 
   console.log(errs.concat(fails).join('\n') || 'T46 OK'); await b.close(); process.exit(errs.length || fails.length ? 1 : 0); })();

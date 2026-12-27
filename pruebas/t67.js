@@ -29,9 +29,9 @@ const { chromium } = require('playwright');
   await p.evaluate(() => window.DAILY.ir('hoy')); await p.waitForTimeout(600);
   ok(!(await p.$('#app .misc')), '2.49: las misiones especiales (puntos del rango) ya no van en Hoy; están en «Tu rango»');
   await A(p, 'comoFunciona', null, 700);
-  { const tx = await p.evaluate(() => document.querySelector('#sheet').textContent); const pts = +((tx.match(/(\d+) puntos en los últimos 30 días/) || [])[1] || 0); const hechas = (await p.$$('#sheet .misf.ok')).length;
-    ok(hechas >= 1 && pts - 20 * hechas >= 159 && pts - 20 * hechas <= 200, 'las misiones cumplidas suman al rango: ' + pts + ' con ' + hechas + ' cumplidas'); } const c = await p.evaluate(() => document.querySelector('#sheet').textContent);
-  ok(/Cómo sumás puntos/.test(c) && /\+20 por cada misión especial/.test(c) && /Misiones especiales de la semana/.test(c), 'Tu rango explica los puntos y muestra las misiones'); await A(p, 'cerrar');
+  { const tx = await p.evaluate(() => document.querySelector('#sheet').textContent); const pts = +((tx.match(/([\d.]+) puntos ·/) || [])[1] || '0').replace(/\./g, ''); const hechas = (await p.$$('#sheet .misf.ok')).length;
+    ok(hechas >= 1 && pts >= 20 * hechas, 'las misiones cumplidas suman al rango: ' + pts + ' con ' + hechas + ' cumplidas'); } const c = await p.evaluate(() => document.querySelector('#sheet').textContent);
+  ok(/Qué suma/i.test(c) && /Cada misión especial de la semana\+20/.test(c) && /Misiones especiales de la semana/.test(c), 'Tu rango explica los puntos y muestra las misiones'); await A(p, 'cerrar');
   // tildes en Rezar
   await p.evaluate(() => window.DAILY.ir('rezar')); await p.waitForTimeout(700);
   const h = await p.$$eval('#app .cov.hecho', l => l.map(e => e.dataset.a)); ok(['oraciones', 'santoral', 'rosario', 'evangelio'].every(k => h.includes(k)), 'tienen tilde (2.49: sin La Misa en Rezar) las oraciones, el santoral, el Rosario y el Evangelio: ' + h);
