@@ -32,6 +32,8 @@
 <link rel="stylesheet" href="css/componentes.css">
 <link rel="stylesheet" href="css/v5-tipos.css">
 <link rel="stylesheet" href="css/v5.css">
+<!-- 2.52: la compu (desde 900 px). Todo está dentro de un @media: en el celular no cambia nada -->
+<link rel="stylesheet" href="css/v6-ancho.css">
 <script>/* el modo antes de pintar: pergamino salvo que se haya elegido el negro */ try{var t=localStorage.getItem("daily_theme");if(t==="dark")document.documentElement.setAttribute("data-modo","negro");else document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 </head>
 <body>
@@ -39,11 +41,14 @@
 <div class="wrap" id="app"></div>
 
 <nav class="nav" id="nav" aria-label="Secciones" hidden><div class="in">
+  <!-- 2.52: en la compu la barra pasa a la izquierda, con la marca arriba y tres accesos más abajo (en el celular no se ven) -->
+  <div class="navmarca" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="40" height="40"><span><b>Scaeli</b> Daily</span></div>
   <!-- 2.49: cuatro pestañas con íconos pixel de PixelLab (a Grupo se entra desde Hoy y desde Yo) -->
   <button data-view="hoy" aria-label="Hoy"><img class="px" src="assets/iconos/hoy.png" width="32" height="32" alt=""><span>Hoy</span></button>
   <button data-view="rezar" aria-label="Rezar"><img class="px" src="assets/iconos/rezar.png" width="32" height="32" alt=""><span>Rezar</span></button>
   <button data-view="dia" aria-label="Día"><img class="px" src="assets/iconos/dia.png" width="32" height="32" alt=""><span>Día</span></button>
   <button data-view="yo" aria-label="Yo"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><span>Yo</span></button>
+  <div class="navmas"><button data-a="irGrupo" aria-label="Grupo"><img class="px" src="assets/iconos/grupo.png" width="32" height="32" alt=""><span>Grupo</span></button><button data-a="tienda" aria-label="Tienda"><img class="px" src="assets/iconos/tienda.png" width="32" height="32" alt=""><span>Tienda</span></button><button data-view="mas" aria-label="Ajustes"><img class="px" src="assets/iconos/ajustes.png" width="32" height="32" alt=""><span>Ajustes</span></button></div>
 
 </div></nav>
 

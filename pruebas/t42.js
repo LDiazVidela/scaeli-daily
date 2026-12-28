@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   const T = () => p.evaluate(() => document.querySelector('#app').innerText);
   const app = fs.readFileSync(__dirname + '/../js/app.js', 'utf8'), sw = fs.readFileSync(__dirname + '/../sw.js', 'utf8'), fb = fs.readFileSync(__dirname + '/../js/firebase.js', 'utf8');
   // 1 · la barra: Hoy, Rezar, Grupo, Día, Yo
-  const nav = await p.evaluate(() => [...document.querySelectorAll('#nav button')].map(x => x.dataset.view).join(','));
+  const nav = await p.evaluate(() => [...document.querySelectorAll('#nav button')].filter(x => x.offsetParent).map(x => x.dataset.view).join(','));
   ok(nav === 'hoy,rezar,dia,yo', 'barra (2.49, cuatro pestañas): ' + nav);
   await p.evaluate(() => window.DAILY.ACC.irGrupo());   /* 2.49: Grupo ya no es pestaña */ await p.waitForTimeout(600); let t = await T();
   ok(await p.evaluate(() => window.DAILY.get().view === 'grupo') && /grupo/i.test(t) && await p.$('#app [data-a="grupo"]'), 'sin grupo: la pantalla invita a crear o unirse');

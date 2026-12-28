@@ -1,0 +1,66 @@
+/* ════ 2.52 · la compu (Lorenzo, 27/12: «hoy en la compu se ve como un teléfono angosto en el medio») ════
+   Desde 900 px: la barra de abajo pasa a ser una barra lateral a la izquierda y el contenido usa el ancho.
+   Hoy, Día y Yo van en dos columnas (las arma js/app.js solo con la pantalla ancha: .ancols > .ancol.izq / .ancol.der);
+   Rezar y Ajustes, en grilla. Las hojas se abren como una ventana en el centro.
+   En el celular no cambia nada: todo lo de abajo está dentro del @media, salvo esconder las dos piezas que solo existen en la compu. */
+.nav .navmarca,.nav .navmas{display:none}
+
+@media (min-width:900px){
+  :root{--lado:248px;--ancho-max:1120px;--hoja-w:min(720px,calc(100vw - var(--lado) - 64px))}
+  body{padding:32px 40px 56px calc(var(--lado) + 40px)!important}
+  body.sinnav,body.enfoque{padding-left:40px!important}
+  .wrap{max-width:var(--ancho-max)!important;margin:0 auto!important}
+
+  /* ── la barra lateral ── */
+  .nav{top:0;right:auto;bottom:0;left:0;width:var(--lado);padding:28px 16px 24px!important;display:flex;flex-direction:column;
+    background:var(--superficie)!important;border-top:0!important;border-right:1px solid var(--borde);overflow-y:auto}
+  .nav .in{max-width:none!important;height:auto!important;margin:0!important;display:flex!important;flex-direction:column;align-items:stretch;gap:4px}
+  .nav .navmarca{display:flex;align-items:center;gap:12px;padding:0 12px 26px}
+  .nav .navmarca img{width:40px;height:40px;border-radius:10px;flex:none}
+  .nav .navmarca span{font:var(--titulo-seccion);color:var(--texto);white-space:nowrap}
+  .nav .navmarca b{color:var(--oro-texto);font-weight:inherit}
+  .nav .in button,.nav .in button[aria-current="page"]{flex-direction:row!important;justify-content:flex-start!important;gap:14px!important;
+    height:52px!important;width:100%!important;padding:0 14px!important;border-radius:var(--radio-12)!important}
+  .nav .in button span{font:var(--destacado)!important;font-size:16px!important}
+  .nav .in button:hover{background:var(--superficie-alta)!important}
+  .nav .in button[aria-current="page"]{background:var(--superficie-alta)!important;box-shadow:inset 3px 0 0 var(--oro-texto)}
+  .nav .navmas{display:flex;flex-direction:column;gap:4px;margin-top:18px;padding-top:18px;border-top:1px solid var(--borde)}
+  .nav .navmas button img.px{opacity:.7}
+
+  /* ── las columnas ── */
+  .ancols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--espacio-24) 32px;align-items:start}
+  .ancol{display:flex;flex-direction:column;gap:var(--espacio-24);min-width:0}
+  body[data-vista="yo"] .ancols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body[data-vista="dia"] .ancols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  /* Hoy: a la izquierda el personaje, el rango y los corazones; a la derecha la oración y los accesos */
+
+  /* ── Rezar: las filas que en el celular se deslizan, en grilla ── */
+  body[data-vista="rezar"] .carr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px!important;overflow:visible!important;margin:0!important;padding:0!important;scroll-snap-type:none!important}
+  body[data-vista="rezar"] .carr .cov.mini{width:auto!important;min-width:0!important;flex:none!important}
+  body[data-vista="rezar"] .covers .cov.w.dest{max-height:340px}
+
+  /* ── Ajustes: las tarjetas en dos columnas ── */
+  body[data-vista="mas"] .wrap{display:block!important;column-count:2;column-gap:32px}
+  body[data-vista="mas"] .wrap > *{break-inside:avoid;margin-bottom:var(--espacio-24)}
+  body[data-vista="mas"] .wrap > .subtop{column-span:all}
+
+  /* ── las hojas: una ventana en el centro (las de pantalla completa siguen ocupando todo) ── */
+  .sheet{left:calc(var(--lado) + (100vw - var(--lado) - var(--hoja-w)) / 2)!important;right:auto!important;width:var(--hoja-w)!important;
+    top:4vh;bottom:4vh!important;height:auto!important;max-height:none!important;border-radius:var(--radio-24)!important;
+    padding-left:28px!important;padding-right:28px!important;padding-bottom:20px!important;box-shadow:0 24px 80px rgba(0,0,0,.28)!important}
+  .sheet.short{top:auto;max-height:88vh!important}
+  .sheet:not(.full)::before{display:none}
+  .sheet .in{max-width:none!important}
+  .sheet .rgtiles:not(.uno){grid-template-columns:repeat(3,minmax(0,1fr))}   /* «Qué suma»: de a tres en la ventana ancha */
+  .sheet.full{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;border-radius:0!important;box-shadow:none!important;padding-left:40px!important;padding-right:40px!important}
+  .sheet.full .in{max-width:760px!important}
+  body.sinnav .sheet:not(.full){left:calc((100vw - var(--hoja-w)) / 2)!important}
+
+  /* ── lo que flota abajo, centrado en el contenido y no en toda la pantalla ── */
+  .toast{left:calc(var(--lado) + (100vw - var(--lado)) / 2)!important;bottom:32px!important}
+  .toast.con-deshacer{left:calc(var(--lado) + 24px)!important;right:24px!important}
+  body.sinnav .toast{left:50%!important}
+  .aviso-nueva{left:calc(var(--lado) + 24px)!important;bottom:32px!important}
+  .timerpill{left:calc(var(--lado) + (100vw - var(--lado)) / 2)!important;bottom:32px!important}
+  .muschip{bottom:32px!important}
+}

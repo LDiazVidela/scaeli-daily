@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   const LS = async () => p.evaluate(() => JSON.parse(localStorage.getItem('scaeli-daily-local') || '{}'));
   const K = 'scaeli-daily-local';
   // Barra flotante con las cinco secciones y su nombre a la vista
-  const nav = await p.evaluate(() => { const n = document.querySelector('#nav .in'), B = [...n.querySelectorAll('button')]; return { h: Math.round(n.getBoundingClientRect().height), n: B.length, vis: B.every(x => getComputedStyle(x.querySelector('span')).display !== 'none'), act: B.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.innerText.trim()).join() }; });
+  const nav = await p.evaluate(() => { const n = document.querySelector('#nav .in'), B = [...n.querySelectorAll('button')].filter(x => x.offsetParent);   /* 2.52: los accesos de la barra lateral de la compu no se ven en el celular */ return { h: Math.round(n.getBoundingClientRect().height), n: B.length, vis: B.every(x => getComputedStyle(x.querySelector('span')).display !== 'none'), act: B.filter(x => x.getAttribute('aria-current') === 'page').map(x => x.innerText.trim()).join() }; });
   ok(nav.h >= 56 && nav.n === 4 && nav.vis && nav.act === 'Hoy', 'barra inferior: ' + JSON.stringify(nav));
   // Rangos: 30 días perfectos = 540 = Diamante I, y ya no es el más alto
   const sembrar = async (n) => { await p.evaluate(([K, n]) => { const s = JSON.parse(localStorage.getItem(K) || '{}'); Object.keys(s).filter(k => k.startsWith('daily_days/')).forEach(k => delete s[k]); const pad = x => String(x).padStart(2, '0'); const f = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); for (let i = 0; i < n; i++) { const d = new Date(); d.setDate(d.getDate() - i); s['daily_days/' + f(d)] = { m: 1, r: 1, rn: 1, t: Date.now() }; } localStorage.setItem(K, JSON.stringify(s)); }, [K, n]);
@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
   await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(500); ok(await p.evaluate(() => document.documentElement.getAttribute('data-modo')) === 'negro' && await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(11, 11, 13)', 'modo negro desde Ajustes (2.49)');
   await p.click('.swt[data-a="tema"]'); await p.waitForTimeout(400);
   // Lo que se instala
-  const sw = await p.evaluate(() => fetch('sw.js').then(r => r.text())); ok(/scaeli-daily-v(3[4-9]|[4-9][0-9])/.test(sw) && /data\/retiros\.js/.test(sw) && /js\/audio\.js/.test(sw) && /assets\/cartas\//.test(sw) && /css\/v2\.css/.test(sw) && /assets\/rangos\//.test(sw) && /"biblioteca","donar","grupo","camino"/.test(sw), 'el service worker guarda lo nuevo');
+  const sw = await p.evaluate(() => fetch('sw.js').then(r => r.text())); ok(/scaeli-daily-v(3[4-9]|[4-9][0-9]|[1-9][0-9]{2})/.test(sw) && /data\/retiros\.js/.test(sw) && /js\/audio\.js/.test(sw) && /assets\/cartas\//.test(sw) && /css\/v2\.css/.test(sw) && /assets\/rangos\//.test(sw) && /"biblioteca","donar","grupo","camino"/.test(sw), 'el service worker guarda lo nuevo');
   const mf = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json())); ok(mf.theme_color === '#F4ECD8' && mf.background_color === '#F4ECD8', 'manifest en pergamino (2.49)');
   { const vf = (require('fs').readFileSync(__dirname + '/../js/app.js', 'utf8').match(/VERSION="([\d.]+)"/) || [])[1];
     ok(vf && await p.evaluate(() => import('./js/app.js').then(m => m.VERSION)) === vf, 'versión ' + vf); }

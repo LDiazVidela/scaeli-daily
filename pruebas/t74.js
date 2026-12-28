@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
   let p = await nueva(); await entrar(p, { 'daily_settings/profile': { sx: 'f', cara: 'rubor', prenda: 'monaguillo' }, 'daily_settings/rutina': { diarias: [{ id: 'd1', t: 'Ángelus' }], habitos: [{ id: 'h1', t: 'Rezar antes de comer' }] }, 'daily_days/2026-12-26': { dd: { d1: 1 } } });
   const modo = await p.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), mo: document.documentElement.getAttribute('data-modo'), bg: getComputedStyle(document.body).backgroundColor }));
   ok(modo.th === 'light' && !modo.mo && modo.bg === 'rgb(244, 236, 216)', 'sin elegir nada, el modo pergamino (' + JSON.stringify(modo) + ')');
-  const nav = await p.evaluate(() => { const B = [...document.querySelectorAll('.nav button')]; return { v: B.map(x => x.dataset.view).join(','), px: B.every(x => x.querySelector('img.px[src*="assets/iconos/"]')), alto: Math.round(document.querySelector('.nav .in').getBoundingClientRect().height), txt: B.map(x => x.innerText.trim()).join(',') }; });
+  const nav = await p.evaluate(() => { const B = [...document.querySelectorAll('.nav button')].filter(x => x.offsetParent); return { v: B.map(x => x.dataset.view).join(','), px: B.every(x => x.querySelector('img.px[src*="assets/iconos/"]')), alto: Math.round(document.querySelector('.nav .in').getBoundingClientRect().height), txt: B.map(x => x.innerText.trim()).join(',') }; });
   ok(nav.v === 'hoy,rezar,dia,yo' && nav.px && nav.txt === 'Hoy,Rezar,Día,Yo', 'cuatro pestañas con íconos pixel y su palabra (' + nav.v + ')');
   ok(nav.alto >= 56 && nav.alto <= 64, 'la barra mide entre 56 y 64 (' + nav.alto + ')');
   // 2 · la racha cuenta las diarias propias

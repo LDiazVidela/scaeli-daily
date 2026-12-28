@@ -26,7 +26,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.51";
+export const VERSION="2.52";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -2670,6 +2670,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.52",["En la compu, Daily tiene su propio diseño: barra a la izquierda y Hoy en dos columnas.","Tu personaje, tu rango, tus monedas y lo que compraste se ven igual en el celular y en la compu.","Si usaste Daily sin cuenta, al entrar podés pasar todo a tu cuenta."]],
   ["2.51",["Un solo rango: todo lo que rezás y hacés suma, y cada rango trae un premio.","Tus corazones están en Hoy: se pierden si no entrás y se recuperan rezando.","Protectores de rango, solo con monedas, y una ayuda de cómo se ganan.","Mi lucha ahora da medallas que suman a tu rango.","Sin tareas: Día queda más simple."]],
   ["2.50",["En tu grupo te ven con la ropa y el pelo que tenés puestos ahora.","Tu personaje ya no salta al cambiar de ropa o de estado de vida.","El pelo con ondas toma bien todos los colores."]],
   ["2.49",["Daily estrena diseño: pergamino y, si preferís, el modo negro en Ajustes.","Cuatro pestañas: Hoy, Rezar, Día y Yo. A tu grupo entrás desde Hoy o desde Yo.","Mi lucha con escudos nuevos, de hierro a vicio dominado, y tres misiones por día para subir.","Las Horas te muestran la que toca; a la noche, Completas.","Tu racha cuenta también tus diarias, la Misa, la Lectio y la adoración."]],
@@ -3206,9 +3207,9 @@ function rgPct(C,rg){ return rg.sig!=null?Math.max(3,Math.min(100,Math.round((C.
 const faltaTxt=(C,rg)=>rg.sig!=null?'Te '+(rg.sig-C.pts===1?'falta 1 punto':'faltan '+(rg.sig-C.pts).toLocaleString("es-AR")+' puntos')+' para '+esc(rg.sigN):'Llegaste al rango más alto';
 function rangoHoyHTML(){ if(sobrio()) return ''; const C=rgCalc(), rg=rangoDe(C.pts), V=vida2(), pct=rgPct(C,rg), sug=rgSugerencias().slice(0,2), ay=addDays(hoy(),-1);
   return '<button class="card rgh" data-a="rango" aria-label="Tu rango: '+esc(rg.n)+'. Cómo se sube">'+insignia(rg,64)+
-   '<span class="n"><span class="eyebrow">Tu rango</span><b>'+esc(rg.n)+'</b><span class="bar v5lbar" aria-hidden="true"><i data-k="rango" data-a="'+pct+'" style="width:'+pct+'%"></i></span><small>'+faltaTxt(C,rg)+'</small>'+
+   '<span class="n"><span class="eyebrow">Tu rango</span><b>'+esc(rg.n)+'</b>'+corazonesHTML(V,"rgarriba")+'<span class="bar v5lbar" aria-hidden="true"><i data-k="rango" data-a="'+pct+'" style="width:'+pct+'%"></i></span><small>'+faltaTxt(C,rg)+'</small>'+
    (sug.length?'<small class="rgsube">Para subir hoy: '+sug.map(s=>esc(s[0])+' <b>+'+s[1]+'</b>').join(' · ')+'</small>':'<small class="rgsube">Hoy ya sumaste '+xpDia(hoy())+' puntos</small>')+'</span>'+
-   '<span class="rgpie">'+corazonesHTML(V)+'<small>'+(V.c>=V.max?'Corazones llenos':V.c+' de '+V.max+' · se recuperan rezando')+(C.usados.includes(ay)?' · tu protector cuidó tu rango ayer':'')+'</small></span></button>'; }
+   '<span class="rgpie">'+/* 2.52: los corazones subieron, junto al nombre del rango; abajo queda la leyenda */'<small>'+(V.c>=V.max?'Corazones llenos':V.c+' de '+V.max+' · se recuperan rezando')+(C.usados.includes(ay)?' · tu protector cuidó tu rango ayer':'')+'</small></span></button>'; }
 /* el personaje pierde el color de a poco (con 0 corazones queda gris) y te lo dice con cariño */
 function extranioHTML(){ if(sobrio()||!profile) return ''; const V=vida2(); if(V.c>=V.max) return ''; const hoyRezo=rezosDia(dayOf(hoy()))>0;
   const t=hoyRezo?"¡Gracias por volver! Ya tengo más color. Cada oración que rezás me devuelve un corazón.":V.c===0?"¡Te extrañé mucho! Me fui quedando gris mientras no estabas. Rezá algo conmigo y vuelvo a tener color.":"¡Te extrañé!"+(V.fuera>1?" Pasaron "+V.fuera+" días.":"")+" Cada oración que rezás me devuelve un poco de color.";
@@ -3247,10 +3248,17 @@ const SUMA_LISTA=()=>[["rosario","El Rosario","cada uno",XP.r],["evangelio","El 
   ["cruz","La Misa","",XP.misa],["novena","Un día de novena","",XP.nov],["lectio","La Lectio","",XP_EXTRA.lec],["adoracion","La adoración","",XP_EXTRA.ado],["caminos","Un día de un camino o retiro","",XP.cam],
   ["diarias","Cada diaria tuya cumplida","",XP.dd],["horas","Cada hora de la Liturgia","",XP.h],["santo","El santo del día","",XP.s],["habitos","Cada vez que sumás un hábito","",XP.hab],["lucha","Cada día que resistís en Mi lucha","",XP.vic]];
 const filaSuma=x=>'<li><img class="px" src="assets/iconos/'+x[0]+'.png" width="32" height="32" alt=""><span>'+esc(x[1])+(x[2]?' <small>· '+esc(x[2])+'</small>':'')+'</span><b>+'+x[3]+'</b></li>';
+/* 2.52 (Lorenzo: «acomodaría cómo presentamos el qué suma»): en grupos y en fichas de a dos, en vez de una lista larga */
+const SUMA_GRUPOS=(conRango)=>{ const L=SUMA_LISTA(), by=k=>L.find(x=>x[0]===k);
+  return [["Rezando","cada una suma una vez por día",["rosario","evangelio","manana","noche","examen","cruz","novena","lectio","adoracion","caminos"].map(by)],
+    ["Tu día","",["diarias","horas","santo","habitos"].map(by)],
+    [conRango?"Mi lucha y las misiones":"Mi lucha","",[by("lucha")].concat(conRango?[["escudos/plata","Cada medalla de Mi lucha","de 1, 7, 30, 90, 180 y 365 días: desde +10",1500,"hasta +1.500"],["estrella","Cada misión especial de la semana","",20]]:[])]].map(g=>[g[0],g[1],g[2].filter(Boolean)]); };
+const fichaSuma=(x,signo)=>'<li class="rgt'+(signo==="−"?' menos':'')+'"><img class="px" src="assets/'+(x[0].includes("/")?x[0]:"iconos/"+x[0])+'.png" width="32" height="32" alt=""><span class="tl">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</span><b>'+(x[4]||((signo||"+")+x[3]))+'</b></li>';
+const sumaHTML=(conRango)=>SUMA_GRUPOS(conRango).map(g=>'<div class="rgg"><span>'+esc(g[0])+'</span>'+(g[1]?'<small>'+esc(g[1])+'</small>':'')+'</div><ul class="rgtiles">'+g[2].map(x=>fichaSuma(x)).join("")+'</ul>').join("");
 function shMonedas(){ const B=bolsa();
   return shTop("Cómo se ganan las monedas","Rezando y con tus hábitos; nunca con plata")+'<div class="scroll rgsheet">'+
    '<div class="card pad mntop"><img class="px" src="assets/iconos/monedas.png" width="64" height="64" alt=""><div><b>'+monedaHTML(B.monedas)+'</b><small>'+(B.doble?'Con Scaeli+ ganás el doble':'Tus monedas para la Tienda')+'</small></div></div>'+
-   '<div class="card pad"><div class="eyebrow">Cada cosa te da</div><ul class="rglist">'+SUMA_LISTA().map(filaSuma).join("")+'</ul>'+
+   '<div class="card pad rgsuma"><div class="eyebrow">Cada cosa te da</div>'+sumaHTML(false)+
    '<p class="hint" style="margin:10px 0 0">'+(B.doble?'Estos números se duplican mientras tengas Scaeli+. ':'Con Scaeli+, el doble. ')+'Las monedas no se compran con plata. Se gastan en la Tienda: ropa, fondos, rosarios, colores, protectores de rango y tus propios premios.</p></div>'+
    '<button class="primary" data-a="tienda">'+ic("star")+' Ir a la Tienda</button></div>'; }
 shComoFunciona=function(){ if(sheet&&sheet.p==="monedas") return shMonedas();
@@ -3262,15 +3270,13 @@ shComoFunciona=function(){ if(sheet&&sheet.p==="monedas") return shMonedas();
       (pr?'<span class="rgpr"><b>'+(gano?ic("check")+' ':'')+esc(pr[1])+'</b><small>'+esc(pr[2])+'</small>'+acc+'</span>':'<span class="rgpr"><small>Tu primer rango</small></span>')+'</div>'; };
   return shTop("Tu rango","Una sola escalera: lo que hacés suma, lo que dejás de hacer resta")+'<div class="scroll rgsheet">'+
    '<div class="card pad rgtop">'+insignia(rg,128)+'<div class="n"><span class="eyebrow">Hoy sos</span><b class="t-titulo">'+esc(rg.n)+'</b>'+(rg.i>=1?'<small class="rgtit">«'+esc(rg.tit)+'»</small>':'')+'<span class="bar v5lbar" aria-hidden="true"><i data-k="rangoH" data-a="'+pct+'" style="width:'+pct+'%"></i></span><small>'+C.pts.toLocaleString("es-AR")+' puntos · '+faltaTxt(C,rg)+'</small></div></div>'+
+   '<div class="card pad rgsuma"><div class="eyebrow">Qué suma</div>'+sumaHTML(true)+'</div>'+
+   '<div class="card pad rgsuma"><div class="eyebrow">Qué resta</div><ul class="rgtiles uno">'+
+     [["salir","Un día sin entrar a la app","salvo que tengas un protector",RG_RESTA.ausente],["diarias","Cada diaria tuya que quedó sin hacer","",RG_RESTA.diaria],["habitos","Cada caída en un hábito","",RG_RESTA.caida]].map(x=>fichaSuma(x,"−")).join("")+'</ul>'+
+     '<p class="hint" style="margin:10px 0 0">Caer en Mi lucha no resta: la cuenta de días vuelve a 0, pero las medallas quedan.</p></div>'+
+   '<div class="card pad rgesc2"><div class="eyebrow">La escalera y sus premios</div>'+RANGOS.map(fila).join("")+'<p class="hint" style="margin:10px 0 0">Los premios no se compran: se ganan subiendo. Si un día bajás, lo que ganaste sigue siendo tuyo. Rezar es siempre gratis y para todos: nunca se premia con oraciones.</p></div>'+
    '<div class="card pad"><div class="eyebrow">Tus corazones</div>'+corazonesHTML(V,"grande")+'<p class="hint" style="margin:8px 0 0">Perdés un corazón por cada día que no entrás. Cada oración que rezás te devuelve uno; confesarte, todos. No se compran. Sin corazones tu personaje queda gris, y vuelve a tener color en cuanto rezás.</p></div>'+
    '<div class="card pad rgprot"><img class="px" src="assets/iconos/lampara.png" width="32" height="32" alt=""><div class="n"><b>'+(C.prot?'Tenés '+C.prot+(C.prot===1?' protector':' protectores'):'Sin protectores')+'</b><small>Un protector cuida tu rango un día que no entres: ese día no resta. Se compran solo con monedas, '+PROT_PRECIO+' cada uno, hasta '+PROT_MAX+'. No se usan en Mi lucha.'+(C.usados.length?' Usados: '+C.usados.slice(-3).map(f=>f.slice(8)+"/"+f.slice(5,7)).join(", ")+'.':'')+'</small></div><button class="ghost g" data-a="tiendaTab" data-p="prot">Tienda</button></div>'+
-   '<div class="card pad"><div class="eyebrow">Qué suma</div><ul class="rglist">'+SUMA_LISTA().map(filaSuma).join("")+
-     '<li><img class="px" src="assets/escudos/plata.png" width="32" height="32" alt=""><span>Cada medalla de Mi lucha <small>· 1, 7, 30, 90, 180 y 365 días</small></span><b>+10 a +1.500</b></li>'+
-     '<li><img class="px" src="assets/iconos/estrella.png" width="32" height="32" alt=""><span>Cada misión especial de la semana</span><b>+20</b></li></ul>'+
-   '<div class="eyebrow" style="margin-top:16px">Qué resta</div><ul class="rglist resta"><li><img class="px" src="assets/iconos/salir.png" width="32" height="32" alt=""><span>Un día sin entrar a la app <small>· salvo que tengas un protector</small></span><b>−'+RG_RESTA.ausente+'</b></li>'+
-     '<li><img class="px" src="assets/iconos/diarias.png" width="32" height="32" alt=""><span>Cada diaria tuya que quedó sin hacer</span><b>−'+RG_RESTA.diaria+'</b></li><li><img class="px" src="assets/iconos/habitos.png" width="32" height="32" alt=""><span>Cada caída en un hábito</span><b>−'+RG_RESTA.caida+'</b></li></ul>'+
-   '<p class="hint" style="margin:10px 0 0">Caer en Mi lucha no resta: la cuenta de días vuelve a 0, pero las medallas quedan.</p></div>'+
-   '<div class="card pad rgesc2"><div class="eyebrow">La escalera y sus premios</div>'+RANGOS.map(fila).join("")+'<p class="hint" style="margin:10px 0 0">Los premios no se compran: se ganan subiendo. Si un día bajás, lo que ganaste sigue siendo tuyo. Rezar es siempre gratis y para todos: nunca se premia con oraciones.</p></div>'+
    espHTML(false)+'</div>'; };
 /* la tarjeta del rango en Yo: la misma escalera única (ya no «de perseverancia» ni de los últimos 30 días) */
 rangoHTML=function(){ if(!RG_LISTO||sobrio()) return ''; const C=rgCalc(), rg=rangoDe(C.pts), pct=rgPct(C,rg);
@@ -3332,5 +3338,77 @@ nivelAviso=function(){ const N=nivelDe(); nivelAntes=N; return N; };
 { const sf2=shFondo; shFondo=function(){ return String(sf2()).replace("Se desbloquean con tu nivel y tus logros.","Se desbloquean con tus días con Dios y tus logros."); }; }
 RG_LISTO=true; try{ if(ready) render(); }catch(e){}
 
+/* ══ 2.52 (Lorenzo, 27/12 20:51): la compu con diseño propio, el personaje y el progreso iguales en todos lados, los corazones
+   más arriba y «Qué suma» en grupos ══ */
+
+/* ── 1 · todo en la cuenta. Con cuenta ya se guardaba todo en la nube (users/{uid}/daily_*): el personaje (skin, ropa, colores,
+   peinado, acompañante, fondo y acomodo van en daily_settings/profile), los días (de ahí salen el rango, los corazones y las
+   monedas), lo gastado y lo comprado (profile.gasto, daily_settings/premios). Lo que no llegaba a la compu: (a) lo hecho con
+   «Probar sin cuenta», que vive solo en ese dispositivo y al entrar con la cuenta no se pasaba; (b) un cambio hecho en otro
+   dispositivo con la app abierta: llegaba el perfil nuevo pero el personaje no se volvía a dibujar si la pantalla era igual. ── */
+const LOCAL_K="scaeli-daily-local";
+const APARIENCIA=["sx","prenda","peinado","piel","pelo","alt","edad","cara","acomp","fondo","acomodo"];
+function localPend(){ try{ const s=JSON.parse(localStorage.getItem(LOCAL_K)||"{}"); const nd=Object.keys(s).filter(k=>/^daily_days\/\d{4}-\d\d-\d\d$/.test(k)).length;
+    const P=s["daily_settings/profile"]||{}, ap=APARIENCIA.some(k=>P[k]!=null); return (nd||ap)?{s,nd,ap}:null; }catch(e){ return null; } }
+const esObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+/* juntar sin perder nada: números → el mayor; sí/no → sí si alguno; listas → todo sin repetir (las de objetos con id, por id); objetos → campo por campo; texto → el de la cuenta */
+function mezclaVal(a,b){ if(a==null) return b; if(b==null) return a;
+  if(Array.isArray(a)&&Array.isArray(b)){ const vis=new Set(), out=[]; a.concat(b).forEach(x=>{ const k=esObj(x)&&x.id!=null?"id:"+x.id:JSON.stringify(x); if(!vis.has(k)){ vis.add(k); out.push(x); } }); return out; }
+  if(esObj(a)&&esObj(b)){ const o={...a}; Object.keys(b).forEach(k=>{ o[k]=mezclaVal(a[k],b[k]); }); return o; }
+  if(typeof a==="number"&&typeof b==="number") return Math.max(a,b);
+  if(typeof a==="boolean"||typeof b==="boolean") return !!(a||b);
+  return a; }
+/* el perfil: el personaje y los ajustes del dispositivo que se pasa mandan (es el que eligió la persona); el progreso se suma */
+const PROGRESO=["gasto","rgMax","rg2","prot","regalos","logros","prem","poc","notas","vic","vicEsc","consent"];
+function mezclaPerfil(A,P){ A=A||{}; P=P||{}; const R=mezclaVal(A,P); Object.keys(P).forEach(k=>{ if(!PROGRESO.includes(k)) R[k]=P[k]; });
+  R.gasto=(+A.gasto||0)+(+P.gasto||0); if(!R.gasto) delete R.gasto;
+  if(A.rg2&&P.rg2){ const ini=[A.rg2.ini,P.rg2.ini].filter(Boolean).sort()[0]; R.rg2={...A.rg2,...P.rg2}; if(ini) R.rg2.ini=ini; }
+  return R; }
+const leer1=(be,p)=>new Promise(res=>{ let un=null, ya=false; const fin=v=>{ if(ya) return; ya=true; clearTimeout(t); setTimeout(()=>{ try{ un&&un(); }catch(e){} },0); res(v); }; const t=setTimeout(()=>fin(undefined),9000); un=be.watchDoc(p,v=>fin(v)); });
+const leerCol1=(be,c)=>new Promise(res=>{ let un=null, ya=false; const fin=v=>{ if(ya) return; ya=true; clearTimeout(t); setTimeout(()=>{ try{ un&&un(); }catch(e){} },0); res(v); }; const t=setTimeout(()=>fin(undefined),9000); un=be.watchCol(c,L=>fin(L||[])); });
+/* arma lo que va a la cuenta (todo junto, en tandas) y lo escribe */
+async function migrarCon(be,s){ const dump={daily_days:{},daily_novenas:{},daily_settings:{}}, keys=Object.keys(s);
+  const col=async c=>{ const L=await leerCol1(be,c); if(L===undefined) throw new Error("sin conexión"); const M={}; L.forEach(d=>{ const {id,...r}=d; M[id]=r; }); return M; };
+  const D=await col("daily_days"), N=await col("daily_novenas");
+  for(const k of keys){ let m=k.match(/^daily_days\/(.+)$/); if(m){ dump.daily_days[m[1]]=D[m[1]]?mezclaVal(D[m[1]],s[k]):s[k]; continue; }
+    m=k.match(/^daily_novenas\/(.+)$/); if(m){ dump.daily_novenas[m[1]]=N[m[1]]?mezclaVal(N[m[1]],s[k]):s[k]; continue; }
+    m=k.match(/^daily_settings\/(.+)$/); if(m&&m[1]!=="grupo"){ const a=await leer1(be,k); if(a===undefined) throw new Error("sin conexión"); dump.daily_settings[m[1]]=m[1]==="profile"?mezclaPerfil(a,s[k]):(a?mezclaVal(a,s[k]):s[k]); } }
+  return await be.importAll(dump); }
+let migPreg=false, migBusy=false;
+async function migrarYa(){ const L=localPend(); if(!L||!backend||backend.mode!=="firestore"||migBusy) return; migBusy=true; toast("Pasando lo de este dispositivo a tu cuenta…");
+  try{ await migrarCon(backend,L.s); try{ localStorage.removeItem(LOCAL_K); }catch(e){} migBusy=false; htmlApp=null; render(); toast("Listo: tu personaje y tu progreso ya están en tu cuenta, en todos tus dispositivos"); }
+  catch(e){ migBusy=false; toast("No se pudo pasar ahora (¿sin conexión?). Probá de nuevo desde Yo"); } }
+function migrarOfrecer(){ if(migPreg||!backend||backend.mode!=="firestore"||!user||!ready) return; const L=localPend(); if(!L||lsGet("daily_mig_no_"+user.uid)) return;
+  if(sheet||document.querySelector(".dlg")||!diasOk||profile==null){ setTimeout(migrarOfrecer,2500); return; } migPreg=true;
+  confirmar("¿Pasamos a tu cuenta lo de este dispositivo?","Acá usaste Scaeli Daily sin cuenta"+(L.nd?" ("+L.nd+(L.nd===1?" día":" días")+")":"")+". Si lo pasás, tu personaje, tus días rezados, tus monedas y lo que compraste se ven igual en el celular y en la compu. Lo que ya tenías en la cuenta no se pierde: se suma.","Pasar a mi cuenta","Ahora no").then(si=>{ if(si) migrarYa(); else lsSet("daily_mig_no_"+user.uid,"1"); }); }
+ACC.migrar=()=>migrarYa();
+{ const ss52=startSession; startSession=function(u,local,...a){ migPreg=false; const r=ss52.apply(this,[u,local,...a]); if(!local) setTimeout(migrarOfrecer,4200); return r; }; }
+/* el aviso en Yo: sin cuenta, «entrá para tenerlo en todos lados»; con cuenta y datos sueltos en este dispositivo, «pasalos» */
+function sincroHTML(){ if(!backend) return ''; if(backend.mode==="local") return '<div class="card pad sincro"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><div class="n"><b>Guardado solo en este dispositivo</b><small>Entrá con tu cuenta y tu personaje, tu rango y tus monedas se ven igual en el celular y en la compu.</small></div><button class="ghost g" id="login" data-q="google">Entrar</button></div>';
+  return localPend()?'<div class="card pad sincro"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><div class="n"><b>Quedó algo de cuando usabas Daily sin cuenta</b><small>Pasalo a tu cuenta y se ve igual en todos lados. Lo que ya tenías no se pierde: se suma.</small></div><button class="ghost g" data-a="migrar">Pasar</button></div>':''; }
+{ const ry52=renderYo; renderYo=function(...a){ const h=ry52.apply(this,a); if(typeof h!=="string"||sobrio()) return h; const s=sincroHTML(); if(!s) return h; const i=h.indexOf('<div class="seg yotabs"'); return i<0?h+s:h.slice(0,i)+s+h.slice(i); }; }   /* debajo del personaje, antes de las pestañas */
+/* (b) si el perfil cambia (por ejemplo desde el celular, con la compu abierta), el personaje se vuelve a dibujar aunque la pantalla sea la misma */
+let pjPerfilUlt=null;
+
+/* ── 2 · la compu: desde 900 px, barra lateral y el contenido a lo ancho (css/v6-ancho.css). En el celular no cambia nada:
+   las columnas se arman solo con la pantalla ancha. ── */
+const ANCHO_MQ=window.matchMedia?window.matchMedia("(min-width:900px)"):null;
+const ancho=()=>!!(ANCHO_MQ&&ANCHO_MQ.matches);
+function anchoCols(h,izq){ if(typeof h!=="string") return h; const t=document.createElement("template"); t.innerHTML=h; const kids=[...t.content.children], cab=[], A=[], B=[];
+  kids.forEach(e=>{ if(!A.length&&!B.length&&e.matches(".top,.subtop,.bar")) cab.push(e); else if(e.matches(izq)) A.push(e); else B.push(e); });
+  if(!A.length||!B.length) return h; const out=document.createElement("div"), w=document.createElement("div"), ca=document.createElement("div"), cb=document.createElement("div");
+  w.className="ancols"; ca.className="ancol izq"; cb.className="ancol der"; A.forEach(e=>ca.appendChild(e)); B.forEach(e=>cb.appendChild(e)); w.append(ca,cb); cab.forEach(e=>out.appendChild(e)); out.appendChild(w); return out.innerHTML; }
+{ const rh52=renderHoy; renderHoy=function(...a){ const h=rh52.apply(this,a); return ancho()?anchoCols(h,".hero2,.extranio,.rgh"):h; }; }
+{ const rd52=renderDia; renderDia=function(...a){ const h=rd52.apply(this,a); return ancho()?anchoCols(h,".hab"):h; }; }
+{ const ry53=renderYo; renderYo=function(...a){ const h=ry53.apply(this,a); return ancho()?anchoCols(h,".yohero,.placa,.yotabs,.yoed,.sincro"):h; }; }
+{ const rn52=renderNow; renderNow=function(...a){ try{ document.body.dataset.vista=view||"hoy"; }catch(e){} const hAntes=htmlApp; rn52.apply(this,a);
+    try{ const nav=document.getElementById("nav"); document.body.classList.toggle("sinnav",!!(nav&&nav.hidden));
+      if(ancho()&&view==="mas"){ const y=document.querySelector('.nav .in > button[data-view="yo"]'); if(y) y.removeAttribute("aria-current"); }
+      if(ready&&profile&&profile!==pjPerfilUlt){ const prim=pjPerfilUlt===null; pjPerfilUlt=profile; if(!prim&&htmlApp===hAntes) pintarPersonajes(); } }catch(e){} }; }
+{ const rl52=renderLogin; renderLogin=function(...a){ const r=rl52.apply(this,a); try{ document.body.classList.add("sinnav"); }catch(e){} return r; }; }
+if(ANCHO_MQ){ const cambio=()=>{ htmlApp=null; try{ render(); }catch(e){} }; if(ANCHO_MQ.addEventListener) ANCHO_MQ.addEventListener("change",cambio); else if(ANCHO_MQ.addListener) ANCHO_MQ.addListener(cambio); }
+try{ if(ready){ htmlApp=null; render(); } }catch(e){}
+
 /* para las pruebas */
-window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha};
+window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha,
+  be:()=>backend, m52:{mezclaVal,mezclaPerfil,migrarCon,localPend,ancho}};

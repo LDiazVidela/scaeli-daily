@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
   const placa = await p.evaluate(() => { const e = document.querySelector('#app .placa'); return e ? { t: e.textContent, m: e.classList.contains('rgmarco') } : null; });
   ok(placa && /Lolo/.test(placa.t) && /Rango/.test(placa.t) && placa.m, 'Yo: nombre, rango, título y marco ' + JSON.stringify(placa));
   // las monedas: la ayuda con la lista
-  await A(p, 'monedas', undefined, 500); const mon = await p.evaluate(() => ({ t: document.querySelector('#sheetIn').textContent, n: document.querySelectorAll('#sheetIn .rglist li').length }));
+  await A(p, 'monedas', undefined, 500); const mon = await p.evaluate(() => ({ t: document.querySelector('#sheetIn').textContent, n: document.querySelectorAll('#sheetIn .rgt').length }));
   ok(/Cómo se ganan las monedas/.test(mon.t) && mon.n >= 12 && /nunca con plata|no se compran con plata/i.test(mon.t), 'la ayuda de las monedas con la lista (' + mon.n + ')');
   await p.evaluate(() => window.DAILY.closeSheet()); await p.waitForTimeout(250);
   // ya no hay tareas en Día
