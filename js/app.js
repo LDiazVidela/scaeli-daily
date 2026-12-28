@@ -26,7 +26,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.52";
+export const VERSION="2.52.1";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -217,7 +217,7 @@ const ACOMPS=[["miguel","San Miguel Arcángel","Príncipe de los ángeles. Te de
 /* 2.35 · Navidad 2026: el Niño Jesús con el mundo en la mano. Es un regalo: quien lee el Evangelio el 24 o el 25 de diciembre se lo queda
    para siempre, con o sin Scaeli+ (profile.regalos incluye "nino2026"). No está en ACOMPS para que no se pueda elegir sin tenerlo. */
 const NINO=["nino","Niño Jesús","El Salvador del mundo, hecho niño por vos. Regalo de la Navidad 2026."], NINO_DIAS=["2026-12-24","2026-12-25"];
-const ninoTiene=()=>!!(profile&&Array.isArray(profile.regalos)&&profile.regalos.includes("nino2026"))&&plusPago();   // 2.42: solo con Scaeli+ pagado
+const ninoTiene=()=>(delEquipo()&&lsGet("daily_plus_como_gratis")!=="1")||(!!(profile&&Array.isArray(profile.regalos)&&profile.regalos.includes("nino2026"))&&plusPago());   /* 2.52.1: el equipo (el creador) lo tiene siempre */   // 2.42: solo con Scaeli+ pagado
 const mascota=()=>{ const k=profile&&profile.acomp; if(k==="nino") return ninoTiene()&&!sobrio()?k:null; return k&&!sobrio()&&(esPlus()||acompLibre(k))&&ACOMPS.some(m=>m[0]===k)?k:null; };
 /* 2.38 (Lorenzo: «el ángel de la guarda ponelo gratis; algunos compañeritos por misiones estaría bueno desbloquear»): el ángel es de todos;
    San José, Santa Teresita y la Virgen de Luján se ganan con una misión (o vienen con Scaeli+). Funciones declaradas (no const) porque
@@ -2670,6 +2670,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.52.1",["El Niño Jesús vuelve a aparecer para quien tiene Scaeli+ del equipo o comprado en la tienda."]],
   ["2.52",["En la compu, Daily tiene su propio diseño: barra a la izquierda y Hoy en dos columnas.","Tu personaje, tu rango, tus monedas y lo que compraste se ven igual en el celular y en la compu.","Si usaste Daily sin cuenta, al entrar podés pasar todo a tu cuenta."]],
   ["2.51",["Un solo rango: todo lo que rezás y hacés suma, y cada rango trae un premio.","Tus corazones están en Hoy: se pierden si no entrás y se recuperan rezando.","Protectores de rango, solo con monedas, y una ayuda de cómo se ganan.","Mi lucha ahora da medallas que suman a tu rango.","Sin tareas: Día queda más simple."]],
   ["2.50",["En tu grupo te ven con la ropa y el pelo que tenés puestos ahora.","Tu personaje ya no salta al cambiar de ropa o de estado de vida.","El pelo con ondas toma bien todos los colores."]],
@@ -2973,6 +2974,7 @@ function compRetocar(){ try{ const ch=document.querySelector('.yopan[data-tab="c
    (profile.regalos ∋ "pastor2026"; quien ya había recibido al Niño también la tiene). */
 let plusFuente={uid:null,doc:null,listo:false};
 function plusPago(){ try{ if(localStorage.getItem("daily_plus_prueba")) return localStorage.getItem("daily_plus_prueba")!=="code"; }catch(e){}
+  if(lsGet("daily_plus_como_gratis")!=="1"&&(delEquipo()||plusTienda)) return true;   /* 2.52.1: el equipo y las compras en las tiendas cuentan como pagado (el creador no tiene documento de pago y no veía al Niño Jesús) */
   if(!esPlus()||!user||!user.uid||user.uid==="local") return false;
   if(plusFuente.uid!==user.uid){ plusFuente={uid:user.uid,doc:null,listo:false}; const u=user.uid;
     try{ plusBackend(u).leer().then(d=>{ if(plusFuente.uid!==u) return; plusFuente={uid:u,doc:d,listo:true}; render(); }).catch(()=>{}); }catch(e){} return false; }

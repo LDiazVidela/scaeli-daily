@@ -88,5 +88,14 @@ const { chromium } = require('playwright');
     ok(await p.evaluate(() => { const L = window.DAILY.m52.localPend(); return !!L && L.nd > 20 && L.ap; }), 'detecta lo que quedó en el dispositivo');
     await p.close(); }
 
+  // 4 · 2.52.1 (Lorenzo: «¿sacaste a Jesús niño? … soy el creador»): el equipo tiene Scaeli+ sin documento de pago, y el Niño pedía «pagado»
+  for (const [nom, equipo, regalos, gratis, espera] of [['el creador lo tiene siempre', true, [], false, true], ['el creador viendo como gratis, no', true, [], true, false], ['con el regalo pero sin Scaeli+ pagado, no', false, ['nino2026'], false, false]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
+    if (equipo) await p.route('**/js/app.js', async r => { const res = await r.fetch(); const t = (await res.text()).replace('const delEquipo=()=>', 'const delEquipo=()=>true||'); await r.fulfill({ response: res, body: t, headers: { ...res.headers(), 'content-type': 'application/javascript' } }); });
+    await p.goto(R); await p.evaluate(([Rg, g]) => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('daily_ver_vista', '9.9'); if (g) localStorage.setItem('daily_plus_como_gratis', '1'); localStorage.setItem('scaeli-daily-local', JSON.stringify({ 'daily_settings/profile': { sx: 'm', nombre: 'Lolo', acomp: 'nino', regalos: Rg, rg2: { ini: '2026-12-27' } } })); }, [regalos, gratis]); await p.reload(); await p.waitForTimeout(2400);
+    const hoy = await p.evaluate(() => [...document.querySelectorAll('#app img.masc')].some(i => /nino\.png$/.test(i.getAttribute('src'))));
+    await A(p, 'tienda', undefined, 600); const ti = await p.evaluate(() => /Niño Jesús/.test(document.querySelector('#sheet').textContent));
+    ok(hoy === espera && ti === espera, 'Niño Jesús: ' + nom + ' (Hoy ' + hoy + ', Tienda ' + ti + ')'); await ctx.close(); }
+
   console.log(errs.concat(fails).join('\n') || 'TODO OK t77'); await b.close(); process.exit(fails.length || errs.length ? 1 : 0);
 })().catch(e => { console.log('EXC', e.message); process.exit(1); });
