@@ -18,7 +18,9 @@ const { chromium } = require('playwright');
   ok(velas.chip===1,'vela en el chip'); ok(velas.on>=1,'velas encendidas en Hoy');
   await p.evaluate(()=>window.DAILY.ir('dia')); await p.waitForTimeout(500);
   const vd=await p.evaluate(()=>Array.from(document.querySelectorAll('.hab .hrow .vela')).map(v=>v.className+':'+v.querySelector('b').textContent));
-  ok(vd.length===8,'8 velas en Tu día: '+vd.length); ok(vd.some(x=>/vela on/.test(x)&&/:4$/.test(x)),'oración de la mañana con vela encendida 4: '+vd.join(' ')); ok(vd.some(x=>/vela riesgo/.test(x)),'una diaria no hecha hoy queda en riesgo');
+  // 2.53: Día ya no tiene la lista «Diarias»: quedan solo las velas de los 2 hábitos
+  ok(vd.length===2,'2 velas (solo hábitos) en Tu día: '+vd.length); ok(vd.some(x=>/vela on/.test(x)),'la vela del hábito con racha queda encendida: '+vd.join(' '));
+  ok(await p.evaluate(()=>![...document.querySelectorAll('.card.hab')].some(c=>/^\s*Diarias/.test(c.innerText))),'sin la lista Diarias en Día');
   ok(!(await p.evaluate(()=>document.querySelector('.hab .str'))),'ya no está la llama vieja');
   // 2.2.5/2.2.6: hábitos en lista sobria: la semana en barritas, la llama, el «−» (caída) a la izquierda y el círculo (sumar) a la derecha; sin «corregir»
   const h3=await p.evaluate(()=>({f:document.querySelectorAll('.hab .hrow.h3').length, b:document.querySelectorAll('.hab .hrow.h3 .hbar span').length   /* 2.49: la semana en casillas */, ck:document.querySelectorAll('.hab .hrow.h3 .hck').length, menos:document.querySelectorAll('.hab [data-a="habMenos"]').length, corr:/corregir/.test(document.querySelector('#app').innerText)}));

@@ -410,3 +410,23 @@ img.esc.apagado,.v5logro:not(.on) img{filter:grayscale(1);opacity:.3}
 .card.sincro .n b{font:var(--destacado);color:var(--texto)}
 .card.sincro .n small{color:var(--texto-suave);font-size:13px;line-height:1.35}
 .card.sincro button{height:44px;padding:0 16px;white-space:nowrap}
+
+/* 19 · 2.53 · más aire (Lorenzo: «está todo muy junto en la sección Mi lucha desde el celular… que no pase lo mismo en otras pantallas»).
+   Mi lucha: más separación entre bloques y una línea antes de las medallas. En todas las hojas: el texto de ayuda y las fuentes ya no
+   quedan pegados a la tarjeta de arriba. */
+.v5vic{gap:var(--espacio-16)}
+.v5rt{gap:6px}
+.v5vic .v5me{margin-top:var(--espacio-4)}
+.v5vic .vsos~.v5me{padding-top:var(--espacio-16);border-top:1px solid var(--borde)}
+.v5vic .vbtn{margin-top:var(--espacio-4)}
+.v5vic .vsos{margin:0 auto}
+.v5logros{gap:var(--espacio-16) var(--espacio-8)}
+.v5vic .vmej{margin-top:0}
+.sheet .scroll>.card+.card{margin-top:var(--espacio-16)}
+.sheet .scroll>.card+p.hint,.sheet .scroll>button.card+p.hint,.sheet .scroll>p.hint+.card{margin-top:var(--espacio-16)}
+.sheet .scroll>p.hint{line-height:1.5}
+.sheet .scroll>details+.novsrc,.sheet .scroll>.card+.novsrc{margin-top:var(--espacio-12)}
+.vresc .texto{margin:var(--espacio-8) 0 0}
+.vresc .vbtn{display:grid;grid-template-columns:1fr auto;gap:var(--espacio-12);margin-top:var(--espacio-16)}
+.vresc .vbtn .ghost{padding:0 var(--espacio-20);white-space:nowrap}
+.vresc .vbtn button{height:var(--boton-principal-alto);min-height:var(--boton-principal-alto);margin:0;border-radius:999px;display:flex;align-items:center;justify-content:center}

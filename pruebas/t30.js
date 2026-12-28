@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
   const K = 'scaeli-daily-local';
   await p.evaluate(([K, iso]) => { const s = JSON.parse(localStorage.getItem(K)); s['daily_days/' + iso] = { ...s['daily_days/' + iso], r: 1, rn: 2, src: 'fit', rids: ['x1', 'fit1'], t: Date.now() }; localStorage.setItem(K, JSON.stringify(s)); }, [K, iso]);
   await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(400);
-  let t = await p.evaluate(() => document.body.innerText); ok(/Rezado en Scaeli Fit/.test(t), 'el día dice «Rezado en Scaeli Fit»');
+  let t = await p.evaluate(() => document.body.innerText); ok(!/Diarias/.test(t) && (await LS())['daily_days/' + iso].src === 'fit', '2.53: Día sin la lista Diarias; el Rosario de Fit queda anotado');   // antes: «Rezado en Scaeli Fit» en la fila del Rosario
   // Entreno de Fit ofrecido
   await poner('daily_days/' + iso, null); await poner('workouts/' + iso, { done: true, offered: true, intention: 'mi abuela', summary: { name: 'Torso A', dur: 52 * 60000, sets: 18, vol: 5200, xp: 120 } });
   await p.reload(); await p.waitForTimeout(1300); await p.evaluate(() => window.DAILY.ir('dia')); await p.waitForTimeout(400); t = await p.evaluate(() => document.body.innerText);

@@ -63,4 +63,18 @@
   .aviso-nueva{left:calc(var(--lado) + 24px)!important;bottom:32px!important}
   .timerpill{left:calc(var(--lado) + (100vw - var(--lado)) / 2)!important;bottom:32px!important}
   .muschip{bottom:32px!important}
+
+  /* ── 2.53 (Lorenzo, 28/12) ── */
+  /* la barra lateral siempre a mano: las hojas y su velo empiezan a la derecha de la barra (también las de pantalla completa) */
+  .scrim{left:var(--lado)!important}
+  .sheet.full{left:var(--lado)!important}
+  body.sinnav .scrim,body.sinnav .sheet.full{left:0!important}
+  /* Ajustes: las tarjetas repartidas en dos columnas parejas (las arma js/app.js midiendo) */
+  body[data-vista="mas"] .wrap.anceq{display:flex!important;flex-direction:column;column-count:auto!important}
+  body[data-vista="mas"] .wrap.anceq > *{margin-bottom:0}
+  body[data-vista="mas"] .ancols,body[data-vista="dia"] .ancols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  /* sin las flechas de volver en Grupo y Ajustes (se vuelve con la barra) */
+  body[data-vista="grupo"] .subtop [data-a="volverTab"],body[data-vista="mas"] .subtop [data-a="volverTab"]{display:none!important}
+  /* en Yo, sin Mi grupo, Tienda y Ajustes y más: ya están en la barra */
+  body[data-vista="yo"] .row.yomas{display:none!important}
 }

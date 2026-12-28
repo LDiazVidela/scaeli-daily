@@ -26,7 +26,7 @@ import * as PJ from "./personaje.js";
 import { RETIROS } from "../data/retiros.js";   // 2.2: caminos largos de oración (Scaeli+)
 import { MUSICAS, musicaPlay, musicaStop, musicaEstado, musicaAlCambiar, campana, vozDisponible, decir, callar } from "./audio.js";
 
-export const VERSION="2.52.1";
+export const VERSION="2.53";
 const LOGO_GOOGLE='<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const LOGO_APPLE='<svg class="logo-a" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76.5 0-103.7 40.8-165.9 40.8s-105.6-57-155.5-127C46.7 790.7 0 663 0 541.8c0-194.4 126.4-297.5 250.8-297.5 66.1 0 121.2 43.4 162.7 43.4 39.5 0 101.1-46 176.3-46 28.5 0 130.9 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/></svg>';
 /* la dirección publicada: la app de las tiendas lee de acá los Evangelios del día (los genera la GitHub Action cada noche) */
@@ -2670,6 +2670,7 @@ try{ if(localStorage.getItem("daily_theme")==="light") document.documentElement.
    2) Al abrir la versión nueva: una vez, la hoja «Novedades» con lo que cambió desde la última que viste (NOVEDADES, la más nueva primero).
    En cada versión nueva hay que sumar su entrada acá (t38 lo comprueba). */
 const NOVEDADES=[   /* 2.4 (Lorenzo: «presentemos lo más importante, no cosas mínimas»): pocas líneas por versión, solo lo que alguien notaría; una versión de arreglos lleva [] y no abre el aviso */
+  ["2.53",["Tu personaje siempre queda adentro del fondo, en el celular y en la compu.","En la compu, la barra marca la sección abierta y las columnas quedan parejas.","Si usaste Daily sin cuenta, al entrar todo pasa solo a tu cuenta.","Lo que hacés en un dispositivo ya no se pisa con lo de otro. Si se te borró Mi lucha, ahí mismo podés recuperar tus días anotados.","Mi lucha y las demás hojas, con más aire.","Día queda más simple: sin la lista de diarias."]],
   ["2.52.1",["El Niño Jesús vuelve a aparecer para quien tiene Scaeli+ del equipo o comprado en la tienda."]],
   ["2.52",["En la compu, Daily tiene su propio diseño: barra a la izquierda y Hoy en dos columnas.","Tu personaje, tu rango, tus monedas y lo que compraste se ven igual en el celular y en la compu.","Si usaste Daily sin cuenta, al entrar podés pasar todo a tu cuenta."]],
   ["2.51",["Un solo rango: todo lo que rezás y hacés suma, y cada rango trae un premio.","Tus corazones están en Hoy: se pierden si no entrás y se recuperan rezando.","Protectores de rango, solo con monedas, y una ayuda de cómo se ganan.","Mi lucha ahora da medallas que suman a tu rango.","Sin tareas: Día queda más simple."]],
@@ -3202,7 +3203,6 @@ function rgSugerencias(){ const d=dayOf(hoy()), mo=momento(), S=[];
   if(!d.r) S.push(["el Rosario",XP.r]); if(!d.e) S.push(["el Evangelio",XP.e]);
   const k=mo==="manana"?"m":mo==="noche"?"n":null; if(k&&!d[k]) S.push([k==="m"?"la oración de la mañana":"la oración de la noche",XP[k]]);
   if(!d.x&&(mo==="tarde"||mo==="noche")) S.push(["el examen",XP.x]);
-  const dd=d.dd||{}, pend=(rutina.diarias||[]).filter(x=>!dd[x.id]).length; if(pend) S.push([pend===1?"tu diaria":"tus "+pend+" diarias",XP.dd*pend]);
   try{ const lh=horaLHahora(); if(!((d.h||{})[lh])) S.push(["una hora de la Liturgia",XP.h]); }catch(e){}
   return S.sort((a,b)=>b[1]-a[1]); }
 function rgPct(C,rg){ return rg.sig!=null?Math.max(3,Math.min(100,Math.round((C.pts-rg.piso)/(rg.sig-rg.piso)*100))):100; }
@@ -3228,7 +3228,7 @@ function pjColor(){ try{ /* el retrato del diálogo se dibuja una sola vez: si s
 let entHecha="";
 function entradaMarcar(){ if(!ready||!profile||!backend||!diasOk) return; const H=hoy(); if(entHecha===H) return; entHecha=H; const P=[];
   if(!(profile.rg2&&profile.rg2.ini)){ const pr={...profile,rg2:{ini:H}}; profile=pr; P.push(backend.setDoc("daily_settings/profile",pr)); }
-  const d=dayOf(H); if(!d.ent){ days[H]={...d,ent:1,ddn:(rutina.diarias||[]).length}; P.push(backend.setDoc("daily_days/"+H,days[H])); }
+  const d=dayOf(H); if(!d.ent){ days[H]={...d,ent:1,ddn:0};   /* 2.53: sin diarias en la app, no restan */ P.push(backend.setDoc("daily_days/"+H,days[H])); }
   Promise.all(P).catch(()=>{}); }
 let rgRevisando=false;
 function rgRevisar(){ if(rgRevisando||!profile||!backend||!diasOk||sobrio()||!(profile.rg2&&profile.rg2.ini)) return; /* sin inicio (datos recién borrados) no se escribe nada */ const i=rangoDe(rgCalc().pts).i, ant=profile.rgMax;
@@ -3253,7 +3253,7 @@ const filaSuma=x=>'<li><img class="px" src="assets/iconos/'+x[0]+'.png" width="3
 /* 2.52 (Lorenzo: «acomodaría cómo presentamos el qué suma»): en grupos y en fichas de a dos, en vez de una lista larga */
 const SUMA_GRUPOS=(conRango)=>{ const L=SUMA_LISTA(), by=k=>L.find(x=>x[0]===k);
   return [["Rezando","cada una suma una vez por día",["rosario","evangelio","manana","noche","examen","cruz","novena","lectio","adoracion","caminos"].map(by)],
-    ["Tu día","",["diarias","horas","santo","habitos"].map(by)],
+    ["Tu día","",["horas","santo","habitos"].map(by)],
     [conRango?"Mi lucha y las misiones":"Mi lucha","",[by("lucha")].concat(conRango?[["escudos/plata","Cada medalla de Mi lucha","de 1, 7, 30, 90, 180 y 365 días: desde +10",1500,"hasta +1.500"],["estrella","Cada misión especial de la semana","",20]]:[])]].map(g=>[g[0],g[1],g[2].filter(Boolean)]); };
 const fichaSuma=(x,signo)=>'<li class="rgt'+(signo==="−"?' menos':'')+'"><img class="px" src="assets/'+(x[0].includes("/")?x[0]:"iconos/"+x[0])+'.png" width="32" height="32" alt=""><span class="tl">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</span><b>'+(x[4]||((signo||"+")+x[3]))+'</b></li>';
 const sumaHTML=(conRango)=>SUMA_GRUPOS(conRango).map(g=>'<div class="rgg"><span>'+esc(g[0])+'</span>'+(g[1]?'<small>'+esc(g[1])+'</small>':'')+'</div><ul class="rgtiles">'+g[2].map(x=>fichaSuma(x)).join("")+'</ul>').join("");
@@ -3274,7 +3274,7 @@ shComoFunciona=function(){ if(sheet&&sheet.p==="monedas") return shMonedas();
    '<div class="card pad rgtop">'+insignia(rg,128)+'<div class="n"><span class="eyebrow">Hoy sos</span><b class="t-titulo">'+esc(rg.n)+'</b>'+(rg.i>=1?'<small class="rgtit">«'+esc(rg.tit)+'»</small>':'')+'<span class="bar v5lbar" aria-hidden="true"><i data-k="rangoH" data-a="'+pct+'" style="width:'+pct+'%"></i></span><small>'+C.pts.toLocaleString("es-AR")+' puntos · '+faltaTxt(C,rg)+'</small></div></div>'+
    '<div class="card pad rgsuma"><div class="eyebrow">Qué suma</div>'+sumaHTML(true)+'</div>'+
    '<div class="card pad rgsuma"><div class="eyebrow">Qué resta</div><ul class="rgtiles uno">'+
-     [["salir","Un día sin entrar a la app","salvo que tengas un protector",RG_RESTA.ausente],["diarias","Cada diaria tuya que quedó sin hacer","",RG_RESTA.diaria],["habitos","Cada caída en un hábito","",RG_RESTA.caida]].map(x=>fichaSuma(x,"−")).join("")+'</ul>'+
+     [["salir","Un día sin entrar a la app","salvo que tengas un protector",RG_RESTA.ausente],["habitos","Cada caída en un hábito","",RG_RESTA.caida]].map(x=>fichaSuma(x,"−")).join("")+'</ul>'+
      '<p class="hint" style="margin:10px 0 0">Caer en Mi lucha no resta: la cuenta de días vuelve a 0, pero las medallas quedan.</p></div>'+
    '<div class="card pad rgesc2"><div class="eyebrow">La escalera y sus premios</div>'+RANGOS.map(fila).join("")+'<p class="hint" style="margin:10px 0 0">Los premios no se compran: se ganan subiendo. Si un día bajás, lo que ganaste sigue siendo tuyo. Rezar es siempre gratis y para todos: nunca se premia con oraciones.</p></div>'+
    '<div class="card pad"><div class="eyebrow">Tus corazones</div>'+corazonesHTML(V,"grande")+'<p class="hint" style="margin:8px 0 0">Perdés un corazón por cada día que no entrás. Cada oración que rezás te devuelve uno; confesarte, todos. No se compran. Sin corazones tu personaje queda gris, y vuelve a tener color en cuanto rezás.</p></div>'+
@@ -3349,7 +3349,7 @@ RG_LISTO=true; try{ if(ready) render(); }catch(e){}
    «Probar sin cuenta», que vive solo en ese dispositivo y al entrar con la cuenta no se pasaba; (b) un cambio hecho en otro
    dispositivo con la app abierta: llegaba el perfil nuevo pero el personaje no se volvía a dibujar si la pantalla era igual. ── */
 const LOCAL_K="scaeli-daily-local";
-const APARIENCIA=["sx","prenda","peinado","piel","pelo","alt","edad","cara","acomp","fondo","acomodo"];
+const APARIENCIA=["sx","prenda","peinado","piel","pelo","alt","edad","cara","acomp","fondo","acomodo","tono","barba","velo","cpelo","pant","color","tipo"];
 function localPend(){ try{ const s=JSON.parse(localStorage.getItem(LOCAL_K)||"{}"); const nd=Object.keys(s).filter(k=>/^daily_days\/\d{4}-\d\d-\d\d$/.test(k)).length;
     const P=s["daily_settings/profile"]||{}, ap=APARIENCIA.some(k=>P[k]!=null); return (nd||ap)?{s,nd,ap}:null; }catch(e){ return null; } }
 const esObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -3362,32 +3362,47 @@ function mezclaVal(a,b){ if(a==null) return b; if(b==null) return a;
   return a; }
 /* el perfil: el personaje y los ajustes del dispositivo que se pasa mandan (es el que eligió la persona); el progreso se suma */
 const PROGRESO=["gasto","rgMax","rg2","prot","regalos","logros","prem","poc","notas","vic","vicEsc","consent"];
-function mezclaPerfil(A,P){ A=A||{}; P=P||{}; const R=mezclaVal(A,P); Object.keys(P).forEach(k=>{ if(!PROGRESO.includes(k)) R[k]=P[k]; });
+function mezclaPerfil(A,P,dispManda=true){ A=A||{}; P=P||{}; const R=mezclaVal(A,P);
+  /* 2.53: al pasar solo (sin que nadie elija), el personaje y los ajustes de la cuenta se respetan; los del dispositivo completan lo que falte.
+     El personaje del dispositivo entra entero solo si la cuenta no tenía ninguno. */
+  const usarP=dispManda||!APARIENCIA.some(k=>A[k]!=null);
+  Object.keys(P).forEach(k=>{ if(PROGRESO.includes(k)) return; if(APARIENCIA.includes(k)){ if(usarP) R[k]=P[k]; else if(A[k]===undefined) delete R[k]; else R[k]=A[k]; return; } R[k]=dispManda||A[k]===undefined?P[k]:A[k]; });
   R.gasto=(+A.gasto||0)+(+P.gasto||0); if(!R.gasto) delete R.gasto;
   if(A.rg2&&P.rg2){ const ini=[A.rg2.ini,P.rg2.ini].filter(Boolean).sort()[0]; R.rg2={...A.rg2,...P.rg2}; if(ini) R.rg2.ini=ini; }
   return R; }
 const leer1=(be,p)=>new Promise(res=>{ let un=null, ya=false; const fin=v=>{ if(ya) return; ya=true; clearTimeout(t); setTimeout(()=>{ try{ un&&un(); }catch(e){} },0); res(v); }; const t=setTimeout(()=>fin(undefined),9000); un=be.watchDoc(p,v=>fin(v)); });
 const leerCol1=(be,c)=>new Promise(res=>{ let un=null, ya=false; const fin=v=>{ if(ya) return; ya=true; clearTimeout(t); setTimeout(()=>{ try{ un&&un(); }catch(e){} },0); res(v); }; const t=setTimeout(()=>fin(undefined),9000); un=be.watchCol(c,L=>fin(L||[])); });
 /* arma lo que va a la cuenta (todo junto, en tandas) y lo escribe */
-async function migrarCon(be,s){ const dump={daily_days:{},daily_novenas:{},daily_settings:{}}, keys=Object.keys(s);
-  const col=async c=>{ const L=await leerCol1(be,c); if(L===undefined) throw new Error("sin conexión"); const M={}; L.forEach(d=>{ const {id,...r}=d; M[id]=r; }); return M; };
+async function migrarCon(be,s,dispManda=false){ const dump={daily_days:{},daily_novenas:{},daily_settings:{}}, keys=Object.keys(s);
+  /* 2.53: se lee lo que hay en la nube, no lo guardado en el dispositivo (que puede ser viejo o faltar y hacía pisar la cuenta) */
+  const col=async c=>{ const L=be.leerColServidor?await be.leerColServidor(c).catch(()=>undefined):await leerCol1(be,c); if(L===undefined) throw new Error("sin conexión"); const M={}; L.forEach(d=>{ const {id,...r}=d; M[id]=r; }); return M; };
   const D=await col("daily_days"), N=await col("daily_novenas");
   for(const k of keys){ let m=k.match(/^daily_days\/(.+)$/); if(m){ dump.daily_days[m[1]]=D[m[1]]?mezclaVal(D[m[1]],s[k]):s[k]; continue; }
     m=k.match(/^daily_novenas\/(.+)$/); if(m){ dump.daily_novenas[m[1]]=N[m[1]]?mezclaVal(N[m[1]],s[k]):s[k]; continue; }
-    m=k.match(/^daily_settings\/(.+)$/); if(m&&m[1]!=="grupo"){ const a=await leer1(be,k); if(a===undefined) throw new Error("sin conexión"); dump.daily_settings[m[1]]=m[1]==="profile"?mezclaPerfil(a,s[k]):(a?mezclaVal(a,s[k]):s[k]); } }
-  return await be.importAll(dump); }
-let migPreg=false, migBusy=false;
-async function migrarYa(){ const L=localPend(); if(!L||!backend||backend.mode!=="firestore"||migBusy) return; migBusy=true; toast("Pasando lo de este dispositivo a tu cuenta…");
-  try{ await migrarCon(backend,L.s); try{ localStorage.removeItem(LOCAL_K); }catch(e){} migBusy=false; htmlApp=null; render(); toast("Listo: tu personaje y tu progreso ya están en tu cuenta, en todos tus dispositivos"); }
-  catch(e){ migBusy=false; toast("No se pudo pasar ahora (¿sin conexión?). Probá de nuevo desde Yo"); } }
-function migrarOfrecer(){ if(migPreg||!backend||backend.mode!=="firestore"||!user||!ready) return; const L=localPend(); if(!L||lsGet("daily_mig_no_"+user.uid)) return;
-  if(sheet||document.querySelector(".dlg")||!diasOk||profile==null){ setTimeout(migrarOfrecer,2500); return; } migPreg=true;
-  confirmar("¿Pasamos a tu cuenta lo de este dispositivo?","Acá usaste Scaeli Daily sin cuenta"+(L.nd?" ("+L.nd+(L.nd===1?" día":" días")+")":"")+". Si lo pasás, tu personaje, tus días rezados, tus monedas y lo que compraste se ven igual en el celular y en la compu. Lo que ya tenías en la cuenta no se pierde: se suma.","Pasar a mi cuenta","Ahora no").then(si=>{ if(si) migrarYa(); else lsSet("daily_mig_no_"+user.uid,"1"); }); }
+    m=k.match(/^daily_settings\/(.+)$/); if(m&&m[1]!=="grupo"){ const a=be.leerServidor?await be.leerServidor(k).catch(()=>undefined):await leer1(be,k); if(a===undefined) throw new Error("sin conexión"); dump.daily_settings[m[1]]=m[1]==="profile"?mezclaPerfil(a,s[k],dispManda):(a?mezclaVal(a,s[k]):s[k]); } }
+  Object.keys(dump).forEach(c=>Object.keys(dump[c]).forEach(id=>{ dump[c][id]=limpiarFS(dump[c][id])||{}; }));
+  /* todo junto; si la nube rechaza la tanda, documento por documento, y lo que no entre queda en el dispositivo para la próxima */
+  try{ const n=await be.importAll(dump); return {n,quedan:{}}; }
+  catch(e){ const quedan={}; let n=0; for(const c of Object.keys(dump)) for(const id of Object.keys(dump[c])){ try{ await be.setDoc(c+"/"+id,dump[c][id]); n++; }catch(_){ if(s[c+"/"+id]!==undefined) quedan[c+"/"+id]=s[c+"/"+id]; } }
+    return {n,quedan}; } }
+/* 2.53 (Lorenzo: «en Yo sigue el aviso … con la sesión iniciada. Pasá esos datos a la cuenta solos y sacá el aviso»): ya no se
+   pregunta. Al entrar con la cuenta, lo que quedó de «Probar sin cuenta» pasa solo y en silencio. Como nadie eligió, el personaje
+   que ya tiene la cuenta se respeta (el del dispositivo entra solo si la cuenta no tenía ninguno); los días, lo comprado y lo
+   gastado se suman. Lo que la nube rechace (Firestore no guarda «undefined» ni listas dentro de listas) se limpia antes; si algo
+   igual falla, queda en el dispositivo y se vuelve a probar la próxima vez, sin avisos. */
+let migPreg=false, migBusy=false, migVeces=0;
+const limpiarFS=v=>{ if(v===undefined) return undefined; if(Array.isArray(v)) return v.map(x=>Array.isArray(x)?Object.fromEntries(x.map((y,i)=>[i,limpiarFS(y)])):limpiarFS(x)).filter(x=>x!==undefined);
+  if(esObj(v)){ const o={}; Object.keys(v).forEach(k=>{ const w=limpiarFS(v[k]); if(w!==undefined) o[k]=w; }); return o; } return typeof v==="number"&&!isFinite(v)?0:v; };
+async function migrarYa(){ const L=localPend(); if(!L||!backend||backend.mode!=="firestore"||migBusy) return; migBusy=true;
+  try{ const r=await migrarCon(backend,L.s); try{ if(r&&r.quedan&&Object.keys(r.quedan).length) localStorage.setItem(LOCAL_K,JSON.stringify(r.quedan)); else localStorage.removeItem(LOCAL_K); }catch(e){}
+    migBusy=false; htmlApp=null; render(); if(r&&r.n) toast("Pasamos a tu cuenta lo que tenías en este dispositivo"); }
+  catch(e){ migBusy=false; if(++migVeces<3) setTimeout(migrarOfrecer,20000); } }
+function migrarOfrecer(){ if(migPreg||!backend||backend.mode!=="firestore"||!user||!ready) return; if(!localPend()) return;
+  if(!diasOk||profile==null){ setTimeout(migrarOfrecer,2500); return; } migPreg=true; migrarYa().finally(()=>{ migPreg=false; }); }
 ACC.migrar=()=>migrarYa();
-{ const ss52=startSession; startSession=function(u,local,...a){ migPreg=false; const r=ss52.apply(this,[u,local,...a]); if(!local) setTimeout(migrarOfrecer,4200); return r; }; }
-/* el aviso en Yo: sin cuenta, «entrá para tenerlo en todos lados»; con cuenta y datos sueltos en este dispositivo, «pasalos» */
-function sincroHTML(){ if(!backend) return ''; if(backend.mode==="local") return '<div class="card pad sincro"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><div class="n"><b>Guardado solo en este dispositivo</b><small>Entrá con tu cuenta y tu personaje, tu rango y tus monedas se ven igual en el celular y en la compu.</small></div><button class="ghost g" id="login" data-q="google">Entrar</button></div>';
-  return localPend()?'<div class="card pad sincro"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><div class="n"><b>Quedó algo de cuando usabas Daily sin cuenta</b><small>Pasalo a tu cuenta y se ve igual en todos lados. Lo que ya tenías no se pierde: se suma.</small></div><button class="ghost g" data-a="migrar">Pasar</button></div>':''; }
+{ const ss52=startSession; startSession=function(u,local,...a){ migPreg=false; migVeces=0; const r=ss52.apply(this,[u,local,...a]); if(!local) setTimeout(migrarOfrecer,4200); return r; }; }
+/* el aviso en Yo, solo sin cuenta: «entrá para tenerlo en todos lados». Con cuenta ya no hay aviso: se pasa solo */
+function sincroHTML(){ if(!backend||backend.mode!=="local") return ''; return '<div class="card pad sincro"><img class="px" src="assets/iconos/yo.png" width="32" height="32" alt=""><div class="n"><b>Guardado solo en este dispositivo</b><small>Entrá con tu cuenta y tu personaje, tu rango y tus monedas se ven igual en el celular y en la compu.</small></div><button class="ghost g" id="login" data-q="google">Entrar</button></div>'; }
 { const ry52=renderYo; renderYo=function(...a){ const h=ry52.apply(this,a); if(typeof h!=="string"||sobrio()) return h; const s=sincroHTML(); if(!s) return h; const i=h.indexOf('<div class="seg yotabs"'); return i<0?h+s:h.slice(0,i)+s+h.slice(i); }; }   /* debajo del personaje, antes de las pestañas */
 /* (b) si el perfil cambia (por ejemplo desde el celular, con la compu abierta), el personaje se vuelve a dibujar aunque la pantalla sea la misma */
 let pjPerfilUlt=null;
@@ -3411,6 +3426,136 @@ function anchoCols(h,izq){ if(typeof h!=="string") return h; const t=document.cr
 if(ANCHO_MQ){ const cambio=()=>{ htmlApp=null; try{ render(); }catch(e){} }; if(ANCHO_MQ.addEventListener) ANCHO_MQ.addEventListener("change",cambio); else if(ANCHO_MQ.addListener) ANCHO_MQ.addListener(cambio); }
 try{ if(ready){ htmlApp=null; render(); } }catch(e){}
 
+/* ══ 2.53 (Lorenzo, 28/12 11:10, revisando la web 2.52.1): «arreglá solo esto y dejá igual todo lo demás» ══ */
+
+/* ── 1 · el personaje, siempre adentro del fondo. Se mide lo que de verdad está dibujado en el lienzo y se lo entra en el alto del
+   cuadro con margen fijo arriba (12 px) y abajo (8 px), y de costado (4 px). Lo acomodado a mano (x, y, tamaño) se respeta mientras
+   quede adentro; si se saldría, se lo frena en el borde, también mientras se acomoda. Con el tamaño de siempre y un personaje que
+   entra, queda exactamente donde estaba. ── */
+const PJ_MARGEN={arriba:12,abajo:8,lado:4};
+function dibujoCaja(cv){ try{ const w=cv.width,h=cv.height; if(!w||!h) return null; const d=cv.getContext("2d").getImageData(0,0,w,h).data; let t=h,b=-1,l=w,r=-1;
+    for(let y=0;y<h;y++){ const f=y*w*4; for(let x=0;x<w;x++){ if(d[f+x*4+3]>16){ if(y<t) t=y; if(y>b) b=y; if(x<l) l=x; if(x>r) r=x; } } }
+    return b<0?null:{t,b:b+1,l,r:r+1,w,h}; }catch(e){ return null; } }
+let acoReintento=0;
+{ const aa53=acoAplicar; acoAplicar=function(box,v){ if(!box||!v) return aa53(box,v); const R=box.getBoundingClientRect(); if(!R.width||!R.height) return aa53(box,v);
+    const cv=box.querySelector("canvas.pj"), m=box.querySelector("img.masc"), M=PJ_MARGEN;
+    if(cv){ cv.style.translate="0px 0px"; cv.style.scale="1"; cv.style.transformOrigin="50% 100%"; const bb=dibujoCaja(cv), q=cv.getBoundingClientRect();
+      if(!bb||!q.height){ aa53(box,v); if(acoReintento++<8) setTimeout(()=>{ try{ acoTodo(); }catch(e){} },250); }
+      else{ const ky=q.height/bb.h, kx=q.width/bb.w, Oy=q.bottom-R.top, Ox=q.left-R.left+q.width/2;
+        const dT=q.top-R.top+bb.t*ky, dB=q.top-R.top+bb.b*ky, dL=q.left-R.left+bb.l*kx, dR=q.left-R.left+bb.r*kx;
+        const cabe=(R.height-M.arriba-M.abajo)/Math.max(1,dB-dT), sU=+v.s||1, S=Math.min(sU*Math.min(1,cabe),cabe);
+        let tx=(+v.x||0)*R.width, ty=(+v.y||0)*R.height;
+        const Y=p=>Oy+(p-Oy)*S+ty, X=p=>Ox+(p-Ox)*S+tx;
+        if(Y(dB)>R.height-M.abajo) ty-=Y(dB)-(R.height-M.abajo); if(Y(dT)<M.arriba) ty+=M.arriba-Y(dT);
+        if(X(dR)>R.width-M.lado) tx-=X(dR)-(R.width-M.lado); if(X(dL)<M.lado) tx+=M.lado-X(dL);
+        cv.style.translate=tx.toFixed(1)+"px "+ty.toFixed(1)+"px"; cv.style.scale=S.toFixed(4);
+        if(aco&&aco.v===v){ v.x=+(tx/R.width).toFixed(3); v.y=+(ty/R.height).toFixed(3); if(sU*Math.min(1,cabe)>cabe) v.s=+Math.max(1,cabe).toFixed(2); } } }
+    if(m){ m.style.translate="0px 0px"; m.style.scale="1"; m.style.transformOrigin="50% 100%"; const q=m.getBoundingClientRect();
+      if(q.width&&q.height){ const S=Math.min(+v.ms||1,(R.height-M.arriba-M.abajo)/q.height), Oy=q.bottom-R.top, Ox=q.left-R.left+q.width/2; let tx=(+v.mx||0)*R.width, ty=(+v.my||0)*R.height;
+        const top0=Oy-q.height*S, izq0=Ox-(q.width/2)*S, der0=Ox+(q.width/2)*S;   /* ya escalado desde abajo al medio, antes de mover */
+        const maxBot=Math.max(R.height,Oy);   /* el acompañante puede quedar apoyado como siempre; solo no se lo deja ir más abajo */
+        if(Oy+ty>maxBot) ty=maxBot-Oy; if(top0+ty<M.arriba) ty=M.arriba-top0;
+        if(der0+tx>R.width-M.lado) tx=R.width-M.lado-der0; if(izq0+tx<M.lado) tx=M.lado-izq0;
+        m.style.translate=tx.toFixed(1)+"px "+ty.toFixed(1)+"px"; m.style.scale=S.toFixed(4);
+        if(aco&&aco.v===v){ v.mx=+(tx/R.width).toFixed(3); v.my=+(ty/R.height).toFixed(3); v.ms=+S.toFixed(2); } } } }; }
+/* cuando el dibujo termina de cargarse, se vuelve a acomodar (antes quedaba con la medida del lienzo vacío) */
+{ const pp53=pintarPersonajes; pintarPersonajes=function(...a){ const r=pp53.apply(this,a); acoReintento=0; setTimeout(()=>{ try{ acoTodo(); }catch(e){} },80); setTimeout(()=>{ try{ acoTodo(); }catch(e){} },450); return r; }; }
+
+/* ── 2 y 3 · la barra lateral: marcada la sección abierta y ninguna otra (Grupo, Tienda y Ajustes incluidos); tocar cualquier sección
+   la abre desde cualquier pantalla, aunque haya una hoja abierta (la cierra antes). Solo en la compu. ── */
+function navMarcar(){ if(!ancho()) return; const k=(sheet&&sheet.view==="tienda")?"tienda":view;
+  document.querySelectorAll("#nav .in button").forEach(b=>{ const s=b.dataset.view||b.dataset.nv; if(s===k) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); }
+{ const nav=document.getElementById("nav"); if(nav) nav.addEventListener("click",e=>{ if(!ancho()) return; const b=e.target.closest("button"); if(!b||!sheet) return; try{ (ACC.cerrarTodo||closeSheet)(); }catch(_){ try{ closeSheet(); }catch(__){} } },true); }
+{ const rs53=renderSheet; renderSheet=function(...a){ const r=rs53.apply(this,a); try{ navMarcar(); }catch(e){} return r; }; }
+{ const cs53=closeSheet; closeSheet=function(...a){ const r=cs53.apply(this,a); try{ navMarcar(); }catch(e){} return r; }; }
+
+/* ── 5 · columnas parejas en la compu. Hoy: a la izquierda el personaje, el rango, Mi lucha y los hábitos; a la derecha la oración
+   y los accesos. Día y Ajustes: cada tarjeta, en orden, va a la columna más corta. Se arma ya dibujada, midiendo. ── */
+const EQ_VISTAS={hoy:{iz:".hero2,.extranio,.rgh,.luchac,.habhoy",resto:"der"},dia:{iz:"",resto:"parejo"},mas:{iz:"",resto:"parejo"}};
+{ const ac53=anchoCols; anchoCols=function(h,izq){ return EQ_VISTAS[view]?h:ac53(h,izq); }; }
+function equilibrar(){ const app=document.getElementById("app"); if(!app) return; const c=EQ_VISTAS[view]; app.classList.remove("anceq"); if(!ancho()||!c) return;
+  if(app.querySelector(":scope > .ancols")){ app.classList.add("anceq"); return; }
+  const kids=[...app.children], cab=[]; let i=0; while(i<kids.length&&kids[i].matches(".top,.subtop,.bar")){ cab.push(kids[i]); i++; }
+  const cuerpo=kids.slice(i); if(cuerpo.length<2) return;
+  const w=document.createElement("div"), iz=document.createElement("div"), de=document.createElement("div"); w.className="ancols"; iz.className="ancol izq"; de.className="ancol der"; w.append(iz,de);
+  app.classList.add("anceq"); app.insertBefore(w,cuerpo[0]);
+  cuerpo.forEach(e=>{ if(c.iz&&e.matches(c.iz)) iz.appendChild(e); else if(c.resto==="der") de.appendChild(e); else (iz.offsetHeight<=de.offsetHeight?iz:de).appendChild(e); }); }
+let eqResize=0; window.addEventListener("resize",()=>{ if(!ancho()||!EQ_VISTAS[view]) return; clearTimeout(eqResize); eqResize=setTimeout(()=>{ htmlApp=null; try{ render(); }catch(e){} },300); });
+
+/* ── 6 y 7 · en la compu: los títulos en una línea si entran; «este dispositivo» en vez de «este teléfono»; sin las flechas de volver
+   (en v6-ancho.css) ni los accesos de Yo que ya están en la barra (ídem). ── */
+const unaLinea=h=>typeof h==="string"&&ancho()?h.replace(/(<h1 class="title">[^<]*)<br\s*\/?>/,"$1 "):h;
+{ const rh53=renderHoy; renderHoy=function(...a){ return unaLinea(rh53.apply(this,a)); }; }
+{ const rr53=renderRezar; renderRezar=function(...a){ return unaLinea(rr53.apply(this,a)); }; }
+{ const rm53=renderMas; renderMas=function(...a){ const h=rm53.apply(this,a); return typeof h==="string"&&ancho()?h.replace(/este teléfono/g,"este dispositivo").replace(/Avisos del teléfono/g,"Avisos del dispositivo").replace(/ajustes del teléfono/g,"ajustes del dispositivo"):h; }; }
+
+/* ── 9 · sin las diarias en Día (Lorenzo: «sacar las tareas: la lista Diarias … y su contador»): ni la tarjeta, ni «0 de 5», ni su
+   barra. Ya no restan en el rango (ddn 0) ni aparecen en «Qué suma». Los hábitos, Mis oraciones y el diario quedan. ── */
+{ const rd53=renderDia; renderDia=function(...a){ const h=rd53.apply(this,a); if(typeof h!=="string") return h; const t=document.createElement("template"); t.innerHTML=h;
+    [...t.content.children].forEach(e=>{ if(e.matches(".bar")) e.remove(); else if(e.matches(".card.hab")&&/^\s*Diarias/.test((e.querySelector(".eyebrow, h2, h3, b")||e).textContent)) e.remove(); });
+    const r=t.content.querySelector(".top .r"); if(r&&/\d+\s*de\s*\d+/.test(r.textContent)) r.innerHTML="";
+    return t.innerHTML; }; }
+
+{ const rn53=renderNow; renderNow=function(...a){ rn53.apply(this,a); try{ const ya=document.querySelector("#app > .ancols"); equilibrar(); if(!ya&&document.querySelector("#app > .ancols")) acoTodo(); navMarcar(); }catch(e){} }; }
+try{ if(ready){ htmlApp=null; render(); } }catch(e){}
+
+/* ── 2.53 · QUE NO SE PIERDA NADA (Lorenzo, 28/12: «se borró mi progreso con Mi lucha, no sé por qué»). La causa: cada cambio
+   reescribía el perfil entero (y el día entero) con lo que el dispositivo tenía en memoria. Al abrir la app, Firestore entrega primero
+   lo guardado en ese dispositivo, que puede ser de hace días; si en ese momento se anotaba algo solo (la entrada del día, el rango,
+   las medallas de Mi lucha) o se pasaban los datos de «Probar sin cuenta», se escribía el perfil viejo encima del nuevo y se perdía
+   lo hecho en el otro dispositivo (por ejemplo, la lucha y su cuenta de días). Ahora:
+   (1) se escriben solo los campos que cambiaron (o se suman, si no se sabe qué hay en la nube), nunca el documento entero;
+   (2) lo que se anota solo espera a que llegue lo de la nube;
+   (3) al pasar los datos sin cuenta se lee la nube, no el dispositivo;
+   (4) en Mi lucha, si hay días anotados de una lucha que ya no está (o de antes de cuando empezó), se ofrece recuperarlos. ── */
+const copiaJ=v=>v==null?v:JSON.parse(JSON.stringify(v));
+let frescoP=false, frescoD=false;
+const frescos=()=>!backend||backend.mode!=="firestore"||(frescoP&&frescoD);
+function blindar(be){ if(!be||be.__bl||typeof be.actualizar!=="function") return; be.__bl=true; const sd=be.setDoc.bind(be), B={perfil:undefined,dias:undefined};
+  const u1=be.watchDoc("daily_settings/profile",v=>{ B.perfil=copiaJ(v); }), u2=be.watchCol("daily_days",L=>{ const M={}; (L||[]).forEach(d=>{ const {id,...r}=d; M[id]=copiaJ(r); }); B.dias=M; });
+  [u1,u2].forEach(u=>{ if(typeof u==="function") unsubs.push(u); });
+  be.setDoc=async function(p,data){ let base;
+    if(p==="daily_settings/profile") base=B.perfil; else if(/^daily_days\/\d{4}-\d\d-\d\d$/.test(p)) base=B.dias&&B.dias[p.slice(11)]; else return sd(p,data);
+    if(!esObj(data)) return sd(p,data);
+    if(!esObj(base)) return be.mezclarDoc(p,limpiarFS(data)||{});   /* no se sabe qué hay en la nube: se suma, sin borrar nada */
+    const cam={}, bor=[]; Object.keys(data).forEach(k=>{ if(data[k]!==undefined&&JSON.stringify(data[k])!==JSON.stringify(base[k])) cam[k]=data[k]; });
+    Object.keys(base).forEach(k=>{ if(data[k]===undefined) bor.push(k); });
+    if(!Object.keys(cam).length&&!bor.length) return;
+    if(p==="daily_settings/profile") B.perfil={...base,...copiaJ(cam)}; else if(B.dias) B.dias[p.slice(11)]={...base,...copiaJ(cam)}; bor.forEach(k=>{ const o=p==="daily_settings/profile"?B.perfil:B.dias[p.slice(11)]; if(o) delete o[k]; });
+    try{ return await be.actualizar(p,cam,bor); }catch(e){ if(e&&/not-found/.test(String(e.code||e.message||""))) return sd(p,data); throw e; } }; }
+function frescoSeguir(be){ frescoP=frescoD=be.mode!=="firestore"; if(be.mode!=="firestore"||typeof be.alServidor!=="function") { frescoP=frescoD=true; return; }
+  const listo=()=>{ if(frescos()) setTimeout(()=>{ try{ htmlApp=null; render(); }catch(e){} },0); };
+  [be.alServidor("daily_settings/profile",()=>{ frescoP=true; listo(); }),be.alServidor("daily_days",()=>{ frescoD=true; listo(); })].forEach(u=>{ if(typeof u==="function") unsubs.push(u); }); }
+{ const ss53=startSession; startSession=function(u,local,...a){ const r=ss53.apply(this,[u,local,...a]); try{ blindar(backend); frescoSeguir(backend); }catch(e){} return r; }; }
+try{ if(backend&&!backend.__bl){ blindar(backend); frescoSeguir(backend); } }catch(e){}
+/* lo que se anota solo espera a la nube (vuelven a probar en cada pantalla) */
+{ const g=f=>function(...a){ if(!frescos()) return; return f.apply(this,a); };
+  entradaMarcar=g(entradaMarcar); rgRevisar=g(rgRevisar); vicRevisar=g(vicRevisar); fondoMigrar=g(fondoMigrar); medallaRetocar=g(medallaRetocar);
+  const mo=migrarOfrecer; migrarOfrecer=function(...a){ if(!frescos()){ if(backend&&backend.mode==="firestore"&&localPend()) setTimeout(migrarOfrecer,2500); return; } return mo.apply(this,a); }; }
+
+/* (4) recuperar una lucha: los días anotados (d.vc, d.vm) quedan aunque se pierda la lista */
+const vicNoL=()=>Array.isArray((profile||{}).vicNo)?profile.vicNo:[];
+const MES53=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fechaTxt53=f=>{ const [y,m,d]=String(f).split("-").map(Number); return d+" de "+MES53[m-1]+(y!==new Date().getFullYear()?" de "+y:""); };
+function vicRescates(){ if(!profile||!diasOk) return []; const h=hoy(), pri={};
+  Object.keys(days).forEach(k=>{ if(!/^\d{4}-\d\d-\d\d$/.test(k)||k>h) return; const d=days[k]||{}, vc=d.vc||{}, vm=d.vm||{};
+    Object.keys(vc).filter(i=>vc[i]).concat(Object.keys(vm).filter(i=>Array.isArray(vm[i])&&vm[i].some(Boolean))).forEach(i=>{ if(!pri[i]||k<pri[i]) pri[i]=k; }); });
+  const L=vicList(), no=vicNoL(), out=[];
+  Object.keys(pri).forEach(id=>{ if(no.includes(id)) return; const v=L.find(x=>x.id===id);
+    if(v){ if((v.ini||h)>pri[id]) out.push({id,ini:pri[id],n:v.n,ya:1}); } else if(!L.length||esPlus()) out.push({id,ini:pri[id]}); });
+  return out; }
+function rescateHTML(){ return vicRescates().map(r=>{ const v={id:r.id,ini:r.ini,n:r.n}, S=vicStats(v);
+  return '<div class="card pad vresc"><div class="eyebrow">Tus días anotados</div><p class="texto">Encontramos lo que anotaste de <b>'+esc(vicNom(v))+'</b> desde el '+esc(fechaTxt53(r.ini))+': '+diasTxt(S.racha)+' sin caer'+(S.mejor>S.racha?' (tu mejor racha: '+diasTxt(S.mejor)+')':'')+'. ¿Lo recuperás?</p>'+
+   '<div class="vbtn"><button class="primary" data-a="vicRescatar" data-p="'+esc(r.id)+'">Recuperar</button><button class="ghost" data-a="vicRescNo" data-p="'+esc(r.id)+'">No, gracias</button></div></div>'; }).join(""); }
+{ const sl53=shLucha; shLucha=function(...a){ const h=sl53.apply(this,a); if(typeof h!=="string") return h; const r=rescateHTML(), k='<div class="scroll">', i=h.indexOf(k); return !r||i<0?h:h.slice(0,i+k.length)+r+h.slice(i+k.length); }; }
+ACC.vicRescatar=async function(id){ const r=vicRescates().find(x=>x.id===id); if(!r) return; const L=vicList().slice(), i=L.findIndex(v=>v.id===id);
+  if(i>=0) L[i]={...L[i],ini:r.ini}; else L.push({id,ini:r.ini}); const pr={...(profile||{}),vic:L}; profile=pr;
+  try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} toast("Listo: recuperaste tus días de "+vicNom({id,n:r.n}).toLowerCase()); if(sheet&&sheet.view==="lucha") renderSheetQuieto(); render(); };
+ACC.vicRescNo=async function(id){ const pr={...(profile||{}),vicNo:[...new Set([...vicNoL(),id])]}; profile=pr; try{ await backend.setDoc("daily_settings/profile",pr); }catch(e){} if(sheet&&sheet.view==="lucha") renderSheetQuieto(); };
+/* si la persona deja una lucha a propósito, no se le ofrece recuperarla */
+{ const vg53=vicGuardar; vicGuardar=async function(L){ const ahora=(L||[]).map(v=>v.id), fuera=vicList().map(v=>v.id).filter(id=>!ahora.includes(id));
+    if(!fuera.length) return vg53.call(this,L); const pr={...(profile||{}),vic:L,vicNo:[...new Set([...vicNoL(),...fuera])]}; profile=pr; await backend.setDoc("daily_settings/profile",pr); }; }
+
 /* para las pruebas */
 window.DAILY={get:()=>({view,sheet,days,profile,rosario,intents,propositos,novenas,evHoy,backend:backend&&backend.mode,grupo}),ACC,openSheet,closeSheet,render,tiempoLit,ir:irA,grupoBE:()=>grupoBE,miFicha,
-  be:()=>backend, m52:{mezclaVal,mezclaPerfil,migrarCon,localPend,ancho}};
+  be:()=>backend, m52:{mezclaVal,mezclaPerfil,migrarCon,localPend,ancho}, m53:{blindar,vicRescates,frescos}};

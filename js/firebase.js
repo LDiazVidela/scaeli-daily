@@ -128,6 +128,15 @@ export function userBackend(uid, onError) {
     watchDoc(p, cb) { return F.onSnapshot(path(p), (s) => cb(s.exists() ? s.data() : null), err); },
     watchCol(c, cb) { return F.onSnapshot(col(c), (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() }))), err); },
     setDoc(p, data) { return F.setDoc(path(p), data); },
+    /* 2.53 · escribir sin pisar: solo los campos que cambiaron (lo demás del documento en la nube queda como está) */
+    actualizar(p, cam, bor) { const d = { ...cam }; (bor || []).forEach((k) => { d[k] = F.deleteField(); }); return F.updateDoc(path(p), d); },
+    mezclarDoc(p, data) { return F.setDoc(path(p), data, { merge: true }); },
+    /* leer lo que está en la nube (no lo guardado en el dispositivo, que puede ser viejo) */
+    leerServidor(p) { return F.getDocFromServer(path(p)).then((s) => (s.exists() ? s.data() : null)); },
+    leerColServidor(c) { return F.getDocsFromServer(col(c)).then((s) => s.docs.map((d) => ({ id: d.id, ...d.data() }))); },
+    /* avisa una vez, cuando llegó lo de la nube (el primer aviso de onSnapshot puede venir del dispositivo) */
+    alServidor(p, cb) { let un = null, ya = false; const f = (s) => { if (ya || s.metadata.fromCache) return; ya = true; setTimeout(() => { try { un && un(); } catch (e) {} }, 0); cb(); };
+      un = F.onSnapshot(p.includes("/") ? path(p) : col(p), { includeMetadataChanges: true }, f, err); return () => { try { un && un(); } catch (e) {} }; },
     delDoc(p) { return F.deleteDoc(path(p)); },
     async importAll(dump) {
       let n = 0, batch = F.writeBatch(db), inBatch = 0;
@@ -164,6 +173,12 @@ export function localBackend() {
     watchDoc(p, cb) { const s = { p, cb }; subs.push(s); setTimeout(() => cb(store[p] === undefined ? null : store[p]), 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; },
     watchCol(c, cb) { const s = { c, cb }; subs.push(s); setTimeout(() => cb(listCol(c)), 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; },
     async setDoc(p, data) { store[p] = JSON.parse(JSON.stringify(data)); save(); emit(); },
+    async actualizar(p, cam, bor) { const o = { ...(store[p] || {}), ...JSON.parse(JSON.stringify(cam)) }; (bor || []).forEach((k) => { delete o[k]; }); store[p] = o; save(); emit(); },
+    async mezclarDoc(p, data) { const hondo = (a, b) => { if (!a || typeof a !== "object" || Array.isArray(a) || !b || typeof b !== "object" || Array.isArray(b)) return b; const o = { ...a }; Object.keys(b).forEach((k) => { o[k] = hondo(a[k], b[k]); }); return o; };
+      store[p] = hondo(store[p] || {}, JSON.parse(JSON.stringify(data))); save(); emit(); },
+    async leerServidor(p) { return store[p] === undefined ? null : JSON.parse(JSON.stringify(store[p])); },
+    async leerColServidor(c) { return JSON.parse(JSON.stringify(listCol(c))); },
+    alServidor(p, cb) { const t = setTimeout(cb, 0); return () => clearTimeout(t); },
     async delDoc(p) { delete store[p]; save(); emit(); },
     async importAll(dump) { let n = 0; for (const c of Object.keys(dump)) for (const id of Object.keys(dump[c] || {})) { store[c + "/" + id] = dump[c][id]; n++; } save(); emit(); return n; },
     async exportAll(cols) { const out = {}; for (const c of cols) { out[c] = {}; listCol(c).forEach((d) => { const { id, ...r } = d; out[c][id] = r; }); } return out; },
