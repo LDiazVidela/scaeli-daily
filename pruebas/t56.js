@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   await p.close();
   // 3) con Plus: monedas dobles, compra y uso de lo exclusivo, más luchas y hábitos
   p = await nueva(); await entrar(p, { ...D, 'daily_settings/rutina': { habitos: [{ id: 'a', t: 'Uno' }, { id: 'b', t: 'Dos' }, { id: 'c', t: 'Tres' }], diarias: [] } }, true);
-  await A(p, 'tienda', null, 700); ok(await monedas(p) === 330 && /doble con Scaeli\+/.test(await SH(p)), 'con Plus: monedas dobles (330)');
+  await A(p, 'tienda', null, 700); ok(await monedas(p) === 330, 'con Plus: lo rezado antes de la 2.55 vale doble (330)');   // 2.55: las monedas nuevas son de constancia y ya no se anuncia el doble
   await A(p, 'tiendaComprar', 'ac:purpura', 600); ok(/Es tuyo/.test(await TO(p)) && await monedas(p) === 30, 'compra el color púrpura (300)');
   await A(p, 'premUsar', 'ac:purpura', 500); ok(await p.evaluate(() => document.documentElement.getAttribute('data-acento')) === 'purpura', 'con Plus se usa el color');
   await A(p, 'cerrar', null, 400); await A(p, 'bibliAdd', 'Ir a Misa entre semana', 600); ok(((await LS(p))['daily_settings/rutina'].habitos || []).length === 4, 'con Plus entra el cuarto hábito');

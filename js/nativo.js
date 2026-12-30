@@ -44,10 +44,11 @@ export const RC_CLAVES = { android: "", ios: "" };
 export const DONACIONES = ["scaeli_donacion_1", "scaeli_donacion_2", "scaeli_donacion_3"];
 let rcListo = null;
 const rc = () => plugin("Purchases");
-export const comprasDisponibles = () => !!(rc() && RC_CLAVES[plataforma()]);
+const rcClave = () => RC_CLAVES[plataforma()] || (typeof window !== "undefined" && window.__rcPrueba) || "";   // 2.55: __rcPrueba solo lo usan las pruebas (con un Capacitor de mentira)
+export const comprasDisponibles = () => !!(rc() && rcClave());
 export async function comprasIniciar(appUserID) {
   if (!comprasDisponibles()) return false;
-  if (!rcListo) rcListo = rc().configure({ apiKey: RC_CLAVES[plataforma()], appUserID: appUserID || undefined }).then(() => true).catch(() => false);
+  if (!rcListo) rcListo = rc().configure({ apiKey: rcClave(), appUserID: appUserID || undefined }).then(() => true).catch(() => false);
   const ok = await rcListo; if (ok && appUserID) { try { await rc().logIn({ appUserID }); } catch (e) {} } return ok;
 }
 const activo = (info) => !!(info && info.entitlements && info.entitlements.active && info.entitlements.active.plus);
@@ -70,3 +71,15 @@ export async function donacionesProductos() {
   try { const r = await rc().getProducts({ productIdentifiers: DONACIONES, type: "NON_SUBSCRIPTION" }); return (r && r.products) || []; } catch (e) { return []; }
 }
 export async function donar(producto) { await rc().purchaseStoreProduct({ product: producto }); return true; }
+
+/* ── 2.55 · la Tienda de Especiales: cosméticos (productos no consumibles: packs de temporada, trajes y fondos) y «Apoyá Scaeli»
+   (consumibles). El precio es el que da la tienda (en la Argentina, en pesos). En RevenueCat los cosméticos se cargan como
+   «Non-consumable» y los de apoyo como «Consumable». Lo comprado se lee de nonSubscriptionTransactions (sirve para Restaurar). ── */
+export const comprados = (info) => [...new Set(((info && info.nonSubscriptionTransactions) || []).map((t) => t && (t.productIdentifier || t.productId)).filter(Boolean))];
+export async function tiendaProductos(ids) {
+  if (!(await comprasIniciar())) return [];
+  try { const r = await rc().getProducts({ productIdentifiers: ids, type: "NON_SUBSCRIPTION" }); return (r && r.products) || []; } catch (e) { return []; }
+}
+export async function tiendaComprados() { if (!(await comprasIniciar())) return null; try { const { customerInfo } = await rc().getCustomerInfo(); return comprados(customerInfo); } catch (e) { return null; } }
+export async function tiendaComprar(producto) { const r = await rc().purchaseStoreProduct({ product: producto }); return comprados(r && r.customerInfo); }
+export async function tiendaRestaurar() { if (!(await comprasIniciar())) return null; const { customerInfo } = await rc().restorePurchases(); return { plus: detallePlus(customerInfo), ids: comprados(customerInfo) }; }

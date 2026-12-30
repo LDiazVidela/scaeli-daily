@@ -430,3 +430,56 @@ img.esc.apagado,.v5logro:not(.on) img{filter:grayscale(1);opacity:.3}
 .vresc .vbtn{display:grid;grid-template-columns:1fr auto;gap:var(--espacio-12);margin-top:var(--espacio-16)}
 .vresc .vbtn .ghost{padding:0 var(--espacio-20);white-space:nowrap}
 .vresc .vbtn button{height:var(--boton-principal-alto);min-height:var(--boton-principal-alto);margin:0;border-radius:999px;display:flex;align-items:center;justify-content:center}
+
+/* 20 · 2.54 · Comentario de los santos en el Evangelio del día (data/homilias.js) */
+.homcard .homaut{margin:var(--espacio-8) 0 0;font-size:1.06rem;line-height:1.3}
+.homcard .homobra{display:block;margin-top:2px;color:var(--texto-suave);font-size:.82rem;font-style:italic}
+.homcard p{margin:var(--espacio-12) 0 0;line-height:1.6}
+.homcard p.novsrc{margin-top:var(--espacio-16);text-align:left}
+
+/* 21 · 2.55 · la Tienda nueva: los dos lados («Con monedas» y «Especiales»), «Muy pronto», la insignia de bienhechor y los colores del pantalón */
+.tlado{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0;border-radius:var(--radio-16);background:var(--superficie-alta);border:1px solid var(--borde)}
+.tlado button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:var(--radio-12);background:none;color:var(--texto-suave);font:600 .94rem/1.2 var(--letra-limpia);padding:0 8px}
+.tlado button img{image-rendering:pixelated;flex:none}
+.tlado button[aria-selected="true"]{background:var(--superficie);color:var(--texto);box-shadow:0 1px 0 var(--borde),0 4px 12px -6px rgba(0,0,0,.35)}
+.tlado button[aria-selected="false"] img{opacity:.75}
+.tsc .tsech h4{display:flex;align-items:center;gap:8px}
+.tsc .tsech h4 img{image-rendering:pixelated;flex:none}
+.tsc>.tsec+.tsec,.tsc>.card+.tsec{margin-top:var(--espacio-24)}
+.tscintro,.tscbien{display:flex;align-items:center;gap:14px}
+.tscintro img,.tscbien img{image-rendering:pixelated;flex:none}
+.tscintro .n,.tscbien .n{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tscintro .n small,.tscbien .n small{color:var(--texto-suave);font-size:13px;line-height:1.4}
+.tscbien{border:1px solid var(--oro-texto)}
+.tfila.tsc .tvit.tico{width:96px;height:96px}
+.tfila.tsc .tvit.tico img{width:64px;height:64px}
+.tfila.tsc .ti{gap:6px}
+.tfila.tsc .tfecha{font-style:normal;font-size:12px;font-weight:600;color:var(--oro-texto)}
+.tfila.tsc .tplusn{font-size:12px!important}
+.tcard.tsc .acimg{image-rendering:pixelated}
+.tvit.tph{background:linear-gradient(180deg,var(--superficie-alta),var(--superficie))!important;border:1px dashed var(--borde)}
+.tvit.tph img{width:48px!important;height:48px!important;object-fit:contain!important;opacity:.55;image-rendering:pixelated}
+.tpronto,.tsolo{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:0 14px;border-radius:999px;border:1px solid var(--borde);color:var(--texto-suave);font:600 13px/1 var(--letra-limpia);white-space:nowrap}
+.tsolo{font-weight:500}
+.tsc .ttuyo{display:inline-flex;align-items:center;gap:4px;color:var(--exito);opacity:1;font-weight:600}
+.tsc .ttuyo svg{width:16px;height:16px}
+.trest{display:flex;margin:var(--espacio-24) auto 0;height:48px;padding:0 24px;align-items:center}
+.tap.b-semilla .tvit{background:radial-gradient(circle at 50% 45%,rgba(120,160,90,.30),rgba(0,0,0,.06))!important}
+.tap.b-pan .tvit{background:radial-gradient(circle at 50% 45%,rgba(214,166,72,.32),rgba(0,0,0,.06))!important}
+.tap.b-cosecha .tvit{background:radial-gradient(circle at 50% 45%,rgba(243,201,90,.55),rgba(0,0,0,.06))!important}
+.bienh{display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:2px 8px 2px 4px;border-radius:999px;font:600 11px/1.4 var(--letra-limpia);font-style:normal;color:var(--oro-texto);border:1px solid var(--oro-texto);background:rgba(227,179,65,.10)}
+.bienh img{image-rendering:pixelated}
+.bienh.b-semilla{color:var(--verde-700,#4C6B3A);border-color:currentColor;background:rgba(120,160,90,.12)}
+.placa .n .bienh{align-self:flex-start}
+.tcard.tcol .tsw{display:block;width:56px;height:56px;border-radius:50%;margin:6px auto 4px;box-shadow:0 0 0 3px var(--superficie),0 0 0 4px var(--borde)}
+.mncons .mnva{margin:var(--espacio-12) 0 0}
+/* Apoyá Scaeli: una fila por aporte (ícono, nombre y precio), no la grilla de dos de los acompañantes */
+.tfilas.tapl{display:flex!important;flex-direction:column;gap:var(--espacio-12)}
+.tfila.tap{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:4px 14px;text-align:left;padding:12px 14px}
+.tfila.tap .tvit.tico{width:64px!important;height:64px!important;border-radius:var(--radio-12);grid-row:1/3}
+.tfila.tap .tvit.tico img{width:48px!important;height:48px!important}
+.tfila.tap .ti{display:contents}
+.tfila.tap .ti b{grid-column:2;grid-row:1;align-self:end;text-align:left}
+.tfila.tap .ti small{grid-column:2;grid-row:2;align-self:start;text-align:left}
+.tfila.tap .buy,.tfila.tap .tsolo,.tfila.tap .tpronto{grid-column:3;grid-row:1/3;margin:0!important;min-width:0!important;padding:10px 16px;white-space:nowrap}
+.tfila.tap .tsolo{max-width:112px;white-space:normal;text-align:center;line-height:1.25;padding:6px 10px}
