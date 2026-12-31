@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin señal. El índice se busca primero en la red (para recibir versiones nuevas) y cae al caché.
 // Los Evangelios (evangelio/*.json) y las novenas se guardan al pasar, así quedan los días ya vistos.
-const VERSION = "scaeli-daily-v104";
+const VERSION = "scaeli-daily-v105";
 const SHELL = ["./", "./index.html", "./css/app.css", "./css/v2.css", "./css/v3.css", "./assets/fuentes/ebgaramond.woff2", "./js/app.js", "./js/firebase.js", "./js/nativo.js", "./js/avisos-url.js", "./js/pdf.js", "./vendor/firebase/firebase-app.js", "./vendor/firebase/firebase-auth.js", "./vendor/firebase/firebase-firestore.js", "./vendor/firebase/firebase-analytics.js", "./vendor/firebase/firebase-messaging.js", "./privacidad.html", "./terminos.html", "./data/plus.js", "./data/retiros.js", "./js/audio.js", "./data/habitos.js", "./data/oraciones_mas.js", "./data/palabra.js", "./data/libros.js", "./data/cancionero.js", "./data/vicios.js", "./js/cancionero.js", "./data/catecismo.js", "./data/novenas.js", "./data/examen.js", "./data/misa.js", "./data/juego.js", "./data/propio.js", "./data/santos.js", "./data/santoral.js", "./data/santoral-mas.js", "./biblia/indice.json", "./js/personaje.js", "./manifest.webmanifest",
   // 2.49: el sistema de diseño (tokens, piezas, letra), los íconos pixel y los escudos de Mi lucha
   "./css/tokens.css", "./css/componentes.css", "./css/v5-tipos.css", "./css/v5.css", "./css/v6-ancho.css", "./js/v5.js",

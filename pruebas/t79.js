@@ -1,5 +1,5 @@
-// t79 · Daily 2.54 (Lorenzo, 30/12): (1) el varón con pelo Corto y Ondulado lleva el cuello derecho, igual que con Rulos (el
-// cuello del deportivo), en todas las prendas y con todos los tonos de piel; (2) el Evangelio de los domingos y las fiestas trae el
+// t79 · Daily 2.54 (Lorenzo, 30/12) y 2.56 (31/12): (1) el varón con pelo Corto, Ondulado, Rulos y Lacio lleva el cuello derecho, igual
+// que con el Medio, en todas las prendas y con todos los tonos de piel; (2) el Evangelio de los domingos y las fiestas trae el
 // comentario de un santo (data/homilias.js), antes de «Para hoy»; los días sin comentario no muestran nada.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -11,18 +11,25 @@ const fs = require('fs'), path = require('path');
     await p.goto(R); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('daily_invitado', '1'); localStorage.setItem('daily_modo_visto', '1'); localStorage.setItem('daily_ver_vista', '9.9'); });
     await p.reload(); await p.waitForTimeout(2500); return p; };
 
-  // 1 · el cuello: en las filas del cuello, Corto y Ondulado quedan iguales al Rulos de la misma prenda, en todos los tonos
+  // 1 · el cuello (2.56, la segunda vuelta): Corto, Ondulado, Rulos y Lacio llevan el cuello y el cuerpo del Medio de la misma prenda,
+  //     en todos los tonos; y el cuello se tiñe con el tono de piel (antes, en el Medio, quedaba sin teñir con los tonos oscuros)
   { const p = await nueva('2026-12-30');
     const r = await p.evaluate(async () => { const M = await import('/js/personaje.js'); await M.cargar('/assets/personaje/');
       const pj = await (await fetch('/assets/personaje/pj.json')).json(); const C = pj.m.combos;
-      const prendas = [...new Set(Object.keys(C).map(k => k.split('|')[0]))].filter(pr => C[pr + '|rulos']);
+      const prendas = [...new Set(Object.keys(C).map(k => k.split('|')[0]))].filter(pr => C[pr + '|base'] && C[pr + '|corto']);
       const px = (peinado, prenda, tono) => { const cv = document.createElement('canvas'); M.pintar(cv, { sx: 'm', edad: 'joven', peinado, prenda, tono }); return cv.getContext('2d').getImageData(0, 0, 128, 128).data; };
-      const dif = (a, c) => { let n = 0; for (let y = 25; y <= 27; y++) for (let x = 57; x <= 68; x++) { const i = (y * 128 + x) * 4; if (a[i] !== c[i] || a[i + 1] !== c[i + 1] || a[i + 2] !== c[i + 2] || a[i + 3] !== c[i + 3]) n++; } return n; };
-      const mal = [], revisados = [];
-      for (const pr of prendas) for (const tono of ['clara', 'base', 'triguena', 'morena', 'oscura']) { const ru = px('rulos', pr, tono);
-        for (const pe of ['corto', 'ondulado']) { if (!C[pr + '|' + pe]) continue; const n = dif(px(pe, pr, tono), ru); revisados.push(pe); if (n) mal.push(pr + '|' + pe + ' ' + tono + ': ' + n); } }
-      return { n: revisados.length, mal }; });
-    ok(r.n >= 300 && !r.mal.length, `cuello de Corto y Ondulado igual al de Rulos en ${r.n} dibujos (prendas × 5 tonos): ${r.mal.slice(0, 6).join('; ')}`);
+      const dif = (a, c, y0, y1, x0, x1) => { let n = 0; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = (y * 128 + x) * 4; if (a[i] !== c[i] || a[i + 1] !== c[i + 1] || a[i + 2] !== c[i + 2] || a[i + 3] !== c[i + 3]) n++; } return n; };
+      const piel = (d, i) => { const r = d[i], g = d[i + 1], b = d[i + 2]; return d[i + 3] > 0 && r >= 100 && g / r >= 0.40 && g / r <= 0.70 && b / r >= 0.28 && b / r <= 0.50; };
+      const mal = [], sinTenir = [], revisados = [];
+      for (const pr of prendas) { const tonos = {};
+        for (const tono of ['clara', 'base', 'triguena', 'morena', 'oscura']) { const me = tonos[tono] = px('base', pr, tono);
+          for (const pe of ['corto', 'ondulado', 'rulos', 'lacio']) { if (!C[pr + '|' + pe]) continue; const t = px(pe, pr, tono);
+            const n = pe === 'lacio' ? dif(t, me, 30, 44, 60, 67) : dif(t, me, 29, 44, 48, 80) + Math.max(0, dif(t, me, 25, 28, 48, 80) - 6); revisados.push(pe); if (n) mal.push(pr + '|' + pe + ' ' + tono + ': ' + n); } }   // en la mandíbula (filas 25 a 28, con el corrimiento de la cara) quedan hasta 6 puntos del contorno de la mandíbula de cada peinado
+        let quieto = 0; for (let y = 25; y <= 31; y++) for (let x = 60; x <= 67; x++) { const i = (y * 128 + x) * 4; if (piel(tonos.base, i) && tonos.base[i] === tonos.oscura[i] && tonos.base[i + 1] === tonos.oscura[i + 1] && tonos.base[i + 2] === tonos.oscura[i + 2]) quieto++; }
+        if (quieto > 1) sinTenir.push(pr + ': ' + quieto); }
+      return { n: revisados.length, mal, sinTenir }; });
+    ok(r.n >= 600 && !r.mal.length, `el cuello y el cuerpo de Corto, Ondulado, Rulos y Lacio, iguales a los del Medio en ${r.n} dibujos (prendas × 5 tonos): ${r.mal.slice(0, 6).join('; ')}`);
+    ok(!r.sinTenir.length, 'el cuello se tiñe con el tono de piel en todas las prendas: ' + r.sinTenir.slice(0, 6).join('; '));
     await p.close(); }
 
   // 2 · los comentarios: completos, con la regla de mayúsculas, y para cada domingo y fiesta que ya bajó la app
