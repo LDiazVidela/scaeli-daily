@@ -1,4 +1,4 @@
-// t79 · Daily 2.54 (Lorenzo, 30/12) y 2.56 (31/12): (1) el varón con pelo Corto, Ondulado, Rulos y Lacio lleva el cuello derecho, igual
+// t79 · Daily 2.54 (Lorenzo, 30/12), 2.56 y 2.56.1 (31/12): (1) el varón con pelo Corto, Ondulado, Rulos y Lacio lleva el cuello derecho, igual
 // que con el Medio, en todas las prendas y con todos los tonos de piel; (2) el Evangelio de los domingos y las fiestas trae el
 // comentario de un santo (data/homilias.js), antes de «Para hoy»; los días sin comentario no muestran nada.
 const { chromium } = require('playwright');
@@ -30,6 +30,83 @@ const fs = require('fs'), path = require('path');
       return { n: revisados.length, mal, sinTenir }; });
     ok(r.n >= 600 && !r.mal.length, `el cuello y el cuerpo de Corto, Ondulado, Rulos y Lacio, iguales a los del Medio en ${r.n} dibujos (prendas × 5 tonos): ${r.mal.slice(0, 6).join('; ')}`);
     ok(!r.sinTenir.length, 'el cuello se tiñe con el tono de piel en todas las prendas: ' + r.sinTenir.slice(0, 6).join('; '));
+    await p.close(); }
+
+  // 1b · el pelo arriba (2.56.1, Lorenzo: «el pelo ondulado está un poco cortado arriba»): en cada prenda, el pelo de arriba de la
+  //      frente está entero, como en el dibujo de referencia de ese peinado («base|peinado»)
+  { const p = await nueva('2026-12-30');
+    const r = await p.evaluate(async () => { const M = await import('/js/personaje.js'); await M.cargar('/assets/personaje/');
+      const pj = await (await fetch('/assets/personaje/pj.json')).json(); const C = pj.m.combos; const mal = []; let n = 0;
+      const px = (peinado, prenda) => { const cv = document.createElement('canvas'); M.pintar(cv, { sx: 'm', edad: 'joven', peinado, prenda, tono: 'base' }); return cv.getContext('2d').getImageData(0, 0, 128, 128).data; };
+      for (const pe of ['corto', 'ondulado', 'rulos', 'lacio']) { const ref = px(pe, 'base');
+        for (const k of Object.keys(C).filter(k => k.endsWith('|' + pe) && !k.startsWith('base|'))) { const pr = k.split('|')[0]; const t = px(pe, pr); let f = 0; n++;
+          for (let y = 0; y < 14; y++) for (let x = 36; x < 92; x++) { const i = (y * 128 + x) * 4 + 3; if (ref[i] && !t[i]) f++; }
+          if (f > 8) mal.push(k + ': ' + f); } }
+      return { n, mal }; });
+    ok(r.n >= 100 && !r.mal.length, `el pelo de arriba entero en ${r.n} dibujos: ${r.mal.join('; ')}`);
+    await p.close(); }
+
+  // 1c · la piel del cuerpo (2.56.1, Lorenzo: «el de piel oscura se ve mal»): con piel oscura se tiñen los brazos, las manos y las
+  //      piernas que se ven, y no la ropa (el pantalón beige de «verano» quedaba color piel)
+  { const p = await nueva('2026-12-30');
+    const r = await p.evaluate(async () => { const M = await import('/js/personaje.js'); await M.cargar('/assets/personaje/');
+      const pj = await (await fetch('/assets/personaje/pj.json')).json(); const mal = [], ropa = []; let n = 0;
+      const px = (sx, prenda, tono) => { const cv = document.createElement('canvas'); M.pintar(cv, { sx, edad: 'joven', peinado: 'base', prenda, tono }); return cv.getContext('2d').getImageData(0, 0, 128, 128).data; };
+      const piel = (d, i) => { const r = d[i], g = d[i + 1], b = d[i + 2]; return d[i + 3] > 0 && r >= 100 && g / r >= 0.40 && g / r <= 0.70 && b / r >= 0.28 && b / r <= 0.50; };
+      for (const sx of ['m', 'f']) for (const k of Object.keys(pj[sx].combos).filter(k => k.endsWith('|base'))) { const pr = k.split('|')[0]; const a = px(sx, pr, 'base'), o = px(sx, pr, 'oscura'); n++;
+        let quieto = 0, beige = 0; const tela = new Set();   // los colores del centro del torso (siempre tapado) son de la ropa
+        for (let y = 44; y < 70; y++) for (let x = 56; x < 73; x++) { const i = (y * 128 + x) * 4; if (a[i + 3]) tela.add(a[i] + ',' + a[i + 1] + ',' + a[i + 2]); }
+        for (let y = 30; y < 108; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4; const igual = a[i] === o[i] && a[i + 1] === o[i + 1] && a[i + 2] === o[i + 2];
+          if (piel(a, i) && igual && (x < 48 || x > 80 || y > 74) && !tela.has(a[i] + ',' + a[i + 1] + ',' + a[i + 2])) quieto++;
+          if (!igual && a[i + 3] && a[i + 1] / Math.max(a[i], 1) > 0.78 && a[i] > 120) beige++; }
+        if (quieto > 40 && pr !== 'peregrino') mal.push(sx + ' ' + pr + ': ' + quieto); /* (el peregrino: la capa es del color de la piel) */ if (beige > 40) ropa.push(sx + ' ' + pr + ': ' + beige); }
+      return { n, mal, ropa }; });
+    ok(r.n >= 60 && !r.mal.length, `con piel oscura se tiñen los brazos, las manos y las piernas en ${r.n} prendas: ${r.mal.join('; ')}`);
+    ok(!r.ropa.length, 'y la ropa clara (beige, crema) no se tiñe de piel: ' + r.ropa.join('; '));
+    await p.close(); }
+
+  // 1d · todas las pieles (2.56.1, Lorenzo: «todas las pieles están raras»): en todas las hojas (todas las edades), todos los peinados
+  //      y todas las prendas, entre piel clara y piel oscura cambia la piel y nada más: ni el abrigo camel, ni la túnica del pastor,
+  //      ni la capa del peregrino, ni el short del niño; y no queda piel sin teñir (naranja) pegada a la piel teñida
+  { const p = await nueva('2026-12-30');
+    const r = await p.evaluate(async () => { const M = await import('/js/personaje.js'); await M.cargar('/assets/personaje/');
+      const pj = await (await fetch('/assets/personaje/pj.json')).json(); const ropa = [], naranja = []; let n = 0;
+      const px = (sx, edad, peinado, prenda, tono) => { const cv = document.createElement('canvas'); M.pintar(cv, { sx, edad, peinado, prenda, tono }); return cv.getContext('2d').getImageData(0, 0, 128, 128).data; };
+      const lum = (r, g, b) => .299 * r + .587 * g + .114 * b;
+      const esPiel = (r, g, b) => { const L = lum(r, g, b), mt = r > g && g / Math.max(r, 1) <= .55 + .00125 * Math.max(0, L - 80) + .0015 * Math.max(0, L - 160);
+        const cp = r >= 100 && g / r >= .40 && g / r <= .70 && b / r >= .28 && b / r <= .50, so = r >= 50 && r > g && g >= b - 5 && r - b > 15 && g <= r * .62, ca = r > g && g >= b - 12 && r - b >= 15 && L >= 38;
+        return mt && (cp || so || ca); };
+      const naranjaP = (r, g, b) => { const L = lum(r, g, b); return L >= 110 && r >= 100 && g / r >= .40 && g / r <= .70 && b / r >= .28 && b / r <= .50 && g / r <= .55 + .00125 * (L - 80) + .0015 * Math.max(0, L - 160); };
+      for (const [h, meta] of Object.entries(pj)) { if (!meta || !meta.combos || !Object.keys(meta.combos).length) continue;
+        const sx = h[0], edad = h.includes('_') ? h.split('_')[1] : 'joven';
+        for (const k of Object.keys(meta.combos)) { const [pr, pe] = k.split('|'); const a = px(sx, edad, pe, pr, 'base'), c = px(sx, edad, pe, pr, 'clara'), o = px(sx, edad, pe, pr, 'oscura'); n++;
+          let mal = 0, sueltos = 0;
+          const cambia = i => c[i] !== o[i] || c[i + 1] !== o[i + 1] || c[i + 2] !== o[i + 2];
+          const yc = edad === 'nino' ? 56 : 30;   // (en la cara, la barba de tres días y los labios se tiñen con la piel)
+          for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4; if (!a[i + 3]) continue;
+            if (y >= yc && cambia(i) && !esPiel(a[i], a[i + 1], a[i + 2]) && lum(a[i], a[i + 1], a[i + 2]) >= 60) mal++;
+            if (!cambia(i) && naranjaP(a[i], a[i + 1], a[i + 2])) { let vec = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && xx < 128 && yy >= 0 && yy < 128 && cambia((yy * 128 + xx) * 4)) vec++; } if (vec >= 2) sueltos++; } }
+          if (mal > 30) ropa.push(h + ' ' + k + ': ' + mal); if (sueltos > 4) naranja.push(h + ' ' + k + ': ' + sueltos); } }
+      return { n, ropa, naranja }; });
+    ok(r.n >= 500 && !r.ropa.length, `entre piel clara y oscura no cambia la ropa en ${r.n} dibujos de todas las edades: ${r.ropa.slice(0, 12).join('; ')}`);
+    ok(!r.naranja.length, 'y no queda piel naranja sin teñir pegada a la piel: ' + r.naranja.slice(0, 12).join('; '));
+    await p.close(); }
+
+  // 1e · el morocho rubio (2.56.1, Lorenzo: «fijate el morocho rubio»): con pelo rubio y piel muy oscura, el pliegue de la oreja (entre
+  //      la oreja y la cara) ya no queda amarillo: a la altura de los ojos, ningún punto rubio entre dos puntos de piel de la misma fila
+  { const p = await nueva('2026-12-30');
+    const r = await p.evaluate(async () => { const M = await import('/js/personaje.js'); await M.cargar('/assets/personaje/');
+      const pj = await (await fetch('/assets/personaje/pj.json')).json(); const mal = []; let n = 0;
+      const px = (sx, peinado, prenda, tono, pelo) => { const cv = document.createElement('canvas'); M.pintar(cv, { sx, edad: 'joven', peinado, prenda, tono, cpelo: pelo, pelo }); return cv.getContext('2d').getImageData(0, 0, 128, 128).data; };
+      const rubio = (d, i) => { const r = d[i], g = d[i + 1], b = d[i + 2]; return d[i + 3] && .299 * r + .587 * g + .114 * b >= 110 && g / Math.max(r, 1) >= .74 && b / Math.max(r, 1) <= .62; };
+      for (const sx of ['m', 'f']) for (const k of Object.keys(pj[sx].combos)) { const [pr, pe] = k.split('|'); if (pe === 'lacio' || pe === 'flequillo' || !['base', 'remera:blanco', 'verano', 'colegio'].includes(pr)) continue;
+        const o = px(sx, pe, pr, 'muyoscura', 'rubio'), c = px(sx, pe, pr, 'clara', 'rubio'); n++;
+        const piel = i => o[i + 3] && (o[i] !== c[i] || o[i + 1] !== c[i + 1] || o[i + 2] !== c[i + 2]) && !rubio(o, i);
+        let m = 0; for (let y = 16; y <= 23; y++) for (let x = 40; x < 88; x++) { const i = (y * 128 + x) * 4; if (!rubio(o, i)) continue;
+          let iz = false, de = false; for (let j = 1; j <= 2; j++) { if (piel((y * 128 + x - j) * 4)) iz = true; if (piel((y * 128 + x + j) * 4)) de = true; } if (iz && de) m++; }
+        if (m > 1) mal.push(sx + ' ' + k + ': ' + m); }
+      return { n, mal }; });
+    ok(r.n >= 20 && !r.mal.length, `con pelo rubio y piel muy oscura, las orejas no quedan amarillas (${r.n} dibujos): ${r.mal.slice(0, 12).join('; ')}`);
     await p.close(); }
 
   // 2 · los comentarios: completos, con la regla de mayúsculas, y para cada domingo y fiesta que ya bajó la app

@@ -16,6 +16,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pelo_pantalon import cara_protegida
 
 D = Path(__file__).resolve().parent.parent / 'assets' / 'personaje'
 VER = '--ver' in sys.argv
@@ -30,6 +32,7 @@ for hoja, v in meta.items():
     PM = np.array(Image.open(D / f'{hoja}_pelo.png').convert('L')) >= 128
     SM = np.array(Image.open(D / f'{hoja}_piel.png').convert('L')) >= 128
     filas = {c['fila']: k for k, c in v['combos'].items()}
+    rb = v['combos'].get('base|base'); G = A[rb['fila']*128:(rb['fila']+1)*128] if rb else None; c0 = rb.get('cara', [0, 0]) if rb else [0, 0]
     n_hoja = 0
     for f in sorted(set(v['pelo'])):
         a = A[f*128:(f+1)*128, :128]; hm = PM[f*128:(f+1)*128, :128]; sm = SM[f*128:(f+1)*128, :128]
@@ -48,9 +51,12 @@ for hoja, v in meta.items():
         suelto = (a[:, :, 3] > 0) & ~hm & ~sm; suelto[60:] = False
         lab2, n2 = nd.label(suelto, structure=np.ones((3, 3)))
         cerca = nd.binary_dilation(hm, iterations=3)
+        # 2.56.1: un punto de la cara (ojos, cejas, el borde del pelo igual al del Medio: cara_protegida) nunca va al pelo
+        cr = v['combos'].get(filas.get(f), {}).get('cara', [0, 0])
+        prot = cara_protegida(a, sm, G, (cr[0] - c0[0], cr[1] - c0[1])) if G is not None else np.zeros_like(hm)
         for i in range(1, n2 + 1):
             c = lab2 == i
-            if c.sum() > 3 or not (c & cerca).any():
+            if c.sum() > 3 or not (c & cerca).any() or (c & prot).any():
                 continue
             vec = nd.binary_dilation(c, structure=np.ones((3, 3))) & ~c & (a[:, :, 3] > 0)
             if vec.sum() and not (vec & ~hm).any():

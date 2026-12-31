@@ -1,6 +1,6 @@
 // Service worker: la app funciona sin señal. El índice se busca primero en la red (para recibir versiones nuevas) y cae al caché.
 // Los Evangelios (evangelio/*.json) y las novenas se guardan al pasar, así quedan los días ya vistos.
-const VERSION = "scaeli-daily-v105";
+const VERSION = "scaeli-daily-v106";
 const SHELL = ["./", "./index.html", "./css/app.css", "./css/v2.css", "./css/v3.css", "./assets/fuentes/ebgaramond.woff2", "./js/app.js", "./js/firebase.js", "./js/nativo.js", "./js/avisos-url.js", "./js/pdf.js", "./vendor/firebase/firebase-app.js", "./vendor/firebase/firebase-auth.js", "./vendor/firebase/firebase-firestore.js", "./vendor/firebase/firebase-analytics.js", "./vendor/firebase/firebase-messaging.js", "./privacidad.html", "./terminos.html", "./data/plus.js", "./data/retiros.js", "./js/audio.js", "./data/habitos.js", "./data/oraciones_mas.js", "./data/palabra.js", "./data/libros.js", "./data/cancionero.js", "./data/vicios.js", "./js/cancionero.js", "./data/catecismo.js", "./data/novenas.js", "./data/examen.js", "./data/misa.js", "./data/juego.js", "./data/propio.js", "./data/santos.js", "./data/santoral.js", "./data/santoral-mas.js", "./biblia/indice.json", "./js/personaje.js", "./manifest.webmanifest",
   // 2.49: el sistema de diseño (tokens, piezas, letra), los íconos pixel y los escudos de Mi lucha
   "./css/tokens.css", "./css/componentes.css", "./css/v5-tipos.css", "./css/v5.css", "./css/v6-ancho.css", "./js/v5.js",
@@ -17,7 +17,11 @@ const SHELL = ["./", "./index.html", "./css/app.css", "./css/v2.css", "./css/v3.
   ...["m_nino","f_nino","m_jadulto","f_jadulto","m_adulto","f_adulto"].map((k) => "./assets/personaje/" + k + "_pelo.png"),
   ...["marco-gloria.png","marco-martir.png","marco-oro.png","marco-plata.png","dorso.webp","sobre.png","album.webp"].map((k) => "./assets/cartas/" + k),
   ...["manana","mediodia","tarde","noche","evangelio","rosario","horas","oraciones","novenas","examen","confesion","misa","santo","biblia","gozosos","luminosos","dolorosos","gloriosos","biblioteca","donar","grupo","camino","cancionero","adoracion","santoral","palabra","notas","fon_lujan","fon_quebrada","fon_pampa","fon_misiones","fon_jardin","fon_emaus","fon_fatima","fon_tabor","fon_roma","fon_asis","fon_lago","fon_desierto","fon_nieve","fon_catacumbas","fon_belen","fogon","parroquia"].map((k) => "./assets/ilus/daily_" + k + ".png")];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+// 2.56.1 (Lorenzo vio el personaje con los dibujos viejos justo después de publicar): GitHub Pages manda «max-age=600», así que el
+// navegador podía dar hasta 10 minutos un archivo viejo junto con la app nueva. Ahora todo se pide con «no-cache»: el navegador
+// pregunta al servidor si cambió (si no cambió, la respuesta es corta y usa lo que ya tiene) y nunca mezcla una versión con otra.
+const FRESCO = { cache: "no-cache" };
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, FRESCO)))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
@@ -25,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   // la Biblia (biblia/*.json) y lo que se abre se guarda al pasar: lo leído queda para leer sin señal
   if (url.origin !== location.origin) return; // Firebase y los sitios de afuera van directo a la red (2.1: nada de terceros en el caché)
   e.respondWith(
-    fetch(e.request).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); } return res; })
+    (e.request.mode === "navigate" ? fetch(e.request.url, { ...FRESCO, credentials: "same-origin" }) : fetch(new Request(e.request, FRESCO))).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); } return res; })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("./index.html")))
   );
 });
